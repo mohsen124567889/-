@@ -16,6 +16,7 @@ import android.os.Handler;
 import android.view.Gravity;
 import android.view.WindowManager;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.speech.tts.TextToSpeech;
@@ -91,16 +92,15 @@ public class AlarmFullScreenActivity extends Activity {
         brand.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         brand.setGravity(Gravity.CENTER);
 
-        TextView avatar = new TextView(this);
-        avatar.setText("۞");
-        avatar.setTextColor(gold);
-        avatar.setTextSize(58);
-        avatar.setGravity(Gravity.CENTER);
+        ImageView avatar = new ImageView(this);
+        avatar.setImageResource(R.mipmap.ic_launcher);
+        avatar.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
         GradientDrawable avatarBg = new GradientDrawable();
         avatarBg.setShape(GradientDrawable.OVAL);
         avatarBg.setColor(panel);
         avatarBg.setStroke(2, gold);
         avatar.setBackground(avatarBg);
+        avatar.setPadding(18,18,18,18);
         LinearLayout.LayoutParams avatarParams = new LinearLayout.LayoutParams(132, 132);
         avatarParams.setMargins(0, 42, 0, 22);
         avatar.setLayoutParams(avatarParams);
@@ -141,13 +141,13 @@ public class AlarmFullScreenActivity extends Activity {
         status.setPadding(0, 0, 0, 32);
 
         Button answer = new Button(this);
-        answer.setText("ردّ  •  تمّت الصلاة");
+        answer.setText("↩  ردّ • تمّت الصلاة");
         answer.setTextColor(Color.rgb(5, 35, 24));
         answer.setTextSize(17);
         answer.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         answer.setBackground(roundDrawable(Color.rgb(76, 181, 133), 28));
         Button ignore = new Button(this);
-        ignore.setText("إغلاق / تجاهل");
+        ignore.setText("✕  إغلاق");
         ignore.setTextColor(Color.WHITE);
         ignore.setTextSize(16);
         ignore.setBackground(roundDrawable(Color.rgb(65, 83, 74), 28));
