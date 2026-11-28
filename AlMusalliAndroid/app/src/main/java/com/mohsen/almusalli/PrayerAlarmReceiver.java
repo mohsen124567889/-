@@ -39,7 +39,6 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
                 .setOngoing(false)
                 .setAutoCancel(false)
                 .setTimeoutAfter(60_000L)
-                .setSilent(true)
                 .setOnlyAlertOnce(true)
                 .setFullScreenIntent(fullPi, true)
                 .setContentIntent(fullPi)
