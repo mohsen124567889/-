@@ -39,17 +39,13 @@ public class MainActivity extends Activity {
     }
     private void createChannel() {
         if (Build.VERSION.SDK_INT >= 26) {
-            NotificationChannel c = new NotificationChannel("prayer_alerts_v2", "تنبيهات الصلاة والمكالمة", NotificationManager.IMPORTANCE_HIGH);
+            NotificationChannel c = new NotificationChannel("prayer_alerts_silent_v3", "تنبيهات الصلاة والمكالمة", NotificationManager.IMPORTANCE_HIGH);
             c.setDescription("مكالمة تذكير عند دخول وقت الصلاة");
-            c.enableVibration(true);
+            c.enableVibration(false);
+            c.setSound(null, null);
+            c.setShowBadge(true);
             c.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
-            Uri alarmTone = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
-            if (alarmTone == null) alarmTone = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
-            AudioAttributes attrs = new AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_ALARM)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                    .build();
-            c.setSound(alarmTone, attrs);
+            // الإشعار صامت؛ صوت الرنين يعمل فقط من واجهة الصلاة الكاملة.
             ((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).createNotificationChannel(c);
         }
     }
@@ -93,6 +89,15 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void openAlarmSettings() { runOnUiThread(() -> requestExactAlarmPermission()); }
         @JavascriptInterface public void pickAdhanAudio() { runOnUiThread(() -> MainActivity.this.pickAdhanAudio()); }
         @JavascriptInterface public String platformVersion() { return "Android " + Build.VERSION.RELEASE; }
+        @JavascriptInterface public String getPrayerCompletions() {
+            org.json.JSONArray rows = new org.json.JSONArray();
+            java.util.Map<String, ?> all = getSharedPreferences("prayer_completed", MODE_PRIVATE).getAll();
+            for (String key : all.keySet()) if (key.endsWith("_at")) {
+                org.json.JSONObject row = new org.json.JSONObject();
+                try { row.put("key", key.substring(0, key.length()-3)); row.put("completedAt", all.get(key)); rows.put(row); } catch (Exception ignored) { }
+            }
+            return rows.toString();
+        }
         @JavascriptInterface public void keepScreenOn(boolean enabled) {
             runOnUiThread(() -> { if(enabled) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); });
         }
