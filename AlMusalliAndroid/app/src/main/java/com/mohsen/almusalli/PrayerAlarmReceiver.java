@@ -20,22 +20,27 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
         if (name == null) name = "الصلاة";
 
         PendingIntent fullPi = screenIntent(context, name, null, name.hashCode() + 1000);
-        PendingIntent answerPi = screenIntent(context, name, "answer", name.hashCode() + 2000);
-        PendingIntent ignorePi = screenIntent(context, name, "ignore", name.hashCode() + 3000);
+        Intent answerIntent = new Intent(context, PrayerNotificationActionReceiver.class).setAction("com.mohsen.almusalli.ANSWER").putExtra("prayer", name);
+        Intent ignoreIntent = new Intent(context, PrayerNotificationActionReceiver.class).setAction("com.mohsen.almusalli.IGNORE").putExtra("prayer", name);
+        int actionFlags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0);
+        PendingIntent answerPi = PendingIntent.getBroadcast(context, name.hashCode()+2000, answerIntent, actionFlags);
+        PendingIntent ignorePi = PendingIntent.getBroadcast(context, name.hashCode()+3000, ignoreIntent, actionFlags);
 
         Notification.Builder builder = Build.VERSION.SDK_INT >= 26
-                ? new Notification.Builder(context, "prayer_alerts_v2")
+                ? new Notification.Builder(context, "prayer_alerts_silent_v3")
                 : new Notification.Builder(context);
-        builder.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+        builder.setSmallIcon(R.mipmap.ic_launcher)
                 .setContentTitle("المُصلّي")
                 .setContentText("حان وقت صلاة " + name)
                 .setSubText("الوقت المحدد للصلاة")
                 .setCategory(Notification.CATEGORY_ALARM)
                 .setPriority(Notification.PRIORITY_MAX)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
-                .setOngoing(true)
+                .setOngoing(false)
                 .setAutoCancel(false)
                 .setTimeoutAfter(60_000L)
+                .setSilent(true)
+                .setOnlyAlertOnce(true)
                 .setFullScreenIntent(fullPi, true)
                 .setContentIntent(fullPi)
                 .addAction(android.R.drawable.ic_menu_view, "ردّ", answerPi)
