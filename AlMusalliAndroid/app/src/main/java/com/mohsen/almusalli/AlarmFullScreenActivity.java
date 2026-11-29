@@ -188,6 +188,7 @@ public class AlarmFullScreenActivity extends Activity {
     private void answerCall() {
         if (finished) return;
         finished = true;
+        markPrayerCompleted();
         stopAlarmTone();
         handler.removeCallbacks(timeout);
         handler.removeCallbacks(clockTick);
@@ -199,6 +200,14 @@ public class AlarmFullScreenActivity extends Activity {
         openApp.putExtra("answered_prayer", prayer);
         startActivity(openApp);
         finish();
+    }
+
+    private void markPrayerCompleted() {
+        String day = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+        getSharedPreferences("prayer_completed", MODE_PRIVATE).edit()
+                .putBoolean(day + "_" + prayer, true)
+                .putLong(day + "_" + prayer + "_at", System.currentTimeMillis())
+                .apply();
     }
 
     private void startAlarmTone() {
