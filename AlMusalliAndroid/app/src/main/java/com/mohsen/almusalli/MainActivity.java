@@ -9,12 +9,17 @@ import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.*;
 import android.provider.Settings;
+import android.speech.tts.TextToSpeech;
 import android.webkit.*;
 import android.view.*;
 import java.util.Calendar;
+import java.util.Locale;
 
 public class MainActivity extends Activity {
     private WebView web;
+    private TextToSpeech acceptanceTts;
+    private boolean speakAfterLaunch = false;
+
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().setStatusBarColor(android.graphics.Color.rgb(5,42,31));
@@ -36,7 +41,33 @@ public class MainActivity extends Activity {
         createChannel();
         requestRuntimePermissions();
         requestExactAlarmPermission();
+        speakAfterLaunch = getIntent() != null && getIntent().getBooleanExtra("speak_acceptance", false);
+        if (speakAfterLaunch) speakAcceptance();
     }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (intent != null && intent.getBooleanExtra("speak_acceptance", false)) speakAcceptance();
+    }
+
+    private void speakAcceptance() {
+        if (acceptanceTts != null) {
+            acceptanceTts.stop();
+            acceptanceTts.speak("تقبل الله منا ومنكم صالح الأعمال", TextToSpeech.QUEUE_FLUSH, null, "prayer_accepted");
+            return;
+        }
+        acceptanceTts = new TextToSpeech(this, result -> {
+            if (result == TextToSpeech.SUCCESS && acceptanceTts != null) {
+                int language = acceptanceTts.setLanguage(new Locale("ar"));
+                if (language == TextToSpeech.LANG_MISSING_DATA || language == TextToSpeech.LANG_NOT_SUPPORTED) {
+                    acceptanceTts.setLanguage(Locale.getDefault());
+                }
+                acceptanceTts.speak("تقبل الله منا ومنكم صالح الأعمال", TextToSpeech.QUEUE_FLUSH, null, "prayer_accepted");
+            }
+        });
+    }
+
     private void createChannel() {
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationChannel c = new NotificationChannel("prayer_alerts_silent_v3", "تنبيهات الصلاة والمكالمة", NotificationManager.IMPORTANCE_HIGH);
@@ -45,7 +76,6 @@ public class MainActivity extends Activity {
             c.setSound(null, null);
             c.setShowBadge(true);
             c.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
-            // الإشعار صامت؛ صوت الرنين يعمل فقط من واجهة الصلاة الكاملة.
             ((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).createNotificationChannel(c);
         }
     }
@@ -101,6 +131,18 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void keepScreenOn(boolean enabled) {
             runOnUiThread(() -> { if(enabled) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); });
         }
+    }
+    @Override protected void onDestroy() {
+        if (acceptanceTts != null) {
+            acceptanceTts.stop();
+            acceptanceTts.shutdown();
+            acceptanceTts = null;
+        }
+        if (web != null) {
+            web.destroy();
+            web = null;
+        }
+        super.onDestroy();
     }
     @Override public void onBackPressed() {
         if (web != null && web.canGoBack()) web.goBack(); else super.onBackPressed();
