@@ -2,7 +2,6 @@ package com.mohsen.almusalli;
 
 import android.app.Activity;
 import android.app.NotificationManager;
-import android.content.Context;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -20,7 +19,6 @@ import java.util.Locale;
 
 public class AlarmFullScreenActivity extends Activity {
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private boolean finished = false;
     private float uiScale = 1f;
     private int gold = Color.rgb(218, 202, 160);
     private int bg = Color.rgb(3, 31, 24);
@@ -58,10 +56,9 @@ public class AlarmFullScreenActivity extends Activity {
     private TextView text(String value, float size, int color, boolean bold) {
         TextView t = new TextView(this);
         t.setText(value);
-        t.setTextSize(size);
+        t.setTextSize(size * uiScale);
         t.setTextColor(color);
         t.setGravity(Gravity.CENTER);
-        t.setTextSize(size * uiScale);
         if (bold) t.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         return t;
     }
@@ -75,7 +72,7 @@ public class AlarmFullScreenActivity extends Activity {
 
         TextView time = text(new java.text.SimpleDateFormat("HH:mm", Locale.getDefault()).format(new java.util.Date()), 18, 0xffb7c9c1, false);
         root.addView(time, new LinearLayout.LayoutParams(-1, dp(34)));
-        View spacerTop = new android.view.View(this);
+        View spacerTop = new View(this);
         root.addView(spacerTop, new LinearLayout.LayoutParams(1, 0, 0.7f));
 
         TextView logo = text("☾", 58, gold, false);
@@ -107,7 +104,7 @@ public class AlarmFullScreenActivity extends Activity {
         duaLp.topMargin = dp(8);
         root.addView(dua, duaLp);
 
-        View spacerMiddle = new android.view.View(this);
+        View spacerMiddle = new View(this);
         root.addView(spacerMiddle, new LinearLayout.LayoutParams(1, 0, 0.7f));
 
         LinearLayout actions = new LinearLayout(this);
@@ -118,7 +115,7 @@ public class AlarmFullScreenActivity extends Activity {
         actions.addView(actionColumn("⌁", "إغلاق", "تجاهل التنبيه", 0xffd83d45, false), new LinearLayout.LayoutParams(0, -2, 1));
         root.addView(actions, new LinearLayout.LayoutParams(-1, dp(196)));
 
-        View spacerBottom = new android.view.View(this);
+        View spacerBottom = new View(this);
         root.addView(spacerBottom, new LinearLayout.LayoutParams(1, 0, 0.5f));
         root.addView(text("المُصلّي AlMusalli  •  تذكير الصلاة", 15, 0xff718d82, false), new LinearLayout.LayoutParams(-1, dp(38)));
         setContentView(root);
@@ -144,7 +141,7 @@ public class AlarmFullScreenActivity extends Activity {
     }
 
     private void startPrayerAlert() {
-        // Silent mode by design: vibration only in every ringer mode.
+        // Vibration only. No ringtone, media playback, or text-to-speech.
         vibrate();
     }
 
@@ -159,7 +156,6 @@ public class AlarmFullScreenActivity extends Activity {
     }
 
     private void stopAlert() {
-        if (ringtone != null && ringtone.isPlaying()) ringtone.stop();
         try {
             Vibrator v = (Vibrator) getSystemService(VIBRATOR_SERVICE);
             if (v != null) v.cancel();
@@ -182,7 +178,6 @@ public class AlarmFullScreenActivity extends Activity {
 
     @Override protected void onDestroy() {
         stopAlert();
-        if (tts != null) { tts.stop(); tts.shutdown(); }
         if (notificationId != -1) {
             NotificationManager manager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
             if (manager != null) manager.cancel(notificationId);
