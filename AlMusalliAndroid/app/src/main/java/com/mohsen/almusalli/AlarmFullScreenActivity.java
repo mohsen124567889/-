@@ -1,6 +1,7 @@
 package com.mohsen.almusalli;
 
 import android.app.Activity;
+import android.app.NotificationManager;
 import android.content.Context;
 import android.media.AudioAttributes;
 import android.media.AudioManager;
@@ -31,6 +32,7 @@ public class AlarmFullScreenActivity extends Activity {
     private int gold = Color.rgb(218, 202, 160);
     private int bg = Color.rgb(3, 31, 24);
     private String prayer = "الصلاة";
+    private int notificationId = -1;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -44,6 +46,7 @@ public class AlarmFullScreenActivity extends Activity {
         getWindow().setNavigationBarColor(bg);
         getWindow().getDecorView().setSystemUiVisibility(0);
 
+        notificationId = getIntent().getIntExtra("notification_id", -1);
         prayer = getIntent().getStringExtra("prayer");
         if (prayer == null || prayer.trim().isEmpty()) prayer = "الصلاة";
         buildCallScreen();
@@ -206,6 +209,10 @@ public class AlarmFullScreenActivity extends Activity {
     @Override protected void onDestroy() {
         stopAlert();
         if (tts != null) { tts.stop(); tts.shutdown(); }
+        if (notificationId != -1) {
+            NotificationManager manager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            if (manager != null) manager.cancel(notificationId);
+        }
         super.onDestroy();
     }
 }
