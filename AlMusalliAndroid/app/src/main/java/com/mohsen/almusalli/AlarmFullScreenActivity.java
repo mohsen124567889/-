@@ -3,11 +3,6 @@ package com.mohsen.almusalli;
 import android.app.Activity;
 import android.app.NotificationManager;
 import android.content.Context;
-import android.media.AudioAttributes;
-import android.media.AudioManager;
-import android.media.Ringtone;
-import android.media.RingtoneManager;
-import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -21,14 +16,12 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.*;
-import android.speech.tts.TextToSpeech;
 import java.util.Locale;
 
 public class AlarmFullScreenActivity extends Activity {
-    private Ringtone ringtone;
-    private TextToSpeech tts;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private boolean finished = false;
+    private float uiScale = 1f;
     private int gold = Color.rgb(218, 202, 160);
     private int bg = Color.rgb(3, 31, 24);
     private String prayer = "الصلاة";
@@ -45,6 +38,8 @@ public class AlarmFullScreenActivity extends Activity {
         getWindow().setStatusBarColor(bg);
         getWindow().setNavigationBarColor(bg);
         getWindow().getDecorView().setSystemUiVisibility(0);
+        float screenHeightDp = getResources().getDisplayMetrics().heightPixels / getResources().getDisplayMetrics().density;
+        uiScale = Math.max(0.78f, Math.min(1f, screenHeightDp / 850f));
 
         notificationId = getIntent().getIntExtra("notification_id", -1);
         prayer = getIntent().getStringExtra("prayer");
@@ -66,6 +61,7 @@ public class AlarmFullScreenActivity extends Activity {
         t.setTextSize(size);
         t.setTextColor(color);
         t.setGravity(Gravity.CENTER);
+        t.setTextSize(size * uiScale);
         if (bold) t.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         return t;
     }
@@ -74,7 +70,7 @@ public class AlarmFullScreenActivity extends Activity {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER_HORIZONTAL);
-        root.setPadding(dp(28), dp(28), dp(28), dp(24));
+        root.setPadding(dp(24), dp(12), dp(24), dp(12));
         root.setBackgroundColor(bg);
 
         TextView time = text(new java.text.SimpleDateFormat("HH:mm", Locale.getDefault()).format(new java.util.Date()), 18, 0xffb7c9c1, false);
@@ -84,7 +80,7 @@ public class AlarmFullScreenActivity extends Activity {
 
         TextView logo = text("☾", 58, gold, false);
         logo.setBackground(shape(0xff123f31, dp(38)));
-        LinearLayout.LayoutParams lpLogo = new LinearLayout.LayoutParams(dp(150), dp(150));
+        LinearLayout.LayoutParams lpLogo = new LinearLayout.LayoutParams(dp(142), dp(142));
         lpLogo.gravity = Gravity.CENTER;
         root.addView(logo, lpLogo);
 
@@ -120,7 +116,7 @@ public class AlarmFullScreenActivity extends Activity {
         actions.setWeightSum(2);
         actions.addView(actionColumn("✆", "رد", "تمت الصلاة", 0xff18a65a, true), new LinearLayout.LayoutParams(0, -2, 1));
         actions.addView(actionColumn("⌁", "إغلاق", "تجاهل التنبيه", 0xffd83d45, false), new LinearLayout.LayoutParams(0, -2, 1));
-        root.addView(actions, new LinearLayout.LayoutParams(-1, dp(220)));
+        root.addView(actions, new LinearLayout.LayoutParams(-1, dp(196)));
 
         View spacerBottom = new android.view.View(this);
         root.addView(spacerBottom, new LinearLayout.LayoutParams(1, 0, 0.5f));
@@ -134,7 +130,7 @@ public class AlarmFullScreenActivity extends Activity {
         col.setGravity(Gravity.CENTER);
         TextView circle = text(symbol, 48, Color.WHITE, true);
         circle.setBackground(shape(color, dp(100)));
-        col.addView(circle, new LinearLayout.LayoutParams(dp(92), dp(92)));
+        col.addView(circle, new LinearLayout.LayoutParams(dp(86), dp(86)));
         TextView label = text(title, 23, Color.WHITE, true);
         LinearLayout.LayoutParams labelLp = new LinearLayout.LayoutParams(-1, dp(48));
         labelLp.topMargin = dp(8);
@@ -204,7 +200,7 @@ public class AlarmFullScreenActivity extends Activity {
         finish();
     }
 
-    private int dp(int value) { return (int) (value * getResources().getDisplayMetrics().density + 0.5f); }
+    private int dp(int value) { return (int) (value * uiScale * getResources().getDisplayMetrics().density + 0.5f); }
 
     @Override protected void onDestroy() {
         stopAlert();
