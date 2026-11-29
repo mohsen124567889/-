@@ -144,23 +144,8 @@ public class AlarmFullScreenActivity extends Activity {
     }
 
     private void startPrayerAlert() {
-        AudioManager audio = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
-        int mode = audio == null ? AudioManager.RINGER_MODE_NORMAL : audio.getRingerMode();
-        if (mode == AudioManager.RINGER_MODE_NORMAL) {
-            try {
-                Uri sound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
-                if (sound == null) sound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
-                ringtone = RingtoneManager.getRingtone(this, sound);
-                if (ringtone != null) {
-                    if (Build.VERSION.SDK_INT >= 21) ringtone.setAudioAttributes(new AudioAttributes.Builder()
-                            .setUsage(AudioAttributes.USAGE_ALARM)
-                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
-                    ringtone.play();
-                } else vibrate();
-            } catch (Exception e) { vibrate(); }
-        } else {
-            vibrate();
-        }
+        // Silent mode by design: vibration only in every ringer mode.
+        vibrate();
     }
 
     private void vibrate() {
@@ -185,14 +170,7 @@ public class AlarmFullScreenActivity extends Activity {
         getSharedPreferences("prayer_history", MODE_PRIVATE).edit()
                 .putLong(prayer, System.currentTimeMillis()).apply();
         stopAlert();
-        tts = new TextToSpeech(this, status -> {
-            if (status == TextToSpeech.SUCCESS) {
-                tts.setLanguage(new Locale("ar"));
-                tts.speak("حان وقت الصلاة المحددة، تقبل الله منا ومنكم صالح الأعمال",
-                        TextToSpeech.QUEUE_FLUSH, null, "prayer_done");
-            }
-        });
-        handler.postDelayed(this::finish, 2800);
+        finish();
     }
 
     private void closeAlarm() {
