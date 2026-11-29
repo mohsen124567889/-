@@ -7,6 +7,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Vibrator;
+import android.os.PowerManager;
 import android.os.VibrationEffect;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -24,6 +25,7 @@ public class AlarmFullScreenActivity extends Activity {
     private int bg = Color.rgb(3, 31, 24);
     private String prayer = "الصلاة";
     private int notificationId = -1;
+    private PowerManager.WakeLock screenWakeLock;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -32,10 +34,12 @@ public class AlarmFullScreenActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON |
                 WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON |
                 WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED |
-                WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD);
+                WindowManager.LayoutParams.FLAG_ALLOW_LOCK_WHILE_SCREEN_ON);
+        wakeDisplayBriefly();
+        applyImmersiveFullscreen();
         getWindow().setStatusBarColor(bg);
         getWindow().setNavigationBarColor(bg);
-        getWindow().getDecorView().setSystemUiVisibility(0);
+        applyImmersiveFullscreen();
         float screenHeightDp = getResources().getDisplayMetrics().heightPixels / getResources().getDisplayMetrics().density;
         uiScale = Math.max(0.78f, Math.min(1f, screenHeightDp / 850f));
 
@@ -44,6 +48,31 @@ public class AlarmFullScreenActivity extends Activity {
         if (prayer == null || prayer.trim().isEmpty()) prayer = "الصلاة";
         buildCallScreen();
         startPrayerAlert();
+    }
+
+    private void wakeDisplayBriefly() {
+        try {
+            PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+            if (pm != null) {
+                screenWakeLock = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP, getPackageName() + ":PrayerScreen");
+                screenWakeLock.acquire(90_000L);
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private void applyImmersiveFullscreen() {
+        final View decor = getWindow().getDecorView();
+        decor.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                | View.SYSTEM_UI_FLAG_FULLSCREEN
+                | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+    }
+
+    @Override public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) applyImmersiveFullscreen();
     }
 
     private GradientDrawable shape(int color, int radius) {
@@ -178,6 +207,7 @@ public class AlarmFullScreenActivity extends Activity {
 
     @Override protected void onDestroy() {
         stopAlert();
+        try { if (screenWakeLock != null && screenWakeLock.isHeld()) screenWakeLock.release(); } catch (Exception ignored) {}
         if (notificationId != -1) {
             NotificationManager manager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
             if (manager != null) manager.cancel(notificationId);
