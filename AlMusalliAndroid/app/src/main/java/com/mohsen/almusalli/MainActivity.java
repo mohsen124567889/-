@@ -100,7 +100,12 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void openAlarmSettings() {
             runOnUiThread(() -> requestExactAlarmPermission());
         }
-        @JavascriptInterface public void openBatterySettings() {\n            runOnUiThread(() -> {\n                try { startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)); }\n                catch (Exception ignored) { startActivity(new Intent(Settings.ACTION_SETTINGS)); }\n            });\n        }\n        @JavascriptInterface public String platformVersion() {
+        @JavascriptInterface public void openBatterySettings() {
+            runOnUiThread(() -> {
+                try { startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)); }
+                catch (Exception ignored) { startActivity(new Intent(Settings.ACTION_SETTINGS)); }
+            });
+        }\n        @JavascriptInterface public String platformVersion() {
             return "Android " + Build.VERSION.RELEASE;
         }
         @JavascriptInterface public void keepScreenOn(boolean enabled) {
