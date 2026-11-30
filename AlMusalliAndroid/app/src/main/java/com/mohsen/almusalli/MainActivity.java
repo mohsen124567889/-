@@ -38,10 +38,10 @@ public class MainActivity extends Activity {
     }
     private void createChannel() {
         if (Build.VERSION.SDK_INT >= 26) {
-            NotificationChannel c = new NotificationChannel("prayer_calls_v2", "مكالمات الصلاة", NotificationManager.IMPORTANCE_HIGH);
+            NotificationChannel c = new NotificationChannel("prayer_calls_v3", "مكالمات الصلاة", NotificationManager.IMPORTANCE_HIGH);
             c.setDescription("واجهة تذكير الصلاة بملء الشاشة");
             c.setSound(null, null);
-            c.enableVibration(true);
+            c.enableVibration(false);
             c.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
             ((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).createNotificationChannel(c);
         }

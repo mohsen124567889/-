@@ -5,7 +5,7 @@ import android.content.*;
 import android.os.Build;
 
 public class PrayerAlarmReceiver extends BroadcastReceiver {
-    private static final String CHANNEL = "prayer_calls_v2";
+    private static final String CHANNEL = "prayer_calls_v3";
 
     @Override public void onReceive(Context context, Intent intent) {
         String name = intent.getStringExtra("prayer");
