@@ -42,7 +42,9 @@ public class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         AlarmScheduler.restore(this);
-    }\n\n    private void createChannel() {
+    }
+
+    private void createChannel() {
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationManager manager = getSystemService(NotificationManager.class);
             if (manager.getNotificationChannel("prayer_call_alerts") == null) {
@@ -108,7 +110,8 @@ public class MainActivity extends Activity {
                 try { startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)); }
                 catch (Exception ignored) { startActivity(new Intent(Settings.ACTION_SETTINGS)); }
             });
-        }\n        @JavascriptInterface public String platformVersion() {
+        }
+        @JavascriptInterface public String platformVersion() {
             return "Android " + Build.VERSION.RELEASE;
         }
         @JavascriptInterface public void keepScreenOn(boolean enabled) {
