@@ -29,7 +29,6 @@ public class AlarmFullScreenActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON |
             WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON |
             WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED |
-            WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD |
             WindowManager.LayoutParams.FLAG_FULLSCREEN);
         if (android.os.Build.VERSION.SDK_INT >= 27) {
             setShowWhenLocked(true);
@@ -129,7 +128,7 @@ public class AlarmFullScreenActivity extends Activity {
 
     private TextView action(String symbol, String label, int color) {
         TextView view = new TextView(this);
-        view.setText(symbol + "\\n" + label);
+        view.setText(symbol + "\n" + label);
         view.setTextSize(17);
         view.setTextColor(Color.WHITE);
         view.setGravity(Gravity.CENTER);
