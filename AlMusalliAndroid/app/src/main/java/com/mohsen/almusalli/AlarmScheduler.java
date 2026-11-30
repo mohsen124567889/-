@@ -56,7 +56,7 @@ public final class AlarmScheduler {
             if (!(entry.getValue() instanceof Long)) continue;
             long when = (Long) entry.getValue();
             Calendar next = Calendar.getInstance();
-            next.setTimeInMillis(Math.max(when, System.currentTimeMillis()));
+            next.setTimeInMillis(when);
             while (next.getTimeInMillis() <= System.currentTimeMillis() + 60000L) {
                 next.add(Calendar.DAY_OF_YEAR, 1);
             }
