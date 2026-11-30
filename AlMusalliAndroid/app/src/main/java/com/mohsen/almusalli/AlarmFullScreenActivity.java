@@ -14,6 +14,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
+import android.content.Intent;
 import android.widget.*;
 import java.util.Locale;
 
@@ -24,27 +25,50 @@ public class AlarmFullScreenActivity extends Activity {
     private int bg = Color.rgb(4, 24, 17);
     private String prayer = "الصلاة";
     private int notificationId = -1;
+    private final Runnable autoClose = () -> { if (!isFinishing()) closeAlarm(); };
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        if (Build.VERSION.SDK_INT >= 27) setShowWhenLocked(true);
-        if (Build.VERSION.SDK_INT >= 27) setTurnScreenOn(true);
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON |
-                WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON |
-                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED |
-                WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD);
+        prepareCallWindow();
+        readAlarmIntent(getIntent());
+        buildCallScreen();
+        startPrayerAlert();
+        handler.removeCallbacks(autoClose);
+        handler.postDelayed(autoClose, 60_000L);
+    }
+
+    private void prepareCallWindow() {
+        if (Build.VERSION.SDK_INT >= 27) {
+            setShowWhenLocked(true);
+            setTurnScreenOn(true);
+        }
+        // Show above the keyguard and wake the display, without dismissing the user's lock screen.
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+                | WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+                | WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED);
         getWindow().setStatusBarColor(bg);
         getWindow().setNavigationBarColor(bg);
         getWindow().getDecorView().setSystemUiVisibility(0);
         float screenHeightDp = getResources().getDisplayMetrics().heightPixels / getResources().getDisplayMetrics().density;
         uiScale = Math.max(0.78f, Math.min(1f, screenHeightDp / 850f));
+    }
 
-        notificationId = getIntent().getIntExtra("notification_id", -1);
-        prayer = getIntent().getStringExtra("prayer");
-        if (prayer == null || prayer.trim().isEmpty()) prayer = "الصلاة";
+    private void readAlarmIntent(Intent intent) {
+        if (intent == null) return;
+        notificationId = intent.getIntExtra("notification_id", -1);
+        String name = intent.getStringExtra("prayer");
+        prayer = (name == null || name.trim().isEmpty()) ? "الصلاة" : name;
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        stopAlert();
+        readAlarmIntent(intent);
         buildCallScreen();
         startPrayerAlert();
-        handler.postDelayed(() -> { if (!isFinishing()) closeAlarm(); }, 60_000L);
+        handler.removeCallbacks(autoClose);
+        handler.postDelayed(autoClose, 60_000L);
     }
 
     private GradientDrawable shape(int color, int radius) {
@@ -153,7 +177,7 @@ public class AlarmFullScreenActivity extends Activity {
     }
 
     private void startPrayerAlert() {
-        // Vibration only. No ringtone, media playback, or text-to-speech.
+        // Keep the existing silent/vibration-only alert behavior.
         vibrate();
     }
 
@@ -189,6 +213,7 @@ public class AlarmFullScreenActivity extends Activity {
     private int dp(int value) { return (int) (value * uiScale * getResources().getDisplayMetrics().density + 0.5f); }
 
     @Override protected void onDestroy() {
+        handler.removeCallbacks(autoClose);
         stopAlert();
         if (notificationId != -1) {
             NotificationManager manager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
