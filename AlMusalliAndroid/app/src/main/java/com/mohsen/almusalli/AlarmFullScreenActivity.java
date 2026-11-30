@@ -44,6 +44,7 @@ public class AlarmFullScreenActivity extends Activity {
         if (prayer == null || prayer.trim().isEmpty()) prayer = "الصلاة";
         buildCallScreen();
         startPrayerAlert();
+        handler.postDelayed(() -> { if (!isFinishing()) closeAlarm(); }, 60_000L);
     }
 
     private GradientDrawable shape(int color, int radius) {
