@@ -53,6 +53,17 @@ public class AlarmFullScreenActivity extends Activity {
         return d;
     }
 
+    private GradientDrawable gradient(int start, int end, int radius, int stroke) {
+        GradientDrawable d = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{start, end});
+        d.setCornerRadius(radius);
+        if (stroke != 0) d.setStroke(dp(1), stroke);
+        return d;
+    }
+
+    private int darken(int color) {
+        return Color.rgb((int)(Color.red(color)*0.68f), (int)(Color.green(color)*0.68f), (int)(Color.blue(color)*0.68f));
+    }
+
     private TextView text(String value, float size, int color, boolean bold) {
         TextView t = new TextView(this);
         t.setText(value);
