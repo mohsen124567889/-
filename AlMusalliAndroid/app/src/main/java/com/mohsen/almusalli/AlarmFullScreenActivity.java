@@ -2,86 +2,92 @@ package com.mohsen.almusalli;
 
 import android.app.Activity;
 import android.app.NotificationManager;
-import android.os.Bundle;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
 import android.view.Gravity;
 import android.view.WindowManager;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.Locale;
 
 public class AlarmFullScreenActivity extends Activity {
     private TextToSpeech tts;
     private String prayer = "الصلاة";
-    private boolean speaking = false;
+    private boolean ttsReady = false;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        prayer = getIntent().getStringExtra("prayer");
-        if (prayer == null || prayer.trim().isEmpty()) prayer = "الصلاة";
+        String value = getIntent().getStringExtra("prayer");
+        if (value != null && !value.trim().isEmpty()) prayer = value;
 
-        getWindow().addFlags(
-            WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON |
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON |
             WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON |
             WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED |
-            WindowManager.LayoutParams.FLAG_FULLSCREEN
-        );
+            WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD |
+            WindowManager.LayoutParams.FLAG_FULLSCREEN);
         if (android.os.Build.VERSION.SDK_INT >= 27) {
             setShowWhenLocked(true);
             setTurnScreenOn(true);
         }
-        getWindow().setStatusBarColor(Color.rgb(4, 35, 27));
-        getWindow().setNavigationBarColor(Color.rgb(4, 35, 27));
+        getWindow().setStatusBarColor(Color.rgb(3, 29, 22));
+        getWindow().setNavigationBarColor(Color.rgb(3, 29, 22));
+        getWindow().getDecorView().setSystemUiVisibility(
+            android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION |
+            android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY |
+            android.view.View.SYSTEM_UI_FLAG_FULLSCREEN);
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER);
-        root.setPadding(dp(30), dp(34), dp(30), dp(34));
-        root.setBackgroundColor(Color.rgb(4, 35, 27));
+        root.setPadding(dp(25), dp(24), dp(25), dp(24));
+        GradientDrawable background = new GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            new int[]{Color.rgb(10, 58, 42), Color.rgb(3, 24, 19), Color.rgb(2, 17, 14)});
+        root.setBackground(background);
 
-        TextView top = text("مكالمة تنبيه واردة", 14, Color.rgb(196, 190, 164), false);
-        TextView icon = text("۞", 76, Color.rgb(224, 190, 105), true);
-        TextView caller = text("المُصلّي", 34, Color.WHITE, true);
-        TextView kind = text("تنبيه دخول وقت الصلاة", 16, Color.rgb(205, 215, 207), false);
-        TextView prayerName = text("حان وقت صلاة " + prayer, 25, Color.WHITE, true);
-        TextView hint = text("تقبّل الله طاعتكم", 16, Color.rgb(224, 190, 105), false);
-
-        root.addView(top, params(LinearLayout.LayoutParams.WRAP_CONTENT, dp(28)));
-        root.addView(icon, params(LinearLayout.LayoutParams.WRAP_CONTENT, dp(110)));
-        root.addView(caller, params(LinearLayout.LayoutParams.WRAP_CONTENT, dp(52)));
-        root.addView(kind, params(LinearLayout.LayoutParams.WRAP_CONTENT, dp(42)));
-        root.addView(prayerName, params(LinearLayout.LayoutParams.WRAP_CONTENT, dp(62)));
-        root.addView(hint, params(LinearLayout.LayoutParams.WRAP_CONTENT, dp(48)));
+        root.addView(text("تنبيه صلاة وارد", 14, Color.rgb(218, 190, 126), false), params(-2, dp(30)));
+        root.addView(text("۞", 74, Color.rgb(225, 190, 112), true), params(-2, dp(104)));
+        root.addView(text("المُصلّي", 34, Color.WHITE, true), params(-2, dp(50)));
+        root.addView(text("حان وقت الصلاة الآن", 17, Color.rgb(195, 216, 204), false), params(-2, dp(36)));
+        root.addView(text(prayer, 31, Color.rgb(245, 222, 169), true), params(-2, dp(54)));
+        root.addView(text(new SimpleDateFormat("hh:mm", Locale.forLanguageTag("ar")).format(new Date()),
+            21, Color.WHITE, true), params(-2, dp(42)));
+        root.addView(text("حيّ على الصلاة • تقبّل الله طاعتكم", 14, Color.rgb(174, 197, 182), false),
+            params(-2, dp(42)));
 
         LinearLayout actions = new LinearLayout(this);
         actions.setOrientation(LinearLayout.HORIZONTAL);
         actions.setGravity(Gravity.CENTER);
-        actions.setPadding(0, dp(34), 0, 0);
+        actions.setPadding(0, dp(25), 0, dp(14));
+        TextView done = action("✓", "تمت الصلاة", Color.rgb(31, 151, 91));
+        TextView ignore = action("×", "تجاهل", Color.rgb(185, 55, 57));
+        LinearLayout.LayoutParams buttonParams = new LinearLayout.LayoutParams(0, dp(112), 1f);
+        buttonParams.setMargins(dp(7), 0, dp(7), 0);
+        actions.addView(done, buttonParams);
+        actions.addView(ignore, buttonParams);
+        root.addView(actions, params(-1, dp(142)));
+        root.addView(text("المُصلّي  |  رفيقك إلى الصلاة", 12, Color.rgb(132, 163, 145), false),
+            params(-2, dp(30)));
 
-        TextView accept = action("✓", "تمت الصلاة", Color.rgb(34, 158, 91));
-        TextView decline = action("×", "تجاهل", Color.rgb(196, 55, 55));
-        LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(0, dp(112), 1f);
-        ap.setMargins(dp(8), 0, dp(8), 0);
-        actions.addView(accept, ap);
-        actions.addView(decline, ap);
-        root.addView(actions, params(LinearLayout.LayoutParams.MATCH_PARENT, dp(150)));
-
-        TextView footer = text("المُصلّي • رفيقك إلى الصلاة", 13, Color.rgb(142, 166, 153), false);
-        root.addView(footer, params(LinearLayout.LayoutParams.WRAP_CONTENT, dp(38)));
         setContentView(root);
-
-        accept.setOnClickListener(v -> markPrayerDone());
-        decline.setOnClickListener(v -> closeAlert());
+        done.setOnClickListener(v -> markPrayerDone());
+        ignore.setOnClickListener(v -> closeAlert());
         initSpeech();
     }
 
     private void initSpeech() {
         tts = new TextToSpeech(this, status -> {
-            if (status == TextToSpeech.SUCCESS) tts.setLanguage(new Locale("ar"));
+            if (status == TextToSpeech.SUCCESS) {
+                int result = tts.setLanguage(new Locale("ar"));
+                ttsReady = result != TextToSpeech.LANG_MISSING_DATA &&
+                    result != TextToSpeech.LANG_NOT_SUPPORTED;
+            }
         });
         if (tts != null) {
             tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
@@ -94,14 +100,11 @@ public class AlarmFullScreenActivity extends Activity {
 
     private void markPrayerDone() {
         cancelNotification();
-        if (tts != null && tts.getLanguage() != null) {
-            speaking = true;
+        if (tts != null && ttsReady) {
             int result = tts.speak("حان وقت الصلاة المحددة، تقبل الله منا ومنكم صالح الأعمال",
                 TextToSpeech.QUEUE_FLUSH, null, "prayer_done");
             if (result == TextToSpeech.ERROR) finish();
-        } else {
-            finish();
-        }
+        } else finish();
     }
 
     private void closeAlert() {
@@ -110,32 +113,34 @@ public class AlarmFullScreenActivity extends Activity {
     }
 
     private void cancelNotification() {
-        ((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).cancel(prayer.hashCode());
+        NotificationManager manager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (manager != null) manager.cancel(prayer.hashCode());
     }
 
     private TextView text(String value, int size, int color, boolean bold) {
-        TextView t = new TextView(this);
-        t.setText(value);
-        t.setTextSize(size);
-        t.setTextColor(color);
-        t.setGravity(Gravity.CENTER);
-        if (bold) t.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        return t;
+        TextView view = new TextView(this);
+        view.setText(value);
+        view.setTextSize(size);
+        view.setTextColor(color);
+        view.setGravity(Gravity.CENTER);
+        if (bold) view.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        return view;
     }
 
     private TextView action(String symbol, String label, int color) {
-        TextView t = new TextView(this);
-        t.setText(symbol + "\n" + label);
-        t.setTextSize(17);
-        t.setTextColor(Color.WHITE);
-        t.setGravity(Gravity.CENTER);
-        t.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(color);
-        bg.setCornerRadius(dp(28));
-        t.setBackground(bg);
-        t.setElevation(dp(5));
-        return t;
+        TextView view = new TextView(this);
+        view.setText(symbol + "\\n" + label);
+        view.setTextSize(17);
+        view.setTextColor(Color.WHITE);
+        view.setGravity(Gravity.CENTER);
+        view.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        view.setContentDescription(label);
+        GradientDrawable shape = new GradientDrawable();
+        shape.setColor(color);
+        shape.setCornerRadius(dp(30));
+        view.setBackground(shape);
+        view.setElevation(dp(6));
+        return view;
     }
 
     private LinearLayout.LayoutParams params(int width, int height) {
@@ -145,7 +150,7 @@ public class AlarmFullScreenActivity extends Activity {
     }
 
     private int dp(int value) {
-        return (int)(value * getResources().getDisplayMetrics().density + 0.5f);
+        return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
     }
 
     @Override protected void onDestroy() {
