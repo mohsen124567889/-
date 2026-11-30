@@ -39,7 +39,7 @@ public class MainActivity extends Activity {
         requestExactAlarmPermission();
     }
 
-    private void createChannel() {
+    @Override protected void onResume() {\n        super.onResume();\n        AlarmScheduler.restore(this);\n    }\n\n    private void createChannel() {
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationManager manager = getSystemService(NotificationManager.class);
             if (manager.getNotificationChannel("prayer_call_alerts") == null) {
