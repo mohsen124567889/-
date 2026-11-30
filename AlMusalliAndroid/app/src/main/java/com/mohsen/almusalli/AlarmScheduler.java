@@ -26,10 +26,14 @@ public final class AlarmScheduler {
             .edit().putLong(name, when).apply();
         AlarmManager manager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         PendingIntent operation = pending(context, name, when);
-        if (Build.VERSION.SDK_INT >= 23) {
-            manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, operation);
-        } else {
-            manager.setExact(AlarmManager.RTC_WAKEUP, when, operation);
+        try {
+            if (Build.VERSION.SDK_INT >= 23) {
+                manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, operation);
+            } else {
+                manager.setExact(AlarmManager.RTC_WAKEUP, when, operation);
+            }
+        } catch (SecurityException ignored) {
+            // The user must grant exact-alarm access in Android settings.
         }
     }
 
