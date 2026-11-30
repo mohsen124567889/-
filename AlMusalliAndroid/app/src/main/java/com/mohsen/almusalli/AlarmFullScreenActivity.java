@@ -20,8 +20,8 @@ import java.util.Locale;
 public class AlarmFullScreenActivity extends Activity {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private float uiScale = 1f;
-    private int gold = Color.rgb(218, 202, 160);
-    private int bg = Color.rgb(3, 31, 24);
+    private int gold = Color.rgb(226, 199, 132);
+    private int bg = Color.rgb(4, 24, 17);
     private String prayer = "الصلاة";
     private int notificationId = -1;
 
@@ -68,7 +68,7 @@ public class AlarmFullScreenActivity extends Activity {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER_HORIZONTAL);
         root.setPadding(dp(24), dp(12), dp(24), dp(12));
-        root.setBackgroundColor(bg);
+        root.setBackground(gradient(0xff123c2b, 0xff041810, dp(0), 0x00000000));
 
         TextView time = text(new java.text.SimpleDateFormat("HH:mm", Locale.getDefault()).format(new java.util.Date()), 18, 0xffb7c9c1, false);
         root.addView(time, new LinearLayout.LayoutParams(-1, dp(34)));
@@ -126,7 +126,7 @@ public class AlarmFullScreenActivity extends Activity {
         col.setOrientation(LinearLayout.VERTICAL);
         col.setGravity(Gravity.CENTER);
         TextView circle = text(symbol, 48, Color.WHITE, true);
-        circle.setBackground(shape(color, dp(100)));
+        circle.setBackground(gradient(color, darken(color), dp(100), 0x66ffffff));
         col.addView(circle, new LinearLayout.LayoutParams(dp(86), dp(86)));
         TextView label = text(title, 23, Color.WHITE, true);
         LinearLayout.LayoutParams labelLp = new LinearLayout.LayoutParams(-1, dp(48));
