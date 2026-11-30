@@ -39,6 +39,11 @@ public class MainActivity extends Activity {
         requestExactAlarmPermission();
     }
 
+    @Override protected void onResume() {
+        super.onResume();
+        AlarmScheduler.restore(this);
+    }
+
     private void createChannel() {
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationManager manager = getSystemService(NotificationManager.class);
@@ -99,6 +104,12 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void openAlarmSettings() {
             runOnUiThread(() -> requestExactAlarmPermission());
+        }
+        @JavascriptInterface public void openBatterySettings() {
+            runOnUiThread(() -> {
+                try { startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)); }
+                catch (Exception ignored) { startActivity(new Intent(Settings.ACTION_SETTINGS)); }
+            });
         }
         @JavascriptInterface public String platformVersion() {
             return "Android " + Build.VERSION.RELEASE;
