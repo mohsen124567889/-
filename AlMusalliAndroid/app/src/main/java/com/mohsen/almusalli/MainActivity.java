@@ -61,6 +61,13 @@ public class MainActivity extends Activity {
         requestExactAlarmPermission();
     }
 
+    @Override protected void onResume() {
+        super.onResume();
+        // Re-apply prayer alarms after the user returns from Android's exact-alarm settings.
+        if (web != null) web.evaluateJavascript(
+            "if (typeof scheduleAll === 'function') scheduleAll();", null);
+    }
+
     private void createChannel() {
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationManager manager = getSystemService(NotificationManager.class);
