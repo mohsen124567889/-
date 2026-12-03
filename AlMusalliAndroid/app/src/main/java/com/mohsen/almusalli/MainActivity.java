@@ -71,9 +71,9 @@ public class MainActivity extends Activity {
     private void createChannel() {
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationManager manager = getSystemService(NotificationManager.class);
-            if (manager.getNotificationChannel("prayer_call_alerts") == null) {
+            if (manager.getNotificationChannel("prayer_call_alerts_v2") == null) {
                 NotificationChannel channel = new NotificationChannel(
-                    "prayer_call_alerts", "مكالمات تنبيه الصلاة", NotificationManager.IMPORTANCE_HIGH);
+                    "prayer_call_alerts_v2", "مكالمات تنبيه الصلاة", NotificationManager.IMPORTANCE_HIGH);
                 channel.setDescription("واجهة مكالمة كاملة عند دخول وقت الصلاة");
                 channel.enableVibration(false);
                 channel.setVibrationPattern(new long[]{0});
@@ -83,7 +83,7 @@ public class MainActivity extends Activity {
                     .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build();
-                channel.setSound(ringtone, audio);
+                channel.setSound(null, null);
                 manager.createNotificationChannel(channel);
             }
         }
