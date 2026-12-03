@@ -4,10 +4,6 @@ import android.app.*;
 import android.content.*;
 import android.os.Build;
 import android.widget.RemoteViews;
-import android.media.AudioManager;
-import android.media.ToneGenerator;
-import android.os.Handler;
-import android.os.Looper;
 
 public class PrayerAlarmReceiver extends BroadcastReceiver {
     @Override public void onReceive(Context context, Intent intent) {
@@ -58,16 +54,7 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
             .setCustomHeadsUpContentView(callView).build();
         NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
         if (manager != null) manager.notify(isTest ? 987654 : name.hashCode(), notification);
-        playThreeNotificationPulses();
+        AlarmSoundPlayer.start(context);
     }
 
-    private void playThreeNotificationPulses() {
-        final ToneGenerator tone = new ToneGenerator(AudioManager.STREAM_NOTIFICATION, 78);
-        Handler handler = new Handler(Looper.getMainLooper());
-        for (int i = 0; i < 3; i++) {
-            final int delay = i * 720;
-            handler.postDelayed(() -> tone.startTone(ToneGenerator.TONE_PROP_BEEP, 180), delay);
-        }
-        handler.postDelayed(() -> tone.release(), 2300);
-    }
 }
