@@ -55,7 +55,7 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new NativeBridge(), "AlMusalli");
         web.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView view, String url) {
-                String js = "(function(){var s=document.querySelector('#settings .card.section');if(!s||document.getElementById('manualAlarmToneBtn'))return;var b=document.createElement('button');b.id='manualAlarmToneBtn';b.className='btn secondary';b.style.cssText='display:block;width:100%;margin:12px 0';b.textContent='اختيار صوت الأذان';b.onclick=function(){window.AlMusalli&&window.AlMusalli.chooseAlarmSound()};var t=document.createElement('p');t.id='manualAlarmToneLabel';t.className='small muted';t.textContent=window.AlMusalli?window.AlMusalli.alarmSoundName():'';b.insertAdjacentElement('afterend',t);var test=s.querySelector('.card.section');if(test)test.insertAdjacentElement('beforebegin',b);else s.appendChild(b)})();";
+                String js = "(function(){var s=document.querySelector('#settings .card.section');if(!s||document.getElementById('manualAlarmToneBtn'))return;var wrap=document.createElement('div');wrap.id='manualAlarmSoundControls';wrap.style.cssText='margin:12px 0;padding:14px;border-radius:14px;background:rgba(255,255,255,.055)';var b=document.createElement('button');b.id='manualAlarmToneBtn';b.className='btn secondary';b.style.cssText='display:block;width:100%;margin:0 0 8px';b.textContent='اختيار صوت الأذان';b.onclick=function(){window.AlMusalli&&window.AlMusalli.chooseAlarmSound()};var t=document.createElement('p');t.id='manualAlarmToneLabel';t.className='small muted';t.textContent=window.AlMusalli?window.AlMusalli.alarmSoundName():'';var lab=document.createElement('label');lab.textContent='مستوى صوت التنبيه';lab.style.cssText='display:block;margin:12px 0 6px;font-weight:600';var row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:10px';var slider=document.createElement('input');slider.type='range';slider.min='0';slider.max='100';slider.step='5';slider.value=window.AlMusalli?window.AlMusalli.alarmVolume():25;slider.style.cssText='flex:1;accent-color:#c9ad72;min-width:0';var value=document.createElement('span');value.id='alarmVolumeValue';value.textContent=slider.value+'%';value.style.cssText='min-width:42px;text-align:center';slider.oninput=function(){value.textContent=this.value+'%';if(window.AlMusalli)window.AlMusalli.setAlarmVolume(Number(this.value))};row.appendChild(slider);row.appendChild(value);wrap.appendChild(b);wrap.appendChild(t);wrap.appendChild(lab);wrap.appendChild(row);var hint=document.createElement('p');hint.className='small muted';hint.textContent='الصوت الافتراضي منخفض ويمكنك رفعه أو خفضه هنا.';hint.style.margin='6px 0 0';wrap.appendChild(hint);var test=s.querySelector('.card.section');if(test)test.insertAdjacentElement('beforebegin',wrap);else s.appendChild(wrap)})();";
                 view.evaluateJavascript(js, null);
             }
         });
@@ -151,6 +151,12 @@ public class MainActivity extends Activity {
                 if (saved != null && !saved.isEmpty()) pick.putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, Uri.parse(saved));
                 startActivityForResult(pick, REQUEST_ALARM_TONE);
             });
+        }
+        @JavascriptInterface public int alarmVolume() {
+            return Math.round(AlarmSoundPlayer.getVolume(MainActivity.this) * 100f);
+        }
+        @JavascriptInterface public void setAlarmVolume(int percent) {
+            AlarmSoundPlayer.setVolume(MainActivity.this, Math.max(0, Math.min(100, percent)) / 100f);
         }
         @JavascriptInterface public String alarmSoundName() {
             String saved = getSharedPreferences("prayer_alarm_sound", MODE_PRIVATE).getString("uri", "");
