@@ -4,7 +4,7 @@
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:layoutDirection="rtl"
-    android:padding="14dp"
+    android:padding="10dp"
     android:background="@drawable/prayer_call_card">
 
     <LinearLayout
@@ -16,8 +16,8 @@
 
         <ImageView
             android:id="@+id/call_app_icon"
-            android:layout_width="54dp"
-            android:layout_height="54dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:scaleType="fitCenter"
             android:contentDescription="أيقونة المُصلّي"/>
 
@@ -26,7 +26,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:orientation="vertical"
-            android:paddingStart="12dp"
+            android:paddingStart="9dp"
             android:gravity="center_vertical">
 
             <TextView
@@ -35,7 +35,7 @@
                 android:layout_height="wrap_content"
                 android:text="المُصلّي · الهاتف"
                 android:textColor="#171717"
-                android:textSize="21sp"
+                android:textSize="16sp"
                 android:textStyle="bold"
                 android:singleLine="true"/>
 
@@ -43,18 +43,18 @@
                 android:id="@+id/call_message"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
+                android:layout_marginTop="2dp"
                 android:text="مكالمة واردة باستخدام Wi-Fi عبر stc"
                 android:textColor="#454545"
-                android:textSize="16sp"
+                android:textSize="13sp"
                 android:maxLines="2"/>
         </LinearLayout>
     </LinearLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="58dp"
-        android:layout_marginTop="13dp"
+        android:layout_height="42dp"
+        android:layout_marginTop="8dp"
         android:orientation="horizontal"
         android:layoutDirection="rtl"
         android:gravity="center">
@@ -64,11 +64,11 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:layout_marginStart="6dp"
+            android:layout_marginStart="5dp"
             android:gravity="center"
             android:text="×   رفض"
             android:textColor="#FFFFFF"
-            android:textSize="19sp"
+            android:textSize="15sp"
             android:textStyle="bold"
             android:background="@drawable/prayer_call_red"/>
 
@@ -77,11 +77,11 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:layout_marginEnd="6dp"
+            android:layout_marginEnd="5dp"
             android:gravity="center"
             android:text="☎   رد"
             android:textColor="#FFFFFF"
-            android:textSize="19sp"
+            android:textSize="15sp"
             android:textStyle="bold"
             android:background="@drawable/prayer_call_green"/>
     </LinearLayout>
