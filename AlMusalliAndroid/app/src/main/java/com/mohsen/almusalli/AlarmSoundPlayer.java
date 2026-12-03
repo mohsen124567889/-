@@ -14,7 +14,7 @@ public final class AlarmSoundPlayer {
         stop();
         try {
             String saved = context.getSharedPreferences("prayer_alarm_sound", Context.MODE_PRIVATE).getString("uri", "");
-            Uri uri = saved == null || saved.isEmpty() ? RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE) : Uri.parse(saved);
+            Uri uri = saved == null || saved.isEmpty() ? RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM) : Uri.parse(saved);
             if (uri == null) uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
             active = RingtoneManager.getRingtone(context.getApplicationContext(), uri);
             if (active == null) return;

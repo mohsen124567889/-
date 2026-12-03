@@ -1,247 +1,36 @@
 package com.mohsen.almusalli;
-
-import android.app.Activity;
-import android.app.NotificationManager;
-import android.graphics.Color;
-import android.graphics.Typeface;
+import android.app.*;
+import android.graphics.*;
 import android.graphics.drawable.GradientDrawable;
-import android.media.AudioManager;
-import android.os.Build;
-import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
-import android.speech.tts.TextToSpeech;
-import android.speech.tts.UtteranceProgressListener;
-import android.view.Gravity;
-import android.view.View;
-import android.view.WindowManager;
-import android.widget.ImageView;
-import android.widget.LinearLayout;
-import android.widget.TextView;
+import android.os.*;
+import android.speech.tts.*;
+import android.view.*;
+import android.widget.*;
 import java.util.Locale;
-
 public class AlarmFullScreenActivity extends Activity {
-    private TextToSpeech tts;
-    private AudioManager audio;
-    private String prayer = "الصلاة";
-    private boolean ready = false, answered = false, muted = false, speaker = true, micEnabled = true;
-    private long startedAt;
-    private final Handler handler = new Handler(Looper.getMainLooper());
-    private TextView timer;
-    private Runnable ticker;
-    private int notificationId;
-
-    @Override public void onCreate(Bundle state) {
-        super.onCreate(state);
-        readIntent(getIntent());
-        audio = (AudioManager)getSystemService(AUDIO_SERVICE);
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON |
-            WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON |
-            WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED |
-            WindowManager.LayoutParams.FLAG_FULLSCREEN);
-        if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true); }
-        getWindow().setStatusBarColor(Color.rgb(3,25,20));
-        getWindow().setNavigationBarColor(Color.rgb(3,25,20));
-        renderIncoming();
-        initSpeech();
-    }
-
-    private void readIntent(android.content.Intent i) {
-        if (i == null) return;
-        prayer = i.getStringExtra("prayer") == null ? "الصلاة" : i.getStringExtra("prayer");
-        notificationId = i.getBooleanExtra("isTest", false) ? 987654 : prayer.hashCode();
-    }
-
-    private void renderIncoming() {
-        LinearLayout root = base();
-        root.addView(appMark(78), lp(-1, dp(94)));
-        root.addView(text("المُصلّي · الهاتف", 23, Color.WHITE, true), lp(-1, dp(43)));
-        root.addView(text("مكالمة واردة من تطبيق المُصلّي", 16, Color.rgb(218,230,222), false), lp(-1, dp(42)));
-        TextView task = text(prayer, 21, Color.WHITE, true);
-        task.setBackground(shape(Color.argb(42,255,255,255), Color.argb(100,255,255,255), 24));
-        LinearLayout.LayoutParams taskParams = lp(-1, dp(58));
-        taskParams.setMargins(dp(5), dp(15), dp(5), dp(24));
-        root.addView(task, taskParams);
-
-        LinearLayout actions = new LinearLayout(this);
-        actions.setGravity(Gravity.CENTER);
-        actions.setOrientation(LinearLayout.HORIZONTAL);
-        TextView reject = action("×", "رفض", Color.rgb(211,48,43));
-        TextView answer = action("✓", "رد", Color.rgb(28,145,75));
-        LinearLayout.LayoutParams b = new LinearLayout.LayoutParams(0, dp(72), 1);
-        b.setMargins(dp(7), 0, dp(7), 0);
-        actions.addView(reject, b);
-        actions.addView(answer, new LinearLayout.LayoutParams(b));
-        root.addView(actions, lp(-1, dp(88)));
-        reject.setOnClickListener(v -> closeAlert());
-        answer.setOnClickListener(v -> answerCall());
-        setContentView(root);
-    }
-
-    private void answerCall() {
-        if (answered) return;
-        AlarmSoundPlayer.stop();
-        answered = true;
-        startedAt = System.currentTimeMillis();
-        renderActive();
-        if (tts != null && ready && !muted) {
-            int result = tts.speak("تقبل الله منا ومنكم صالح الأعمال",
-                TextToSpeech.QUEUE_FLUSH, null, "prayer_answered");
-            if (result == TextToSpeech.ERROR) finish();
-        } else {
-            finishAfterSpeechFallback();
-        }
-    }
-
-    private void renderActive() {
-        LinearLayout root = base();
-        root.addView(appMark(82), lp(-1, dp(100)));
-        root.addView(text("المُصلّي", 25, Color.WHITE, true), lp(-1, dp(42)));
-        root.addView(text("تقبل الله منا ومنكم صالح الأعمال", 15,
-            Color.rgb(218,230,222), false), lp(-1, dp(35)));
-        timer = text("00:00", 28, Color.rgb(222,190,117), true);
-        root.addView(timer, lp(-1, dp(54)));
-
-        LinearLayout tools = new LinearLayout(this);
-        tools.setGravity(Gravity.CENTER);
-        tools.setOrientation(LinearLayout.HORIZONTAL);
-        TextView sp = action("◖", "مكبر الصوت", Color.rgb(37,78,59));
-        TextView mute = action("◌", "كتم الصوت", Color.rgb(37,78,59));
-        TextView mic = action("⌁", "المايك", Color.rgb(37,78,59));
-        LinearLayout.LayoutParams small = new LinearLayout.LayoutParams(0, dp(68), 1);
-        small.setMargins(dp(4), 0, dp(4), 0);
-        tools.addView(sp, small);
-        tools.addView(mute, new LinearLayout.LayoutParams(small));
-        tools.addView(mic, new LinearLayout.LayoutParams(small));
-        root.addView(tools, lp(-1, dp(82)));
-
-        TextView close = action("×", "إغلاق المكالمة", Color.rgb(211,48,43));
-        LinearLayout.LayoutParams cp = lp(-1, dp(62));
-        cp.setMargins(dp(8), dp(20), dp(8), 0);
-        root.addView(close, cp);
-
-        sp.setOnClickListener(v -> {
-            speaker = !speaker;
-            if (audio != null) {
-                audio.setMode(AudioManager.MODE_NORMAL);
-                audio.setSpeakerphoneOn(speaker);
-            }
-            sp.setAlpha(speaker ? 1f : .55f);
-        });
-        mute.setOnClickListener(v -> {
-            muted = !muted;
-            mute.setAlpha(muted ? .5f : 1f);
-            if (muted && tts != null) tts.stop();
-        });
-        mic.setOnClickListener(v -> {
-            micEnabled = !micEnabled;
-            mic.setAlpha(micEnabled ? 1f : .5f);
-            mic.setText(micEnabled ? "⌁\nالمايك" : "⌁\nالمايك مغلق");
-        });
-        close.setOnClickListener(v -> closeAlert());
-        setContentView(root);
-
-        ticker = () -> {
-            if (isFinishing()) return;
-            long seconds = (System.currentTimeMillis() - startedAt) / 1000;
-            timer.setText(String.format(Locale.US, "%02d:%02d", seconds / 60, seconds % 60));
-            handler.postDelayed(ticker, 500);
-        };
-        handler.post(ticker);
-    }
-
-    private void initSpeech() {
-        tts = new TextToSpeech(this, s -> {
-            if (s == TextToSpeech.SUCCESS) {
-                int r = tts.setLanguage(new Locale("ar"));
-                ready = r != TextToSpeech.LANG_MISSING_DATA && r != TextToSpeech.LANG_NOT_SUPPORTED;
-            }
-        });
-        if (tts != null) tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
-            @Override public void onStart(String id) {}
-            @Override public void onDone(String id) { runOnUiThread(() -> finish()); }
-            @Override public void onError(String id) { runOnUiThread(() -> finish()); }
-        });
-    }
-
-    private void finishAfterSpeechFallback() {
-        handler.postDelayed(() -> finish(), 3500);
-    }
-
-    private LinearLayout base() {
-        LinearLayout r = new LinearLayout(this);
-        r.setOrientation(LinearLayout.VERTICAL);
-        r.setGravity(Gravity.CENTER);
-        r.setPadding(dp(22), dp(22), dp(22), dp(22));
-        r.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-            new int[]{Color.rgb(8,54,40), Color.rgb(3,24,20), Color.rgb(2,14,12)}));
-        return r;
-    }
-
-    private View appMark(int size) {
-        LinearLayout holder = new LinearLayout(this);
-        holder.setGravity(Gravity.CENTER);
-        ImageView icon = new ImageView(this);
-        icon.setImageResource(R.mipmap.ic_launcher);
-        icon.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-        GradientDrawable circle = new GradientDrawable();
-        circle.setShape(GradientDrawable.OVAL);
-        circle.setColor(Color.rgb(24,61,45));
-        circle.setStroke(dp(2), Color.rgb(222,190,117));
-        icon.setBackground(circle);
-        icon.setPadding(dp(9), dp(9), dp(9), dp(9));
-        holder.addView(icon, new LinearLayout.LayoutParams(dp(size), dp(size)));
-        return holder;
-    }
-
-    private TextView text(String s, int size, int color, boolean bold) {
-        TextView v = new TextView(this);
-        v.setText(s); v.setTextSize(size); v.setTextColor(color);
-        v.setGravity(Gravity.CENTER);
-        if (bold) v.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        return v;
-    }
-
-    private TextView action(String icon, String label, int color) {
-        TextView v = text(icon + "\n" + label, 17, Color.WHITE, true);
-        v.setBackground(shape(color, Color.TRANSPARENT, 24));
-        v.setElevation(dp(4));
-        v.setContentDescription(label);
-        return v;
-    }
-
-    private GradientDrawable shape(int color, int stroke, int radius) {
-        GradientDrawable d = new GradientDrawable();
-        d.setColor(color); d.setCornerRadius(dp(radius));
-        if (stroke != Color.TRANSPARENT) d.setStroke(dp(1), stroke);
-        return d;
-    }
-
-    private LinearLayout.LayoutParams lp(int w, int h) {
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(w, h);
-        p.gravity = Gravity.CENTER_HORIZONTAL;
-        return p;
-    }
-
-    private int dp(int n) {
-        return (int)(n * getResources().getDisplayMetrics().density + .5f);
-    }
-
-    private void closeAlert() {
-        AlarmSoundPlayer.stop();
-        NotificationManager m = (NotificationManager)getSystemService(NOTIFICATION_SERVICE);
-        if (m != null) m.cancel(notificationId);
-        finish();
-    }
-
-    @Override protected void onDestroy() {
-        handler.removeCallbacksAndMessages(null);
-        if (audio != null) {
-            audio.setSpeakerphoneOn(false);
-            audio.setMode(AudioManager.MODE_NORMAL);
-        }
-        if (tts != null) { tts.stop(); tts.shutdown(); }
-        AlarmSoundPlayer.stop();
-        super.onDestroy();
-    }
+ private TextToSpeech tts; private boolean ready=false, answered=false; private final Handler handler=new Handler(Looper.getMainLooper()); private int notificationId; private String prayer="الصلاة";
+ @Override public void onCreate(Bundle state){super.onCreate(state); readIntent(getIntent()); Window w=getWindow(); w.addFlags(WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON|WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON|WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED); if(Build.VERSION.SDK_INT>=27){setShowWhenLocked(true);setTurnScreenOn(true);} w.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN); w.setStatusBarColor(Color.rgb(4,20,16)); w.setNavigationBarColor(Color.rgb(3,23,17)); if(Build.VERSION.SDK_INT>=29){w.setNavigationBarContrastEnforced(false);w.setStatusBarContrastEnforced(false);} renderIncoming(); initSpeech();}
+ private void readIntent(android.content.Intent i){if(i==null)return;prayer=i.getStringExtra("prayer")==null?"الصلاة":i.getStringExtra("prayer");notificationId=i.getBooleanExtra("isTest",false)?987654:prayer.hashCode();}
+ private void renderIncoming(){
+  LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setGravity(Gravity.CENTER_HORIZONTAL);root.setPadding(dp(22),dp(16),dp(22),dp(12));root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{Color.rgb(7,42,31),Color.rgb(3,27,20),Color.rgb(2,19,15)}));
+  root.addView(appMark(),lp(dp(168),dp(168)));
+  TextView title=text("المُصلّي",32,Color.WHITE,true);LinearLayout.LayoutParams tp=lp(-1,dp(55));tp.topMargin=dp(22);root.addView(title,tp);
+  TextView headline=text("حان وقت الصلاة الآن",24,Color.rgb(225,207,163),false);LinearLayout.LayoutParams hp=lp(-1,dp(48));hp.topMargin=dp(8);root.addView(headline,hp);
+  TextView name=text(prayer,21,Color.rgb(235,219,179),true);name.setBackground(shape(Color.rgb(17,58,43),Color.rgb(27,82,61),40));LinearLayout.LayoutParams np=lp(-1,dp(58));np.leftMargin=dp(52);np.rightMargin=dp(52);np.topMargin=dp(12);root.addView(name,np);
+  TextView dua=text("تقبّل الله طاعتكم",19,Color.rgb(190,210,198),false);LinearLayout.LayoutParams dp=lp(-1,dp(42));dp.topMargin=dp(12);root.addView(dua,dp);
+  LinearLayout actions=new LinearLayout(this);actions.setGravity(Gravity.CENTER);actions.setOrientation(0);actions.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);LinearLayout.LayoutParams ap=lp(-1,dp(218));ap.topMargin=dp(25);
+  LinearLayout answer=actionColumn(R.drawable.ic_call_answer,"رد","تمت الصلاة",Color.rgb(25,164,87));LinearLayout reject=actionColumn(R.drawable.ic_call_end,"إغلاق","تجاهل التنبيه",Color.rgb(216,57,62));LinearLayout.LayoutParams item=new LinearLayout.LayoutParams(0,-1,1);actions.addView(answer,new LinearLayout.LayoutParams(item));actions.addView(reject,new LinearLayout.LayoutParams(item));root.addView(actions,ap);
+  TextView footer=text("المُصلّي AlMusalli  •  تذكير الصلاة",14,Color.rgb(120,151,137),false);LinearLayout.LayoutParams fp=lp(-1,dp(36));fp.topMargin=dp(18);root.addView(footer,fp);
+  answer.setOnClickListener(v->answerCall());reject.setOnClickListener(v->closeAlert());setContentView(root);
+ }
+ private LinearLayout actionColumn(int res,String label,String sub,int color){LinearLayout c=new LinearLayout(this);c.setOrientation(1);c.setGravity(Gravity.CENTER);ImageView icon=new ImageView(this);icon.setImageResource(res);icon.setScaleType(ImageView.ScaleType.CENTER_INSIDE);icon.setPadding(dp(31),dp(31),dp(31),dp(31));icon.setBackground(shape(color,Color.TRANSPARENT,100));icon.setElevation(dp(4));c.addView(icon,lp(dp(124),dp(124)));TextView t=text(label,21,Color.WHITE,true);LinearLayout.LayoutParams p=lp(-1,dp(38));p.topMargin=dp(8);c.addView(t,p);c.addView(text(sub,16,Color.rgb(170,196,182),false),lp(-1,dp(30)));return c;}
+ private void answerCall(){if(answered)return;answered=true;AlarmSoundPlayer.stop();if(tts!=null&&ready)tts.speak("تقبل الله منا ومنكم صالح الأعمال",TextToSpeech.QUEUE_FLUSH,null,"prayer_answered");else handler.postDelayed(()->finish(),1800);}
+ private void initSpeech(){tts=new TextToSpeech(this,s->{if(s==TextToSpeech.SUCCESS){int r=tts.setLanguage(new Locale("ar"));ready=r!=TextToSpeech.LANG_MISSING_DATA&&r!=TextToSpeech.LANG_NOT_SUPPORTED;}});if(tts!=null)tts.setOnUtteranceProgressListener(new UtteranceProgressListener(){public void onStart(String id){}public void onDone(String id){runOnUiThread(()->finish());}public void onError(String id){runOnUiThread(()->finish());}});}
+ private View appMark(){LinearLayout h=new LinearLayout(this);h.setGravity(Gravity.CENTER);GradientDrawable bg=new GradientDrawable();bg.setColor(Color.rgb(19,63,47));bg.setCornerRadius(dp(34));bg.setStroke(dp(2),Color.rgb(48,105,79));h.setBackground(bg);ImageView i=new ImageView(this);i.setImageResource(R.mipmap.ic_launcher);i.setScaleType(ImageView.ScaleType.CENTER_INSIDE);i.setPadding(dp(34),dp(34),dp(34),dp(34));h.addView(i,lp(dp(168),dp(168)));return h;}
+ private TextView text(String s,int size,int color,boolean bold){TextView v=new TextView(this);v.setText(s);v.setTextSize(size);v.setTextColor(color);v.setGravity(Gravity.CENTER);if(bold)v.setTypeface(Typeface.DEFAULT,Typeface.BOLD);return v;}
+ private GradientDrawable shape(int color,int stroke,int radius){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));if(stroke!=Color.TRANSPARENT)d.setStroke(dp(1),stroke);return d;}
+ private LinearLayout.LayoutParams lp(int w,int h){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(w,h);p.gravity=Gravity.CENTER_HORIZONTAL;return p;}
+ private int dp(int n){return (int)(n*getResources().getDisplayMetrics().density+.5f);}
+ private void closeAlert(){AlarmSoundPlayer.stop();NotificationManager m=(NotificationManager)getSystemService(NOTIFICATION_SERVICE);if(m!=null)m.cancel(notificationId);finish();}
+ @Override protected void onDestroy(){handler.removeCallbacksAndMessages(null);if(tts!=null){tts.stop();tts.shutdown();}AlarmSoundPlayer.stop();super.onDestroy();}
 }
