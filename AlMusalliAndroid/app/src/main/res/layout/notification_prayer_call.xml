@@ -1,99 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:layoutDirection="rtl"
-    android:padding="11dp"
-    android:background="@drawable/prayer_call_card">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:layoutDirection="rtl">
-
-        <ImageView
-            android:id="@+id/call_app_icon"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:padding="5dp"
-            android:scaleType="fitCenter"
-            android:background="@drawable/prayer_call_icon_circle"
-            android:contentDescription="أيقونة تطبيق المُصلّي"/>
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical"
-            android:paddingStart="10dp"
-            android:gravity="center_vertical">
-
-            <TextView
-                android:id="@+id/call_title"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="المُصلّي · الهاتف"
-                android:textColor="#171717"
-                android:textSize="15sp"
-                android:textStyle="bold"
-                android:singleLine="true"/>
-
-            <TextView
-                android:id="@+id/call_message"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:text="مكالمة واردة من تطبيق المُصلّي"
-                android:textColor="#454545"
-                android:textSize="12sp"
-                android:maxLines="2"/>
-        </LinearLayout>
-    </LinearLayout>
-
-    <TextView
-        android:id="@+id/call_prayer"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="7dp"
-        android:gravity="center"
-        android:text="حان وقت الصلاة"
-        android:textColor="#333333"
-        android:textSize="12sp"
-        android:textStyle="bold"/>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:layout_marginTop="7dp"
-        android:orientation="horizontal"
-        android:layoutDirection="rtl"
-        android:gravity="center">
-
-        <ImageView
-            android:id="@+id/call_reject"
-            android:layout_width="0dp"
-            android:layout_height="42dp"
-            android:layout_weight="1"
-            android:layout_marginStart="6dp"
-            android:padding="10dp"
-            android:scaleType="centerInside"
-            android:contentDescription="رفض المكالمة"
-            android:background="@drawable/prayer_call_red"
-            android:src="@drawable/ic_call_end"/>
-
-        <ImageView
-            android:id="@+id/call_answer"
-            android:layout_width="0dp"
-            android:layout_height="42dp"
-            android:layout_weight="1"
-            android:layout_marginEnd="6dp"
-            android:padding="10dp"
-            android:scaleType="centerInside"
-            android:contentDescription="الرد على المكالمة"
-            android:background="@drawable/prayer_call_green"
-            android:src="@drawable/ic_call_answer"/>
-    </LinearLayout>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layoutDirection="rtl" android:padding="14dp" android:background="@drawable/prayer_call_card">
+ <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:layoutDirection="rtl">
+  <ImageView android:id="@+id/call_app_icon" android:layout_width="48dp" android:layout_height="48dp" android:padding="5dp" android:scaleType="fitCenter" android:background="@drawable/prayer_call_icon_circle" android:contentDescription="أيقونة تطبيق المُصلّي"/>
+  <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:paddingStart="10dp" android:gravity="center_vertical">
+   <TextView android:id="@+id/call_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="المُصلّي · الهاتف" android:textColor="#171717" android:textSize="16sp" android:textStyle="bold" android:singleLine="true"/>
+   <TextView android:id="@+id/call_message" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="تنبيه الصلاة الوارد من تطبيق المُصلّي" android:textColor="#454545" android:textSize="13sp" android:maxLines="2"/>
+  </LinearLayout>
+ </LinearLayout>
+ <TextView android:id="@+id/call_prayer" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:gravity="center" android:text="حان وقت الصلاة" android:textColor="#333333" android:textSize="14sp" android:textStyle="bold"/>
+ <LinearLayout android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="10dp" android:orientation="horizontal" android:layoutDirection="rtl" android:gravity="center">
+  <LinearLayout android:id="@+id/call_answer" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:layout_marginEnd="5dp" android:background="@drawable/prayer_call_green" android:gravity="center" android:orientation="horizontal" android:clickable="true" android:focusable="true">
+   <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="رد" android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold"/>
+   <ImageView android:layout_width="30dp" android:layout_height="30dp" android:layout_marginStart="8dp" android:padding="3dp" android:src="@drawable/ic_call_answer" android:contentDescription="رد"/>
+  </LinearLayout>
+  <LinearLayout android:id="@+id/call_reject" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:layout_marginStart="5dp" android:background="@drawable/prayer_call_red" android:gravity="center" android:orientation="horizontal" android:clickable="true" android:focusable="true">
+   <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="رفض" android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold"/>
+   <ImageView android:layout_width="30dp" android:layout_height="30dp" android:layout_marginStart="8dp" android:padding="3dp" android:src="@drawable/ic_call_end" android:contentDescription="رفض"/>
+  </LinearLayout>
+ </LinearLayout>
 </LinearLayout>
