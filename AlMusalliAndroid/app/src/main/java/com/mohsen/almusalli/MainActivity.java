@@ -19,20 +19,42 @@ public class MainActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().setStatusBarColor(android.graphics.Color.rgb(5,42,31));
-        getWindow().setNavigationBarColor(android.graphics.Color.rgb(5,42,31));
+        getWindow().setNavigationBarColor(android.graphics.Color.rgb(5,25,20));
+        getWindow().getDecorView().setSystemUiVisibility(0);
+        if (Build.VERSION.SDK_INT >= 29) {
+            getWindow().setNavigationBarContrastEnforced(false);
+            getWindow().setStatusBarContrastEnforced(false);
+        }
+
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(android.graphics.Color.rgb(5,25,20));
         web = new WebView(this);
         web.setBackgroundColor(android.graphics.Color.rgb(5,25,20));
-        web.getSettings().setJavaScriptEnabled(true);
-        web.getSettings().setDomStorageEnabled(true);
-        web.getSettings().setDatabaseEnabled(true);
-        web.getSettings().setGeolocationEnabled(true);
+        web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        web.setVerticalScrollBarEnabled(false);
+        web.setHorizontalScrollBarEnabled(false);
+        web.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+        WebSettings settings = web.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setDatabaseEnabled(true);
+        settings.setGeolocationEnabled(true);
+        settings.setDefaultTextEncodingName("UTF-8");
+        settings.setLoadWithOverviewMode(false);
+        settings.setUseWideViewPort(true);
+        settings.setTextZoom(100);
+        settings.setSupportZoom(false);
+        settings.setBuiltInZoomControls(false);
+        settings.setDisplayZoomControls(false);
         web.setWebChromeClient(new WebChromeClient() {
             @Override public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
                 callback.invoke(origin, true, false);
             }
         });
         web.addJavascriptInterface(new NativeBridge(), "AlMusalli");
-        setContentView(web);
+        root.addView(web, new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        setContentView(root);
         web.loadUrl("file:///android_asset/index.html");
         createChannel();
         requestRuntimePermissions();
@@ -112,7 +134,7 @@ public class MainActivity extends Activity {
             });
         }
         @JavascriptInterface public String platformVersion() {
-            return "Android " + Build.VERSION.RELEASE;
+            return "Android " + Build.VERSION.RELEASE + " / Black Shark 5";
         }
         @JavascriptInterface public void keepScreenOn(boolean enabled) {
             runOnUiThread(() -> {
@@ -125,5 +147,15 @@ public class MainActivity extends Activity {
     @Override public void onBackPressed() {
         if (web != null && web.canGoBack()) web.goBack();
         else super.onBackPressed();
+    }
+
+    @Override protected void onDestroy() {
+        if (web != null) {
+            web.stopLoading();
+            web.loadUrl("about:blank");
+            web.destroy();
+            web = null;
+        }
+        super.onDestroy();
     }
 }
