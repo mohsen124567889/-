@@ -59,4 +59,14 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
         if (manager != null) manager.notify(isTest ? 987654 : name.hashCode(), notification);
         playThreeNotificationPulses();
     }
+
+    private void playThreeNotificationPulses() {
+        final ToneGenerator tone = new ToneGenerator(AudioManager.STREAM_NOTIFICATION, 78);
+        Handler handler = new Handler(Looper.getMainLooper());
+        for (int i = 0; i < 3; i++) {
+            final int delay = i * 720;
+            handler.postDelayed(() -> tone.startTone(ToneGenerator.TONE_PROP_BEEP, 180), delay);
+        }
+        handler.postDelayed(() -> tone.release(), 2300);
+    }
 }
