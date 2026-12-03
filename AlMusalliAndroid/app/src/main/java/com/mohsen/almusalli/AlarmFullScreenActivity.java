@@ -80,6 +80,7 @@ public class AlarmFullScreenActivity extends Activity {
 
     private void answerCall() {
         if (answered) return;
+        AlarmSoundPlayer.stop();
         answered = true;
         startedAt = System.currentTimeMillis();
         renderActive();
@@ -227,6 +228,7 @@ public class AlarmFullScreenActivity extends Activity {
     }
 
     private void closeAlert() {
+        AlarmSoundPlayer.stop();
         NotificationManager m = (NotificationManager)getSystemService(NOTIFICATION_SERVICE);
         if (m != null) m.cancel(notificationId);
         finish();
@@ -239,6 +241,7 @@ public class AlarmFullScreenActivity extends Activity {
             audio.setMode(AudioManager.MODE_NORMAL);
         }
         if (tts != null) { tts.stop(); tts.shutdown(); }
+        AlarmSoundPlayer.stop();
         super.onDestroy();
     }
 }
