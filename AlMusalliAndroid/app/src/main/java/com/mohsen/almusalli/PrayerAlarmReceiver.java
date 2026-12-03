@@ -4,6 +4,10 @@ import android.app.*;
 import android.content.*;
 import android.os.Build;
 import android.widget.RemoteViews;
+import android.media.AudioManager;
+import android.media.ToneGenerator;
+import android.os.Handler;
+import android.os.Looper;
 
 public class PrayerAlarmReceiver extends BroadcastReceiver {
     @Override public void onReceive(Context context, Intent intent) {
@@ -38,7 +42,7 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
         callView.setOnClickPendingIntent(R.id.call_answer, fullPi);
 
         Notification.Builder builder = Build.VERSION.SDK_INT >= 26
-            ? new Notification.Builder(context, "prayer_call_alerts")
+            ? new Notification.Builder(context, "prayer_call_alerts_v2")
             : new Notification.Builder(context);
         Notification notification = builder
             .setSmallIcon(R.mipmap.ic_launcher)
@@ -53,5 +57,6 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
             .setCustomHeadsUpContentView(callView).build();
         NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
         if (manager != null) manager.notify(isTest ? 987654 : name.hashCode(), notification);
+        playThreeNotificationPulses();
     }
 }
