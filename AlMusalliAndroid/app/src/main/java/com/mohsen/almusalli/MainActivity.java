@@ -55,7 +55,7 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new NativeBridge(), "AlMusalli");
         web.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView view, String url) {
-                String js = "(function(){var s=document.querySelector('#settings .card.section');if(!s||document.getElementById('manualAlarmToneBtn'))return;var b=document.createElement('button');b.id='manualAlarmToneBtn';b.className='btn secondary';b.style.cssText='display:block;width:100%;margin:12px 0';b.textContent='اختيار نغمة التنبيه الصوتي';b.onclick=function(){window.AlMusalli&&window.AlMusalli.chooseAlarmSound()};var t=document.createElement('p');t.id='manualAlarmToneLabel';t.className='small muted';t.textContent=window.AlMusalli?window.AlMusalli.alarmSoundName():'';b.insertAdjacentElement('afterend',t);var test=s.querySelector('.card.section');if(test)test.insertAdjacentElement('beforebegin',b);else s.appendChild(b)})();";
+                String js = "(function(){var s=document.querySelector('#settings .card.section');if(!s||document.getElementById('manualAlarmToneBtn'))return;var b=document.createElement('button');b.id='manualAlarmToneBtn';b.className='btn secondary';b.style.cssText='display:block;width:100%;margin:12px 0';b.textContent='اختيار صوت الأذان';b.onclick=function(){window.AlMusalli&&window.AlMusalli.chooseAlarmSound()};var t=document.createElement('p');t.id='manualAlarmToneLabel';t.className='small muted';t.textContent=window.AlMusalli?window.AlMusalli.alarmSoundName():'';b.insertAdjacentElement('afterend',t);var test=s.querySelector('.card.section');if(test)test.insertAdjacentElement('beforebegin',b);else s.appendChild(b)})();";
                 view.evaluateJavascript(js, null);
             }
         });
@@ -79,7 +79,7 @@ public class MainActivity extends Activity {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == REQUEST_ALARM_TONE && resultCode == RESULT_OK && data != null) {
             Uri picked = data.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI);
-            if (picked == null) picked = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
+            if (picked == null) picked = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
             getSharedPreferences("prayer_alarm_sound", MODE_PRIVATE).edit()
                 .putString("uri", picked == null ? "" : picked.toString()).apply();
             if (web != null) web.evaluateJavascript(
@@ -98,7 +98,7 @@ public class MainActivity extends Activity {
                 channel.enableVibration(false);
                 channel.setVibrationPattern(new long[]{0});
                 channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
-                Uri ringtone = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
+                Uri ringtone = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
                 AudioAttributes audio = new AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
@@ -143,7 +143,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void chooseAlarmSound() {
             runOnUiThread(() -> {
                 Intent pick = new Intent(RingtoneManager.ACTION_RINGTONE_PICKER);
-                pick.putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_RINGTONE);
+                pick.putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALARM);
                 pick.putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "اختر نغمة تنبيه الصلاة");
                 pick.putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true);
                 pick.putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false);
@@ -154,10 +154,10 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public String alarmSoundName() {
             String saved = getSharedPreferences("prayer_alarm_sound", MODE_PRIVATE).getString("uri", "");
-            Uri uri = saved == null || saved.isEmpty() ? RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE) : Uri.parse(saved);
-            if (uri == null) return "نغمة التنبيه: الافتراضية";
+            Uri uri = saved == null || saved.isEmpty() ? RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM) : Uri.parse(saved);
+            if (uri == null) return "صوت الأذان: الافتراضية";
             android.media.Ringtone tone = RingtoneManager.getRingtone(MainActivity.this, uri);
-            return "نغمة التنبيه: " + (tone == null ? "المحددة" : tone.getTitle(MainActivity.this));
+            return "صوت الأذان: " + (tone == null ? "المحددة" : tone.getTitle(MainActivity.this));
         }
         @JavascriptInterface public void schedulePrayer(String name, long whenMillis) {
             AlarmScheduler.schedule(MainActivity.this, name, whenMillis);
