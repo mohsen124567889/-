@@ -37,7 +37,8 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
         RemoteViews callView = new RemoteViews(context.getPackageName(), R.layout.notification_prayer_call);
         callView.setImageViewResource(R.id.call_app_icon, R.mipmap.ic_launcher);
         callView.setTextViewText(R.id.call_title, "المُصلّي · الهاتف");
-        callView.setTextViewText(R.id.call_message, isTest ? "اختبار واجهة الاتصال والرنين" : "حان وقت صلاة " + name);
+        callView.setTextViewText(R.id.call_message, "مكالمة واردة من تطبيق المُصلّي");
+        callView.setTextViewText(R.id.call_prayer, isTest ? "اختبار التطبيق" : "الفرض: " + name);
         callView.setOnClickPendingIntent(R.id.call_reject, rejectPi);
         callView.setOnClickPendingIntent(R.id.call_answer, fullPi);
 
