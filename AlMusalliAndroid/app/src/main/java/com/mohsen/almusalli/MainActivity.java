@@ -61,11 +61,6 @@ public class MainActivity extends Activity {
         requestExactAlarmPermission();
     }
 
-    @Override protected void onResume() {
-        super.onResume();
-        AlarmScheduler.restore(this);
-    }
-
     private void createChannel() {
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationManager manager = getSystemService(NotificationManager.class);
@@ -123,6 +118,21 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void cancelPrayer(String name) {
             AlarmScheduler.cancel(MainActivity.this, name);
+        }
+        @JavascriptInterface public boolean scheduleTest(long whenMillis) {
+            return AlarmScheduler.scheduleTest(MainActivity.this, whenMillis);
+        }
+        @JavascriptInterface public void cancelTest() {
+            AlarmScheduler.cancelTest(MainActivity.this);
+        }
+        @JavascriptInterface public String alarmDiagnostics() {
+            AlarmManager am = (AlarmManager)getSystemService(ALARM_SERVICE);
+            boolean exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
+            boolean notifications = Build.VERSION.SDK_INT < 33 || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
+            boolean full = Build.VERSION.SDK_INT < 34 || getSystemService(NotificationManager.class).canUseFullScreenIntent();
+            return "المنبهات الدقيقة: " + (exact ? "مسموح" : "غير مسموح") +
+                " | الإشعارات: " + (notifications ? "مسموح" : "غير مسموح") +
+                " | شاشة الاتصال الكاملة: " + (full ? "مسموح" : "قد يمنعها النظام");
         }
         @JavascriptInterface public void openAlarmSettings() {
             runOnUiThread(() -> requestExactAlarmPermission());
