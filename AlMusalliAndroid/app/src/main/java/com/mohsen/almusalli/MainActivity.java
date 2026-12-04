@@ -63,7 +63,11 @@ public class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
-        // Re-apply prayer alarms after the user returns from Android's exact-alarm settings.
+        // Once exact-alarm access is granted, continue to the full-screen-intent permission if needed.
+        if (Build.VERSION.SDK_INT >= 31) {
+            AlarmManager am = (AlarmManager)getSystemService(ALARM_SERVICE);
+            if (am != null && am.canScheduleExactAlarms()) requestExactAlarmPermission();
+        }
         if (web != null) web.evaluateJavascript(
             "if (typeof scheduleAll === 'function') scheduleAll();", null);
     }
