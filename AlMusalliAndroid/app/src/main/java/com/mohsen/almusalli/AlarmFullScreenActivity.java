@@ -30,27 +30,36 @@ public class AlarmFullScreenActivity extends Activity {
     private TextView timer;
 
     private final int bg = Color.rgb(3, 27, 21);
-    private final int panel = Color.rgb(15, 58, 44);
-    private final int gold = Color.rgb(218, 193, 132);
-    private final int soft = Color.rgb(177, 199, 187);
-    private final int green = Color.rgb(24, 157, 83);
-    private final int red = Color.rgb(211, 57, 61);
+    private final int panel = Color.rgb(10, 49, 36);
+    private final int gold = Color.rgb(225, 194, 112);
+    private final int soft = Color.rgb(235, 239, 230);
+    private final int green = Color.rgb(13, 166, 76);
+    private final int red = Color.rgb(205, 24, 31);
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         readIntent(getIntent());
+        prepareWindow();
+        renderIncoming();
+        initSpeech();
+    }
+
+    private void prepareWindow() {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON |
             WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON |
-            WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED |
-            WindowManager.LayoutParams.FLAG_FULLSCREEN);
+            WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED);
         if (Build.VERSION.SDK_INT >= 27) {
             setShowWhenLocked(true);
             setTurnScreenOn(true);
         }
-        getWindow().setStatusBarColor(bg);
-        getWindow().setNavigationBarColor(bg);
-        renderIncoming();
-        initSpeech();
+        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        getWindow().setStatusBarColor(Color.rgb(2, 34, 25));
+        getWindow().setNavigationBarColor(Color.rgb(2, 22, 16));
+        if (Build.VERSION.SDK_INT >= 29) {
+            getWindow().setNavigationBarContrastEnforced(false);
+            getWindow().setStatusBarContrastEnforced(false);
+        }
+        getWindow().getDecorView().setSystemUiVisibility(0);
     }
 
     private void readIntent(android.content.Intent i) {
@@ -60,33 +69,56 @@ public class AlarmFullScreenActivity extends Activity {
         prayer = value == null || value.trim().isEmpty() ? "الصلاة" : value;
     }
 
+    @Override protected void onNewIntent(android.content.Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        readIntent(intent);
+        answered = false;
+        renderIncoming();
+    }
+
     private void renderIncoming() {
         LinearLayout root = screen();
+        root.setPadding(dp(20), dp(18), dp(20), dp(12));
 
+        LinearLayout emblem = new LinearLayout(this);
+        emblem.setGravity(Gravity.CENTER);
+        emblem.setBackground(shape(panel, gold, 28));
         ImageView logo = new ImageView(this);
         logo.setImageResource(R.mipmap.ic_launcher);
         logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        LinearLayout.LayoutParams logoParams = lp(dp(76), dp(76));
-        logoParams.bottomMargin = dp(10);
-        root.addView(logo, logoParams);
+        emblem.addView(logo, lp(dp(100), dp(100)));
+        LinearLayout.LayoutParams emblemParams = lp(dp(116), dp(116));
+        emblemParams.bottomMargin = dp(18);
+        root.addView(emblem, emblemParams);
 
-        root.addView(text("المُصلّي", 28, Color.WHITE, true), lp(-1, dp(42)));
-        root.addView(text("الفرض المعين", 21, gold, true), lp(-1, dp(38)));
+        root.addView(text("المُصلّي", 34, Color.WHITE, true), lp(-1, dp(52)));
+        TextView label = text("الفرض المعين", 25, gold, true);
+        LinearLayout.LayoutParams labelParams = lp(-1, dp(42));
+        labelParams.topMargin = dp(3);
+        root.addView(label, labelParams);
 
-        View divider = new View(this);
-        divider.setBackgroundColor(gold);
-        LinearLayout.LayoutParams dividerParams = lp(dp(210), dp(1));
-        dividerParams.topMargin = dp(12);
+        LinearLayout divider = new LinearLayout(this);
+        divider.setGravity(Gravity.CENTER);
+        TextView ornament = text("۞", 25, gold, true);
+        divider.addView(ornament, lp(dp(46), dp(36)));
+        LinearLayout.LayoutParams dividerParams = lp(dp(250), dp(40));
+        dividerParams.topMargin = dp(10);
         dividerParams.bottomMargin = dp(12);
         root.addView(divider, dividerParams);
+        View line = new View(this);
+        line.setBackgroundColor(Color.rgb(142, 117, 58));
+        LinearLayout.LayoutParams lineParams = new LinearLayout.LayoutParams(dp(220), dp(1));
+        lineParams.gravity = Gravity.CENTER_HORIZONTAL;
+        divider.addView(line, 0, lineParams);
 
-        root.addView(text("مكالمة واردة من تطبيق المُصلّي", 16, soft, false),
-            lp(-1, dp(38)));
+        root.addView(text("مكالمة واردة من تطبيق المُصلّي", 18, soft, false),
+            lp(-1, dp(42)));
 
-        TextView prayerChip = text("صلاة " + prayer, 16, gold, true);
-        prayerChip.setBackground(shape(panel, Color.rgb(48, 111, 84), 32));
-        LinearLayout.LayoutParams chipParams = lp(dp(168), dp(42));
-        chipParams.topMargin = dp(8);
+        TextView prayerChip = text("صلاة " + prayer, 15, gold, true);
+        prayerChip.setBackground(shape(panel, Color.rgb(105, 132, 82), 30));
+        LinearLayout.LayoutParams chipParams = lp(dp(170), dp(38));
+        chipParams.topMargin = dp(6);
         root.addView(prayerChip, chipParams);
 
         View spacer = new View(this);
@@ -96,9 +128,7 @@ public class AlarmFullScreenActivity extends Activity {
         actions.setGravity(Gravity.CENTER);
         actions.setOrientation(LinearLayout.HORIZONTAL);
         actions.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-        LinearLayout.LayoutParams actionParams = lp(-1, dp(128));
-        actionParams.bottomMargin = dp(8);
-        root.addView(actions, actionParams);
+        root.addView(actions, lp(-1, dp(150)));
 
         LinearLayout reject = actionColumn(false);
         LinearLayout answer = actionColumn(true);
@@ -109,18 +139,18 @@ public class AlarmFullScreenActivity extends Activity {
         reject.setOnClickListener(v -> closeAlert());
         answer.setOnClickListener(v -> answerCall());
 
-        root.addView(text("رفض", 15, Color.WHITE, true), lp(1, dp(1)));
-        TextView hint = text("اسحب للأعلى للإغلاق", 12,
-            Color.rgb(112, 145, 130), false);
-        root.addView(hint, lp(-1, dp(28)));
+        TextView hint = text("⌃\nاسحب للأعلى للإغلاق", 13,
+            Color.rgb(198, 207, 192), false);
+        hint.setLineSpacing(dp(2), 1f);
+        root.addView(hint, lp(-1, dp(52)));
+
         root.setOnTouchListener((v, event) -> {
             if (event.getAction() == MotionEvent.ACTION_DOWN) {
                 touchY = event.getY();
                 return true;
             }
             if (event.getAction() == MotionEvent.ACTION_UP) {
-                float delta = touchY - event.getY();
-                if (delta > dp(90)) closeAlert();
+                if (touchY - event.getY() > dp(75)) closeAlert();
                 return true;
             }
             return true;
@@ -136,15 +166,15 @@ public class AlarmFullScreenActivity extends Activity {
         ImageView icon = new ImageView(this);
         icon.setImageResource(accept ? R.drawable.ic_call_answer : R.drawable.ic_call_reject);
         icon.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-        icon.setPadding(dp(18), dp(18), dp(18), dp(18));
+        icon.setPadding(dp(22), dp(22), dp(22), dp(22));
         icon.setBackground(shape(accept ? green : red,
-            accept ? Color.rgb(83, 202, 126) : Color.rgb(242, 100, 100), 100));
-        icon.setElevation(dp(2));
-        column.addView(icon, lp(dp(68), dp(68)));
+            accept ? Color.rgb(73, 214, 125) : Color.rgb(244, 91, 91), 100));
+        icon.setElevation(dp(4));
+        column.addView(icon, lp(dp(88), dp(88)));
 
-        TextView title = text(accept ? "رد" : "رفض", 17, Color.WHITE, true);
-        LinearLayout.LayoutParams titleParams = lp(-1, dp(30));
-        titleParams.topMargin = dp(5);
+        TextView title = text(accept ? "رد" : "رفض", 18, Color.WHITE, true);
+        LinearLayout.LayoutParams titleParams = lp(-1, dp(34));
+        titleParams.topMargin = dp(8);
         column.addView(title, titleParams);
         return column;
     }
@@ -157,9 +187,9 @@ public class AlarmFullScreenActivity extends Activity {
         if (tts != null && ready) {
             int result = tts.speak("حان وقت الصلاة المحددة، تقبل الله منا ومنكم صالح الأعمال",
                 TextToSpeech.QUEUE_FLUSH, null, "prayer_answered");
-            if (result == TextToSpeech.ERROR) finish();
+            if (result == TextToSpeech.ERROR) closeAlert();
         } else {
-            handler.postDelayed(() -> finish(), 3500);
+            handler.postDelayed(this::closeAlert, 3500);
         }
     }
 
@@ -168,14 +198,14 @@ public class AlarmFullScreenActivity extends Activity {
         ImageView logo = new ImageView(this);
         logo.setImageResource(R.mipmap.ic_launcher);
         logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        root.addView(logo, lp(dp(76), dp(76)));
+        root.addView(logo, lp(dp(82), dp(82)));
         root.addView(text("المُصلّي", 28, Color.WHITE, true), lp(-1, dp(44)));
         root.addView(text("تقبّل الله منا ومنكم صالح الأعمال", 16, gold, false), lp(-1, dp(38)));
 
         TextView chip = text("صلاة " + prayer, 16, gold, true);
-        chip.setBackground(shape(panel, Color.rgb(48, 111, 84), 32));
-        LinearLayout.LayoutParams chipParams = lp(dp(168), dp(42));
-        chipParams.topMargin = dp(7);
+        chip.setBackground(shape(panel, Color.rgb(105, 132, 82), 30));
+        LinearLayout.LayoutParams chipParams = lp(dp(168), dp(40));
+        chipParams.topMargin = dp(8);
         root.addView(chip, chipParams);
         timer = text("00:00", 18, soft, true);
         root.addView(timer, lp(-1, dp(36)));
@@ -185,18 +215,18 @@ public class AlarmFullScreenActivity extends Activity {
 
         ImageView close = new ImageView(this);
         close.setImageResource(R.drawable.ic_call_reject);
-        close.setPadding(dp(19), dp(19), dp(19), dp(19));
-        close.setBackground(shape(red, Color.rgb(242, 100, 100), 100));
-        root.addView(close, lp(dp(68), dp(68)));
+        close.setPadding(dp(22), dp(22), dp(22), dp(22));
+        close.setBackground(shape(red, Color.rgb(244, 91, 91), 100));
+        root.addView(close, lp(dp(82), dp(82)));
         close.setOnClickListener(v -> closeAlert());
         root.addView(text("إغلاق المكالمة", 16, Color.WHITE, true), lp(-1, dp(34)));
         root.addView(text("المُصلّي AlMusalli · تذكير الصلاة", 11,
-            Color.rgb(112, 145, 130), false), lp(-1, dp(26)));
+            Color.rgb(151, 177, 157), false), lp(-1, dp(26)));
         setContentView(root);
 
         Runnable ticker = new Runnable() {
             @Override public void run() {
-                if (isFinishing() || timer == null) return;
+                if (isFinishing() || timer == null || !answered) return;
                 long seconds = (System.currentTimeMillis() - startedAt) / 1000;
                 timer.setText(String.format(Locale.US, "%02d:%02d", seconds / 60, seconds % 60));
                 handler.postDelayed(this, 500);
@@ -216,8 +246,8 @@ public class AlarmFullScreenActivity extends Activity {
         if (tts != null) {
             tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                 @Override public void onStart(String id) {}
-                @Override public void onDone(String id) { runOnUiThread(() -> finish()); }
-                @Override public void onError(String id) { runOnUiThread(() -> finish()); }
+                @Override public void onDone(String id) { runOnUiThread(() -> closeAlert()); }
+                @Override public void onError(String id) { runOnUiThread(() -> closeAlert()); }
             });
         }
     }
@@ -227,8 +257,7 @@ public class AlarmFullScreenActivity extends Activity {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER);
         root.setPadding(dp(20), dp(16), dp(20), dp(8));
-        root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-            new int[]{Color.rgb(8, 49, 39), bg, Color.rgb(2, 17, 14)}));
+        root.setBackgroundResource(R.drawable.prayer_lock_screen);
         return root;
     }
 
@@ -246,7 +275,7 @@ public class AlarmFullScreenActivity extends Activity {
         GradientDrawable drawable = new GradientDrawable();
         drawable.setColor(color);
         drawable.setCornerRadius(dp(radius));
-        if (stroke != Color.TRANSPARENT) drawable.setStroke(dp(1), stroke);
+        if (stroke != Color.TRANSPARENT) drawable.setStroke(dp(2), stroke);
         return drawable;
     }
 
@@ -261,6 +290,7 @@ public class AlarmFullScreenActivity extends Activity {
     }
 
     private void closeAlert() {
+        handler.removeCallbacksAndMessages(null);
         NotificationManager manager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         if (manager != null) manager.cancel(isTest ? 987654 : prayer.hashCode());
         finish();
