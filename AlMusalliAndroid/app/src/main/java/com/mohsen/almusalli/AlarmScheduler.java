@@ -10,6 +10,7 @@ import java.util.Map;
 
 public final class AlarmScheduler {
     private static final String PREFS = "prayer_alarms";
+    private static final String TEST_AT = "__ALMUSALLI_TEST_AT__";
     public static final String TEST_KEY = "__ALMUSALLI_TEST_CALL__";
 
     private static PendingIntent pending(Context context, String name, long when, boolean test) {
@@ -23,18 +24,36 @@ public final class AlarmScheduler {
         return PendingIntent.getBroadcast(context, requestCode, intent, flags);
     }
 
+    // Exact alarms are preferred. If Android has not granted exact-alarm access,
+    // keep a best-effort idle-allowed alarm instead of silently dropping the reminder.
     private static boolean set(Context context, String name, long when, boolean test) {
         if (name == null || name.trim().isEmpty() || when <= System.currentTimeMillis()) return false;
         AlarmManager manager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (manager == null) return false;
-        if (Build.VERSION.SDK_INT >= 31 && !manager.canScheduleExactAlarms()) return false;
         PendingIntent operation = pending(context, name, when, test);
         try {
-            if (Build.VERSION.SDK_INT >= 23) manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, operation);
-            else manager.setExact(AlarmManager.RTC_WAKEUP, when, operation);
-            if (!test) context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong(name, when).apply();
+            if (Build.VERSION.SDK_INT >= 31 && !manager.canScheduleExactAlarms()) {
+                if (Build.VERSION.SDK_INT >= 23) manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, operation);
+                else manager.set(AlarmManager.RTC_WAKEUP, when, operation);
+            } else if (Build.VERSION.SDK_INT >= 23) {
+                manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, operation);
+            } else {
+                manager.setExact(AlarmManager.RTC_WAKEUP, when, operation);
+            }
+            if (!test) context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putLong(name, when).apply();
             return true;
-        } catch (SecurityException ignored) {
+        } catch (SecurityException exactDenied) {
+            try {
+                if (Build.VERSION.SDK_INT >= 23) manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, operation);
+                else manager.set(AlarmManager.RTC_WAKEUP, when, operation);
+                if (!test) context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                    .edit().putLong(name, when).apply();
+                return true;
+            } catch (Exception ignored) {
+                return false;
+            }
+        } catch (Exception ignored) {
             return false;
         }
     }
@@ -44,12 +63,21 @@ public final class AlarmScheduler {
     }
 
     public static boolean scheduleTest(Context context, long when) {
-        return set(context, TEST_KEY, when, true);
+        if (when <= System.currentTimeMillis()) return false;
+        boolean ok = set(context, TEST_KEY, when, true);
+        if (ok) context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit().putLong(TEST_AT, when).apply();
+        return ok;
+    }
+
+    public static void consumeTest(Context context) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(TEST_AT).apply();
     }
 
     public static void cancelTest(Context context) {
         AlarmManager manager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (manager != null) manager.cancel(pending(context, TEST_KEY, 0, true));
+        consumeTest(context);
     }
 
     public static void cancel(Context context, String name) {
@@ -63,16 +91,22 @@ public final class AlarmScheduler {
         if (scheduledAt > 0) next.setTimeInMillis(scheduledAt);
         else next.setTimeInMillis(System.currentTimeMillis());
         next.add(Calendar.DAY_OF_YEAR, 1);
-        while (next.getTimeInMillis() <= System.currentTimeMillis() + 60000L) next.add(Calendar.DAY_OF_YEAR, 1);
+        while (next.getTimeInMillis() <= System.currentTimeMillis() + 60000L)
+            next.add(Calendar.DAY_OF_YEAR, 1);
         schedule(context, name, next.getTimeInMillis());
     }
 
-    // Called only after boot/time changes: preserve a still-future alarm instead of pushing it to tomorrow.
     public static void restore(Context context) {
         Map<String, ?> saved = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getAll();
         for (Map.Entry<String, ?> entry : saved.entrySet()) {
             if (!(entry.getValue() instanceof Long)) continue;
+            String key = entry.getKey();
             long when = (Long) entry.getValue();
+            if (TEST_AT.equals(key)) {
+                if (when > System.currentTimeMillis()) set(context, TEST_KEY, when, true);
+                else consumeTest(context); // a test is one-shot; never repeat it after reboot
+                continue;
+            }
             if (when <= System.currentTimeMillis() + 60000L) {
                 Calendar next = Calendar.getInstance();
                 next.setTimeInMillis(when);
@@ -80,8 +114,9 @@ public final class AlarmScheduler {
                 while (next.getTimeInMillis() <= System.currentTimeMillis() + 60000L);
                 when = next.getTimeInMillis();
             }
-            schedule(context, entry.getKey(), when);
+            schedule(context, key, when);
         }
     }
+
     private AlarmScheduler() {}
 }
