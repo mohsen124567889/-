@@ -39,6 +39,7 @@ public class AlarmFullScreenActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         readIntent(getIntent());
+        if (isTest) AlarmScheduler.setTestStatus(this, "screen_opened");
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON |
             WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON |
             WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED |
@@ -152,6 +153,7 @@ public class AlarmFullScreenActivity extends Activity {
     private void answerCall() {
         if (answered) return;
         answered = true;
+        if (isTest) AlarmScheduler.setTestStatus(this, "answered");
         dismissCurrentNotification();
         startedAt = System.currentTimeMillis();
         renderActive();
@@ -267,6 +269,7 @@ public class AlarmFullScreenActivity extends Activity {
     }
 
     private void closeAlert() {
+        if (isTest) AlarmScheduler.setTestStatus(this, "dismissed");
         dismissCurrentNotification();
         finish();
     }
@@ -275,6 +278,7 @@ public class AlarmFullScreenActivity extends Activity {
         super.onNewIntent(intent);
         setIntent(intent);
         readIntent(intent);
+        if (isTest) AlarmScheduler.setTestStatus(this, "screen_opened");
         answered = false;
         renderIncoming();
     }
