@@ -71,10 +71,11 @@ public class MainActivity extends Activity {
     private void createChannel() {
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationManager manager = getSystemService(NotificationManager.class);
-            if (manager.getNotificationChannel("prayer_call_alerts_v3") == null) {
+            if (manager.getNotificationChannel("prayer_call_alerts_v4") == null) {
                 NotificationChannel channel = new NotificationChannel(
-                    "prayer_call_alerts_v3", "مكالمات تنبيه الصلاة", NotificationManager.IMPORTANCE_HIGH);
-                channel.setDescription("تنبيه الصلاة بصوت إشعار النظام وإظهار واجهة الاتصال على الشاشة");
+                    "prayer_call_alerts_v4", "مكالمات تنبيه الصلاة", NotificationManager.IMPORTANCE_HIGH);
+                channel.setDescription("إشعار منبثق عالي الأهمية لمكالمة تنبيه الصلاة");
+                channel.setImportance(NotificationManager.IMPORTANCE_HIGH);
                 channel.enableVibration(false);
                 channel.setVibrationPattern(new long[]{0});
                 channel.setShowBadge(false);
@@ -152,7 +153,7 @@ public class MainActivity extends Activity {
             boolean appNotifications = Build.VERSION.SDK_INT < 24 || nm.areNotificationsEnabled();
             String channelState = "غير معروف";
             if (Build.VERSION.SDK_INT >= 26) {
-                NotificationChannel channel = nm.getNotificationChannel("prayer_call_alerts_v3");
+                NotificationChannel channel = nm.getNotificationChannel("prayer_call_alerts_v4");
                 channelState = channel == null ? "غير منشأ" :
                     (channel.getImportance() == NotificationManager.IMPORTANCE_NONE ? "محظور" : "مفعّل");
             }
@@ -173,7 +174,7 @@ public class MainActivity extends Activity {
                 try {
                     Intent i = new Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
                         .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())
-                        .putExtra(Settings.EXTRA_CHANNEL_ID, "prayer_call_alerts_v3");
+                        .putExtra(Settings.EXTRA_CHANNEL_ID, "prayer_call_alerts_v4");
                     startActivity(i);
                 } catch (Exception ignored) {
                     try { startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
