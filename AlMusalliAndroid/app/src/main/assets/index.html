@@ -88,7 +88,7 @@ function calculateOfflineTimes(date){
  const fajrAngle=method===3?18:(method===5?19.5:18.5),ishaAngle=method===3?17:(method===5?17.5:0);
  const sunset=s.solarNoon+hourAngle(-0.833,lat,s.decl),fajr=s.solarNoon-hourAngle(-fajrAngle,lat,s.decl);
  const asrAlt=Math.atan(1/(1+Math.tan(Math.abs(lat*Math.PI/180-s.decl))))*180/Math.PI;
- const asr=s.solarNoon+hourAngle(asrAlt,lat,s.decl),isha=method===4?sunset+1.5:s.solarNoon+hourAngle(-ishaAngle,lat,s.decl);
+ const asr=s.solarNoon+hourAngle(asrAlt,lat,s.decl);let ramadan=false;try{ramadan=Number(new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{month:'numeric'}).format(date))===9;}catch(e){}const isha=method===4?sunset+(ramadan?2:1.5):s.solarNoon+hourAngle(-ishaAngle,lat,s.decl);
  return {Fajr:normalizeMinutes(fajr*60),Dhuhr:normalizeMinutes((s.solarNoon+1/60)*60),Asr:normalizeMinutes(asr*60),Maghrib:normalizeMinutes(sunset*60),Isha:normalizeMinutes(isha*60)};
 }
 function refreshTimes(){
