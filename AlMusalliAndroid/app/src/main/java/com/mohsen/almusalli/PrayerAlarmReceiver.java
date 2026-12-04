@@ -4,8 +4,6 @@ import android.app.*;
 import android.content.*;
 import android.os.Build;
 import android.widget.RemoteViews;
-import android.media.AudioManager;
-import android.media.ToneGenerator;
 import android.os.Handler;
 import android.os.Looper;
 
@@ -42,31 +40,25 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
         callView.setOnClickPendingIntent(R.id.call_answer, fullPi);
 
         Notification.Builder builder = Build.VERSION.SDK_INT >= 26
-            ? new Notification.Builder(context, "prayer_call_alerts_v2")
+            ? new Notification.Builder(context, "prayer_call_alerts_v3")
             : new Notification.Builder(context);
         Notification notification = builder
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_stat_prayer)
             .setContentTitle("المُصلّي · الهاتف · " + (isTest ? "اختبار التطبيق" : name))
             .setContentText("مكالمة واردة من تطبيق المُصلّي")
             .setCategory(Notification.CATEGORY_CALL)
             .setPriority(Notification.PRIORITY_MAX)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
-            .setOngoing(true).setAutoCancel(false).setShowWhen(false)
+            .setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true).setShowWhen(false)
             .setFullScreenIntent(fullPi, true).setContentIntent(fullPi)
             .setCustomContentView(callView).setCustomBigContentView(callView)
-            .setCustomHeadsUpContentView(callView).build();
+            .setCustomHeadsUpContentView(callView);
+        if (Build.VERSION.SDK_INT < 26) {
+            builder.setSound(android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION));
+        }
+        Notification notification = builder.build();
         NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
         if (manager != null) manager.notify(isTest ? 987654 : name.hashCode(), notification);
-        playThreeNotificationPulses();
     }
 
-    private void playThreeNotificationPulses() {
-        final ToneGenerator tone = new ToneGenerator(AudioManager.STREAM_NOTIFICATION, 78);
-        Handler handler = new Handler(Looper.getMainLooper());
-        for (int i = 0; i < 3; i++) {
-            final int delay = i * 720;
-            handler.postDelayed(() -> tone.startTone(ToneGenerator.TONE_PROP_BEEP, 180), delay);
-        }
-        handler.postDelayed(() -> tone.release(), 2300);
-    }
 }
