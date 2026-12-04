@@ -136,12 +136,19 @@ public class MainActivity extends Activity {
                 ((AlarmManager)getSystemService(ALARM_SERVICE)).canScheduleExactAlarms();
             boolean ok = AlarmScheduler.scheduleTest(MainActivity.this, whenMillis);
             if (!ok) return "تعذرت جدولة الاختبار. افتح صلاحية المنبهات والتذكيرات وحاول مجدداً";
-            return exact ? "تم جدولة الاختبار بدقة في " +
-                new java.text.SimpleDateFormat("hh:mm a", new java.util.Locale("ar")).format(new java.util.Date(whenMillis)) :
-                "تمت الجدولة بوضع التوافق؛ قد يتأخر التنبيه حتى تسمح بصلاحية المنبهات الدقيقة";
+            String when = new java.text.SimpleDateFormat("dd/MM/yyyy - hh:mm a", new java.util.Locale("ar")).format(new java.util.Date(whenMillis));
+            boolean notifications = Build.VERSION.SDK_INT < 33 || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
+            boolean fullScreen = Build.VERSION.SDK_INT < 34 || getSystemService(NotificationManager.class).canUseFullScreenIntent();
+            String result = exact ? "تمت جدولة اختبار الاتصال بدقة في " + when : "تمت الجدولة بوضع التوافق في " + when + " وقد يتأخر التنبيه";
+            if (!notifications) result += " — تنبيه: إذن الإشعارات غير ممنوح";
+            if (!fullScreen) result += " — تنبيه: صلاحية ظهور شاشة الاتصال غير ممنوحة";
+            return result;
         }
         @JavascriptInterface public void cancelTest() {
             AlarmScheduler.cancelTest(MainActivity.this);
+        }
+        @JavascriptInterface public String testStatus() {
+            return AlarmScheduler.getTestStatus(MainActivity.this);
         }
         @JavascriptInterface public String alarmDiagnostics() {
             AlarmManager am = (AlarmManager)getSystemService(ALARM_SERVICE);
