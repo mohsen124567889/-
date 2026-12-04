@@ -47,7 +47,7 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
             .setSmallIcon(R.drawable.ic_stat_prayer)
             .setContentTitle("المُصلّي · الهاتف · " + (isTest ? "اختبار التطبيق" : name))
             .setContentText("مكالمة واردة من تطبيق المُصلّي")
-            .setCategory(Notification.CATEGORY_CALL)
+            .setCategory(Notification.CATEGORY_ALARM)
             .setPriority(Notification.PRIORITY_MAX)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true).setShowWhen(false)
