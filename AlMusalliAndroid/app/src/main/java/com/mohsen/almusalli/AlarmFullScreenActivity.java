@@ -2,6 +2,7 @@ package com.mohsen.almusalli;
 
 import android.app.Activity;
 import android.app.NotificationManager;
+import android.media.AudioManager;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -38,6 +39,7 @@ public class AlarmFullScreenActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        setVolumeControlStream(AudioManager.STREAM_ALARM);
         readIntent(getIntent());
         prepareWindow();
         renderIncoming();
