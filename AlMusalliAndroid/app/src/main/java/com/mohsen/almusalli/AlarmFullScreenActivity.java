@@ -24,6 +24,7 @@ public class AlarmFullScreenActivity extends Activity {
     private TextToSpeech tts;
     private String prayer = "الصلاة";
     private boolean ready = false, answered = false, isTest = false;
+    private long startedAt;
     private float touchY;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private TextView timer;
@@ -181,6 +182,7 @@ public class AlarmFullScreenActivity extends Activity {
     private void answerCall() {
         if (answered) return;
         answered = true;
+        startedAt = System.currentTimeMillis();
         renderActive();
         if (tts != null && ready) {
             int result = tts.speak("حان وقت الصلاة المحددة، تقبل الله منا ومنكم صالح الأعمال",
@@ -221,6 +223,16 @@ public class AlarmFullScreenActivity extends Activity {
         root.addView(text("المُصلّي AlMusalli · تذكير الصلاة", 11,
             Color.rgb(151, 177, 157), false), lp(-1, dp(26)));
         setContentView(root);
+
+        Runnable ticker = new Runnable() {
+            @Override public void run() {
+                if (isFinishing() || timer == null || !answered) return;
+                long seconds = (System.currentTimeMillis() - startedAt) / 1000;
+                timer.setText(String.format(Locale.US, "%02d:%02d", seconds / 60, seconds % 60));
+                handler.postDelayed(this, 500);
+            }
+        };
+        handler.post(ticker);
     }
 
     private void initSpeech() {
