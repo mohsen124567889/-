@@ -45,6 +45,8 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
         headsUpView.setOnClickPendingIntent(R.id.heads_reject, rejectPi);
         headsUpView.setOnClickPendingIntent(R.id.heads_answer, fullPi);
 
+        // Ensure the channel exists even when the alarm fires after reboot before the UI is opened.
+        MainActivity.createChannel(context);
         Notification.Builder builder = Build.VERSION.SDK_INT >= 26
             ? new Notification.Builder(context, MainActivity.channelId(context))
             : new Notification.Builder(context);
