@@ -38,8 +38,15 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
         callView.setOnClickPendingIntent(R.id.call_reject, rejectPi);
         callView.setOnClickPendingIntent(R.id.call_answer, fullPi);
 
+        RemoteViews headsUpView = new RemoteViews(context.getPackageName(), R.layout.notification_prayer_heads_up);
+        headsUpView.setImageViewResource(R.id.heads_app_icon, R.mipmap.ic_launcher);
+        headsUpView.setTextViewText(R.id.heads_title, "المُصلّي · " + (isTest ? "اختبار" : "صلاة " + name));
+        headsUpView.setTextViewText(R.id.heads_message, "مكالمة واردة من تطبيق المُصلّي");
+        headsUpView.setOnClickPendingIntent(R.id.heads_reject, rejectPi);
+        headsUpView.setOnClickPendingIntent(R.id.heads_answer, fullPi);
+
         Notification.Builder builder = Build.VERSION.SDK_INT >= 26
-            ? new Notification.Builder(context, "prayer_call_alerts_v3")
+            ? new Notification.Builder(context, "prayer_call_alerts_v4")
             : new Notification.Builder(context);
         builder.setSmallIcon(R.drawable.ic_stat_prayer)
             .setContentTitle("المُصلّي · الهاتف · الفرض المعين")
@@ -50,7 +57,7 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
             .setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true).setShowWhen(false)
             .setFullScreenIntent(fullPi, true).setContentIntent(fullPi)
             .setCustomContentView(callView).setCustomBigContentView(callView)
-            .setCustomHeadsUpContentView(callView);
+            .setCustomHeadsUpContentView(headsUpView);
         if (Build.VERSION.SDK_INT < 26) {
             builder.setSound(android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION));
         }
