@@ -4,17 +4,27 @@ import android.Manifest;
 import android.app.*;
 import android.content.*;
 import android.content.pm.PackageManager;
+import android.database.Cursor;
 import android.media.AudioAttributes;
 import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.*;
 import android.provider.Settings;
+import android.provider.OpenableColumns;
 import android.webkit.*;
 import android.view.*;
 import android.widget.*;
 
 public class MainActivity extends Activity {
     private WebView web;
+    private static final int PICK_ALARM_TONE = 7421;
+
+    public static String channelId(Context context) {
+        String tone = context.getSharedPreferences("prayer_alarms", MODE_PRIVATE)
+            .getString("alarm_tone_uri", "");
+        return tone == null || tone.isEmpty() ? "prayer_call_alerts_default" :
+            "prayer_call_alerts_" + Integer.toHexString(tone.hashCode());
+    }
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -75,19 +85,24 @@ public class MainActivity extends Activity {
     private void createChannel() {
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationManager manager = getSystemService(NotificationManager.class);
-            if (manager.getNotificationChannel("prayer_call_alerts_v4") == null) {
+            String id = channelId(this);
+            if (manager.getNotificationChannel(id) == null) {
                 NotificationChannel channel = new NotificationChannel(
-                    "prayer_call_alerts_v4", "مكالمات تنبيه الصلاة", NotificationManager.IMPORTANCE_HIGH);
+                    id, "مكالمات تنبيه الصلاة", NotificationManager.IMPORTANCE_HIGH);
                 channel.setDescription("إشعار منبثق عالي الأهمية لمكالمة تنبيه الصلاة");
                 channel.setImportance(NotificationManager.IMPORTANCE_HIGH);
                 channel.enableVibration(false);
                 channel.setVibrationPattern(new long[]{0});
                 channel.setShowBadge(false);
                 channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
-                Uri ringtone = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+                String savedTone = getSharedPreferences("prayer_alarms", MODE_PRIVATE)
+                    .getString("alarm_tone_uri", "");
+                Uri ringtone = savedTone == null || savedTone.isEmpty()
+                    ? RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+                    : Uri.parse(savedTone);
                 AudioAttributes audio = new AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_NOTIFICATION)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                     .build();
                 channel.setSound(ringtone, audio);
                 manager.createNotificationChannel(channel);
@@ -173,7 +188,7 @@ public class MainActivity extends Activity {
             boolean appNotifications = Build.VERSION.SDK_INT < 24 || nm.areNotificationsEnabled();
             String channelState = "غير معروف";
             if (Build.VERSION.SDK_INT >= 26) {
-                NotificationChannel channel = nm.getNotificationChannel("prayer_call_alerts_v4");
+                NotificationChannel channel = nm.getNotificationChannel(channelId(MainActivity.this));
                 channelState = channel == null ? "غير منشأ" :
                     (channel.getImportance() == NotificationManager.IMPORTANCE_NONE ? "محظور" :
                     (channel.getImportance() >= NotificationManager.IMPORTANCE_HIGH ? "مفعّل ومنبثق" : "مفعّل دون نافذة منبثقة"));
@@ -190,12 +205,26 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void openAlarmSettings() {
             runOnUiThread(() -> requestExactAlarmPermission());
         }
+        @JavascriptInterface public void chooseAlarmTone() {
+            runOnUiThread(() -> {
+                try {
+                    Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    pick.addCategory(Intent.CATEGORY_OPENABLE);
+                    pick.setType("audio/*");
+                    pick.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"audio/mpeg", "audio/mp3"});
+                    pick.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+                    startActivityForResult(pick, PICK_ALARM_TONE);
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "تعذر فتح مدير الملفات", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
         @JavascriptInterface public void openNotificationSettings() {
             runOnUiThread(() -> {
                 try {
                     Intent i = new Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
                         .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())
-                        .putExtra(Settings.EXTRA_CHANNEL_ID, "prayer_call_alerts_v4");
+                        .putExtra(Settings.EXTRA_CHANNEL_ID, channelId(MainActivity.this));
                     startActivity(i);
                 } catch (Exception ignored) {
                     try { startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
@@ -219,6 +248,40 @@ public class MainActivity extends Activity {
                 else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             });
         }
+    }
+
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != PICK_ALARM_TONE || resultCode != RESULT_OK || data == null || data.getData() == null) return;
+        Uri uri = data.getData();
+        String displayName = "ملف MP3";
+        Cursor cursor = null;
+        try {
+            int flags = data.getFlags() & (Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            getContentResolver().takePersistableUriPermission(uri, flags);
+        } catch (Exception ignored) {}
+        try {
+            cursor = getContentResolver().query(uri, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null);
+            if (cursor != null && cursor.moveToFirst()) {
+                int index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                if (index >= 0) displayName = cursor.getString(index);
+            }
+        } catch (Exception ignored) {
+        } finally {
+            if (cursor != null) cursor.close();
+        }
+        String mime = getContentResolver().getType(uri);
+        if ((displayName == null || !displayName.toLowerCase(java.util.Locale.ROOT).endsWith(".mp3")) &&
+            (mime == null || !(mime.equalsIgnoreCase("audio/mpeg") || mime.equalsIgnoreCase("audio/mp3")))) {
+            Toast.makeText(this, "اختر ملف MP3 فقط", Toast.LENGTH_LONG).show();
+            return;
+        }
+        getSharedPreferences("prayer_alarms", MODE_PRIVATE).edit()
+            .putString("alarm_tone_uri", uri.toString()).apply();
+        createChannel();
+        if (web != null) web.evaluateJavascript("if(window.onAlarmToneSelected) onAlarmToneSelected(" +
+            org.json.JSONObject.quote(displayName == null ? "ملف MP3" : displayName) + ");", null);
+        Toast.makeText(this, "تم حفظ نغمة التنبيه", Toast.LENGTH_SHORT).show();
     }
 
     @Override public void onBackPressed() {
