@@ -66,7 +66,7 @@ public class MainActivity extends Activity {
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         setContentView(root);
         web.loadUrl("file:///android_asset/index.html");
-        createChannel();
+        createChannel(this);
         requestRuntimePermissions();
         requestExactAlarmPermission();
     }
@@ -82,10 +82,10 @@ public class MainActivity extends Activity {
             "if (typeof scheduleAll === 'function') scheduleAll();", null);
     }
 
-    private void createChannel() {
+    public static void createChannel(Context context) {
         if (Build.VERSION.SDK_INT >= 26) {
-            NotificationManager manager = getSystemService(NotificationManager.class);
-            String id = channelId(this);
+            NotificationManager manager = context.getSystemService(NotificationManager.class);
+            String id = channelId(context);
             if (manager.getNotificationChannel(id) == null) {
                 NotificationChannel channel = new NotificationChannel(
                     id, "مكالمات تنبيه الصلاة", NotificationManager.IMPORTANCE_HIGH);
@@ -95,7 +95,7 @@ public class MainActivity extends Activity {
                 channel.setVibrationPattern(new long[]{0});
                 channel.setShowBadge(false);
                 channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
-                String savedTone = getSharedPreferences("prayer_alarms", MODE_PRIVATE)
+                String savedTone = context.getSharedPreferences("prayer_alarms", MODE_PRIVATE)
                     .getString("alarm_tone_uri", "");
                 Uri ringtone = savedTone == null || savedTone.isEmpty()
                     ? RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
@@ -282,7 +282,7 @@ public class MainActivity extends Activity {
         getSharedPreferences("prayer_alarms", MODE_PRIVATE).edit()
             .putString("alarm_tone_uri", uri.toString())
             .putString("alarm_tone_name", displayName == null ? "ملف MP3" : displayName).apply();
-        createChannel();
+        createChannel(this);
         if (web != null) web.evaluateJavascript("if(window.onAlarmToneSelected) onAlarmToneSelected(" +
             org.json.JSONObject.quote(displayName == null ? "ملف MP3" : displayName) + ");", null);
         Toast.makeText(this, "تم حفظ نغمة التنبيه", Toast.LENGTH_SHORT).show();
