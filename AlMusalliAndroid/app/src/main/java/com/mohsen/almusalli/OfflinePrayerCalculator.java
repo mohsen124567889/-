@@ -54,7 +54,13 @@ public final class OfflinePrayerCalculator {
         double fajr = solarNoon - hourAngle(-fajrAngle, lat, decl);
         double asrAltitude = Math.atan(1.0/(1.0+Math.tan(Math.abs(lat*rad-decl))))*deg;
         double asr = solarNoon + hourAngle(asrAltitude, lat, decl);
-        double isha = method == 4 ? sunset + 1.5 : solarNoon + hourAngle(-ishaAngle, lat, decl);
+        boolean ramadan = false;
+        try {
+            android.icu.util.IslamicCalendar hijri = new android.icu.util.IslamicCalendar(day.getTimeZone());
+            hijri.setTimeInMillis(day.getTimeInMillis());
+            ramadan = hijri.get(android.icu.util.Calendar.MONTH) == 8;
+        } catch (Exception ignored) {}
+        double isha = method == 4 ? sunset + (ramadan ? 2.0 : 1.5) : solarNoon + hourAngle(-ishaAngle, lat, decl);
         double minutes;
         switch (prayer) {
             case "الفجر": minutes = fajr*60; break;
