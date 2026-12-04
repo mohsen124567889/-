@@ -4,8 +4,6 @@ import android.app.*;
 import android.content.*;
 import android.os.Build;
 import android.widget.RemoteViews;
-import android.os.Handler;
-import android.os.Looper;
 
 public class PrayerAlarmReceiver extends BroadcastReceiver {
     @Override public void onReceive(Context context, Intent intent) {
@@ -14,7 +12,6 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
         if (name == null || name.trim().isEmpty()) name = "الصلاة";
         long scheduledAt = intent.getLongExtra("scheduledAt", System.currentTimeMillis());
 
-        // Test calls are one-shot and never alter the real prayer schedule.
         if (isTest) AlarmScheduler.consumeTest(context);
         else AlarmScheduler.scheduleNextDay(context, name, scheduledAt);
 
@@ -35,18 +32,18 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
 
         RemoteViews callView = new RemoteViews(context.getPackageName(), R.layout.notification_prayer_call);
         callView.setImageViewResource(R.id.call_app_icon, R.mipmap.ic_launcher);
-        callView.setTextViewText(R.id.call_title, "المُصلّي · الهاتف · " + (isTest ? "اختبار التطبيق" : name));
-        callView.setTextViewText(R.id.call_message, "مكالمة واردة من تطبيق المُصلّي");
+        callView.setTextViewText(R.id.call_title, "المُصلّي  •  الهاتف  •  الفرض المعين");
+        callView.setTextViewText(R.id.call_message,
+            "مكالمة واردة من تطبيق المُصلّي · " + (isTest ? "اختبار التطبيق" : "صلاة " + name));
         callView.setOnClickPendingIntent(R.id.call_reject, rejectPi);
         callView.setOnClickPendingIntent(R.id.call_answer, fullPi);
 
         Notification.Builder builder = Build.VERSION.SDK_INT >= 26
             ? new Notification.Builder(context, "prayer_call_alerts_v3")
             : new Notification.Builder(context);
-        builder
-            .setSmallIcon(R.drawable.ic_stat_prayer)
-            .setContentTitle("المُصلّي · الهاتف · " + (isTest ? "اختبار التطبيق" : name))
-            .setContentText("مكالمة واردة من تطبيق المُصلّي")
+        builder.setSmallIcon(R.drawable.ic_stat_prayer)
+            .setContentTitle("المُصلّي · الهاتف · الفرض المعين")
+            .setContentText("مكالمة واردة من تطبيق المُصلّي · " + (isTest ? "اختبار التطبيق" : "صلاة " + name))
             .setCategory(Notification.CATEGORY_CALL)
             .setPriority(Notification.PRIORITY_MAX)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
@@ -61,5 +58,4 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
         NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
         if (manager != null) manager.notify(isTest ? 987654 : name.hashCode(), notification);
     }
-
 }
