@@ -23,7 +23,7 @@ import java.util.Locale;
 public class AlarmFullScreenActivity extends Activity {
     private TextToSpeech tts;
     private String prayer = "الصلاة";
-    private boolean ready = false, answered = false;
+    private boolean ready = false, answered = false, isTest = false;
     private long startedAt;
     private float touchY;
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -55,6 +55,7 @@ public class AlarmFullScreenActivity extends Activity {
 
     private void readIntent(android.content.Intent i) {
         if (i == null) return;
+        isTest = i.getBooleanExtra("isTest", false);
         String value = i.getStringExtra("prayer");
         prayer = value == null || value.trim().isEmpty() ? "الصلاة" : value;
     }
@@ -261,7 +262,7 @@ public class AlarmFullScreenActivity extends Activity {
 
     private void closeAlert() {
         NotificationManager manager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-        if (manager != null) manager.cancel(prayer.hashCode());
+        if (manager != null) manager.cancel(isTest ? 987654 : prayer.hashCode());
         finish();
     }
 
