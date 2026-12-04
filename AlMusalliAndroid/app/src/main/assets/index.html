@@ -36,10 +36,10 @@ button,.btn,.field,select{min-height:42px}
 @media(max-width:360px){.app{padding-left:10px;padding-right:10px}.prayers{gap:4px}.prayer{padding-left:1px;padding-right:1px}.nav button{font-size:10px}.brand{gap:8px}}
 @media(orientation:landscape) and (max-height:500px){.app{padding-bottom:78px}.hero{padding:14px 18px}.section{margin-top:12px}.nav button{min-height:46px}}
 </style></head><body><div class="toast" id="toast"></div><main class="app">
-<header class="top"><div class="brand"><div class="logo">۞</div><div><b>المُصلّي</b><small>ALMUSALLI</small></div></div><button class="pill" onclick="showPage('settings')">⚙ الإعدادات</button></header>
+<header class="top"><div class="brand"><div class="logo">۞</div><div><b>المُصلّي</b><small>ALMUSALLI · يعمل دون إنترنت</small></div></div><button class="pill" onclick="showPage('settings')">⚙ الإعدادات</button></header>
 <section id="home" class="page active">
 <div class="hero"><div class="eyebrow" id="hijri">التاريخ الهجري</div><h1 id="greeting">السلام عليكم</h1><div class="muted" id="cityLabel">حدد مدينتك لحساب المواقيت</div><div class="clock" id="now">--:--</div><div class="row"><span class="muted" id="nextLabel">الصلاة القادمة</span><b id="nextPrayer">—</b></div><div style="margin-top:15px"><button class="btn secondary" onclick="refreshTimes()">تحديث المواقيت</button></div></div>
-<div class="section"><div class="row"><h2>مواقيت الصلاة</h2><span class="small muted" id="dateLabel"></span></div><div class="prayers" id="prayers"><div class="prayer">الفجر<small>—</small></div><div class="prayer">الظهر<small>—</small></div><div class="prayer">العصر<small>—</small></div><div class="prayer">المغرب<small>—</small></div><div class="prayer">العشاء<small>—</small></div></div><p class="small muted">تُحسب المواقيت وفق طريقة الحساب المختارة. تُحفظ آخر مواقيت تم جلبها لاستخدامها عند انقطاع الإنترنت.</p></div>
+<div class="section"><div class="row"><h2>مواقيت الصلاة</h2><span class="small muted" id="dateLabel"></span></div><div class="prayers" id="prayers"><div class="prayer">الفجر<small>—</small></div><div class="prayer">الظهر<small>—</small></div><div class="prayer">العصر<small>—</small></div><div class="prayer">المغرب<small>—</small></div><div class="prayer">العشاء<small>—</small></div></div><p class="small muted">تُحسب المواقيت على الجهاز دون اتصال بالإنترنت وفق طريقة الحساب المختارة وإحداثيات المدينة.</p></div>
 <div class="section"><h2>عبادتك اليومية</h2><div class="grid"><button class="tile" onclick="showPage('quran')"><span class="ico">۞</span>القرآن الكريم</button><button class="tile" onclick="showPage('adhkar')"><span class="ico">✧</span>الأذكار</button><button class="tile" onclick="showPage('tasbeeh')"><span class="ico">◉</span>المسبحة</button><button class="tile" onclick="showPage('calendar')"><span class="ico">▦</span>التقويم الهجري</button><button class="tile" onclick="showPage('settings')"><span class="ico">⚙</span>الإعدادات</button><button class="tile" onclick="showPage('adhkar');selectDhikr('prayer')"><span class="ico">☾</span>أذكار الصلاة</button></div></div>
 </section>
 <section id="quran" class="page"><div class="row"><h2>القرآن الكريم</h2><button class="pill" onclick="showPage('home')">الرئيسية</button></div><select class="field" id="surahSelect" onchange="loadSurah()"><option>جاري تحميل السور…</option></select><div class="card" id="surahText"><p class="muted">اختر سورة للقراءة.</p></div></section>
@@ -51,9 +51,10 @@ button,.btn,.field,select{min-height:42px}
 <label style="display:block;margin-top:18px"><input type="checkbox" id="alarms" checked onchange="saveSettings()"> تفعيل تنبيهات الصلاة</label><p class="small muted">نغمة هادئة من نغمة إشعارات Android الافتراضية، دون اهتزاز. مستوى الصوت يتبع مستوى الإشعارات في الجهاز.</p><button class="btn secondary" onclick="window.AlMusalli?.openNotificationSettings()">ضبط نغمة وصوت التنبيه</button><p class="small muted">للتنبيهات الدقيقة اسمح للتطبيق بالإشعارات والمنبهات الدقيقة وملء الشاشة من إعدادات Android. قد يقيّد النظام التنبيه الكامل حسب إصدار Android وإعدادات الجهاز.</p><button class="btn" onclick="window.AlMusalli?.openAlarmSettings()">ضبط صلاحيات التنبيه</button><button class="btn secondary" style="margin-right:8px" onclick="window.AlMusalli?.openBatterySettings()">السماح بالعمل في الخلفية</button>
 <div class="card section" style="margin-top:18px;border-color:#9b8048"><h2>اختبار التطبيق</h2><p class="small muted">اختبار مؤقت للتأكد من الرنين وظهور واجهة الاتصال. لا يغيّر مواقيت الصلاة ولا يتكرر تلقائياً.</p><label for="testTime">حدد وقت ظهور الرنين</label><input class="field" id="testTime" type="time"><button class="btn" onclick="runCallTest()">جدولة اختبار الاتصال</button><button class="btn secondary" style="margin-right:8px" onclick="cancelCallTest()">إلغاء الاختبار</button><p id="alarmDiagnostics" class="small muted">جارٍ فحص صلاحيات التنبيه…</p><button class="btn secondary" onclick="checkAlarmDiagnostics()">تحديث فحص الصلاحيات</button></div></div></section>
 </main><nav class="nav"><button class="active" data-page="home" onclick="showPage('home')"><span>⌂</span>الرئيسية</button><button data-page="quran" onclick="showPage('quran')"><span>۞</span>القرآن</button><button data-page="adhkar" onclick="showPage('adhkar')"><span>✧</span>الأذكار</button><button data-page="tasbeeh" onclick="showPage('tasbeeh')"><span>◉</span>المسبحة</button><button data-page="calendar" onclick="showPage('calendar')"><span>▦</span>التقويم</button></nav>
-<script>
+<script src="quran-data.js"></script><script>
 const $=id=>document.getElementById(id), names={Fajr:'الفجر',Dhuhr:'الظهر',Asr:'العصر',Maghrib:'المغرب',Isha:'العشاء'};
-let timings=null, currentCity=localStorage.getItem('alm_city')||'Makkah', currentCoords=(()=>{try{return JSON.parse(localStorage.getItem('alm_coords')||'null')}catch(e){return null}})(), surahs=[];
+const CITY_COORDS={'Makkah':[21.3891,39.8579],'Madinah':[24.5247,39.5692],'Riyadh':[24.7136,46.6753],'Jeddah':[21.4858,39.1925],'Jazan':[16.8892,42.5511],'Khamis Mushait':[18.3064,42.7292],'Abha':[18.2164,42.5053],'Dammam':[26.4207,50.0888]};
+let timings=null, currentCity=localStorage.getItem('alm_city')||'Makkah', currentCoords=(()=>{try{return JSON.parse(localStorage.getItem('alm_coords')||'null')}catch(e){return null}})(), surahs=Array.isArray(window.ALMUSALLI_QURAN)?window.ALMUSALLI_QURAN:[];
 function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2400)}
 function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='calendar')updateDates()}
 function updateDates(){let d=new Date();$('hijri').textContent=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{year:'numeric',month:'long',day:'numeric'}).format(d);$('hijriFull').textContent=$('hijri').textContent;$('gregFull').textContent=new Intl.DateTimeFormat('ar-SA',{dateStyle:'full'}).format(d);$('dateLabel').textContent=new Intl.DateTimeFormat('ar-SA',{day:'numeric',month:'short'}).format(d);$('now').textContent=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit'}).format(d)}
@@ -61,10 +62,47 @@ function saveSettings(){localStorage.setItem('alm_alarms',$('alarms').checked?'1
 function cityChanged(){currentCity=$('citySelect').value;currentCoords=null;localStorage.removeItem('alm_coords');localStorage.setItem('alm_city',currentCity);refreshTimes()}
 function prayerCacheKey(method){return 'alm_prayer_cache_'+(currentCoords?(currentCoords.lat.toFixed(2)+'_'+currentCoords.lon.toFixed(2)):currentCity)+'_'+method}
 function renderTimings(label){$('cityLabel').textContent=label;$('prayers').innerHTML=['Fajr','Dhuhr','Asr','Maghrib','Isha'].map(k=>'<div class="prayer">'+names[k]+'<small>'+timings[k]+'</small></div>').join('');scheduleAll();updateNext()}
-async function refreshTimes(){const method=$('method').value, key=prayerCacheKey(method);try{let url;if(currentCoords)url='https://api.aladhan.com/v1/timings?latitude='+currentCoords.lat+'&longitude='+currentCoords.lon+'&method='+method;else url='https://api.aladhan.com/v1/timingsByCity?city='+encodeURIComponent(currentCity)+'&country=Saudi%20Arabia&method='+method;
-const r=await fetch(url);if(!r.ok)throw Error('network');const j=await r.json();if(j.code!==200)throw Error('api');timings=j.data.timings;localStorage.setItem(key,JSON.stringify({timings:timings,savedAt:Date.now()}));renderTimings(currentCoords?'موقعك الحالي':'مواقيت '+currentCity);toast('تم تحديث مواقيت الصلاة');}catch(e){try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(!saved||!saved.timings)throw Error('cache');timings=saved.timings;renderTimings('مواقيت محفوظة دون إنترنت');toast('تم استخدام آخر مواقيت محفوظة؛ حدّثها عند توفر الإنترنت');}catch(cacheError){toast('لا توجد مواقيت محفوظة. اتصل بالإنترنت مرة واحدة لتجهيز التنبيهات.');}}}
+function getPrayerCoordinates(){
+ if(currentCoords&&Number.isFinite(currentCoords.lat)&&Number.isFinite(currentCoords.lon))return [currentCoords.lat,currentCoords.lon];
+ return CITY_COORDS[currentCity]||CITY_COORDS.Makkah;
+}
+function normalizeMinutes(v){v=((Math.round(v)%1440)+1440)%1440;return String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0')}
+function solarData(date,lat,lon){
+ const noon=new Date(date.getFullYear(),date.getMonth(),date.getDate(),12,0,0);
+ const jd=noon.getTime()/86400000+2440587.5,T=(jd-2451545.0)/36525,rad=Math.PI/180,deg=180/Math.PI;
+ const L0=((280.46646+T*(36000.76983+0.0003032*T))%360+360)%360;
+ const M=(357.52911+T*(35999.05029-0.0001537*T))*rad,e=0.016708634-T*(0.000042037+0.0000001267*T);
+ const C=Math.sin(M)*(1.914602-T*(0.004817+0.000014*T))+Math.sin(2*M)*(0.019993-0.000101*T)+Math.sin(3*M)*0.000289;
+ const omega=(125.04-1934.136*T)*rad,lambda=(L0+C-0.00569-0.00478*Math.sin(omega))*rad;
+ const eps0=23+(26+(21.448-T*(46.815+T*(0.00059-T*0.001813)))/60)/60,eps=(eps0+0.00256*Math.cos(omega))*rad;
+ const decl=Math.asin(Math.sin(eps)*Math.sin(lambda)),y=Math.tan(eps/2)**2,L=L0*rad;
+ const eq=4*deg*(y*Math.sin(2*L)-2*e*Math.sin(M)+4*e*y*Math.sin(M)*Math.cos(2*L)-0.5*y*y*Math.sin(4*L)-1.25*e*e*Math.sin(2*M));
+ return {decl:decl,solarNoon:12+(-noon.getTimezoneOffset()/60)-lon/15-eq/60};
+}
+function hourAngle(alt,lat,decl){
+ const r=Math.PI/180,p=lat*r,v=(Math.sin(alt*r)-Math.sin(p)*Math.sin(decl))/(Math.cos(p)*Math.cos(decl));
+ return Math.acos(Math.max(-1,Math.min(1,v)))*180/Math.PI/15;
+}
+function calculateOfflineTimes(date){
+ const [lat,lon]=getPrayerCoordinates(),method=Number($('method').value||4),s=solarData(date,lat,lon);
+ const fajrAngle=method===3?18:(method===5?19.5:18.5),ishaAngle=method===3?17:(method===5?17.5:0);
+ const sunset=s.solarNoon+hourAngle(-0.833,lat,s.decl),fajr=s.solarNoon-hourAngle(-fajrAngle,lat,s.decl);
+ const asrAlt=Math.atan(1/(1+Math.tan(Math.abs(lat*Math.PI/180-s.decl))))*180/Math.PI;
+ const asr=s.solarNoon+hourAngle(asrAlt,lat,s.decl),isha=method===4?sunset+1.5:s.solarNoon+hourAngle(-ishaAngle,lat,s.decl);
+ return {Fajr:normalizeMinutes(fajr*60),Dhuhr:normalizeMinutes((s.solarNoon+1/60)*60),Asr:normalizeMinutes(asr*60),Maghrib:normalizeMinutes(sunset*60),Isha:normalizeMinutes(isha*60)};
+}
+function refreshTimes(){
+ try{timings=calculateOfflineTimes(new Date());localStorage.setItem(prayerCacheKey(Number($('method').value)),JSON.stringify({timings:timings,savedAt:Date.now(),offlineCalculated:true}));renderTimings(currentCoords?'مواقيت محسوبة لموقعك دون إنترنت':'مواقيت '+currentCity+' · دون إنترنت');toast('تم حساب المواقيت محليًا دون إنترنت');}
+ catch(e){toast('تعذر حساب المواقيت. تحقق من إعدادات المدينة والتاريخ.');}
+}
 function parseTime(t){return t.split(' ')[0].split(':').map(Number)}
-function scheduleAll(){if(!timings)return;if(!window.AlMusalli)return;if(!$('alarms').checked){for(const k of Object.keys(names))window.AlMusalli.cancelPrayer(names[k]);return;}for(const k of Object.keys(names)){let [h,m]=parseTime(timings[k]);let d=new Date();d.setHours(h,m,0,0);if(d.getTime()<=Date.now())d.setDate(d.getDate()+1);window.AlMusalli.schedulePrayer(names[k],d.getTime());}}
+function scheduleAll(){
+ if(!timings||!window.AlMusalli)return;
+ const coords=getPrayerCoordinates();
+ window.AlMusalli.savePrayerLocation?.(coords[0],coords[1],Number($('method').value||4));
+ if(!$('alarms').checked){for(const k of Object.keys(names))window.AlMusalli.cancelPrayer(names[k]);return;}
+ for(const k of Object.keys(names)){let [h,m]=parseTime(timings[k]);let d=new Date();d.setHours(h,m,0,0);if(d.getTime()<=Date.now())d.setDate(d.getDate()+1);window.AlMusalli.schedulePrayer(names[k],d.getTime());}
+}
 function updateNext(){if(!timings)return;let now=new Date(), next=null,at=null;for(const k of Object.keys(names)){let [h,m]=parseTime(timings[k]);let d=new Date();d.setHours(h,m,0,0);if(d>now&&(!at||d<at)){at=d;next=k}}if(!next){next='Fajr';let [h,m]=parseTime(timings.Fajr);at=new Date();at.setDate(at.getDate()+1);at.setHours(h,m,0,0)}$('nextPrayer').textContent=names[next]+' · '+timings[next];}
 function runCallTest(){const field=$('testTime');if(!field.value){toast('حدد وقت الاختبار أولاً');return;}const parts=field.value.split(':').map(Number);if(parts.length!==2||parts.some(n=>!Number.isFinite(n))){toast('وقت الاختبار غير صحيح');return;}const when=new Date();when.setHours(parts[0],parts[1],0,0);if(when.getTime()<=Date.now())when.setDate(when.getDate()+1);if(!window.AlMusalli){toast('ميزة الاختبار تحتاج نسخة Android من التطبيق');return;}try{const result=window.AlMusalli.scheduleTestStatus?window.AlMusalli.scheduleTestStatus(when.getTime()):(window.AlMusalli.scheduleTest(when.getTime())?'تمت جدولة اختبار الاتصال':'تعذرت الجدولة');toast(result);checkAlarmDiagnostics();}catch(e){toast('تعذر جدولة الاختبار؛ افتح صلاحيات التنبيه وحاول مجدداً');}}
 function cancelCallTest(){window.AlMusalli?.cancelTest();toast('تم طلب إلغاء اختبار الاتصال');}
@@ -73,8 +111,14 @@ function useLocation(){if(!navigator.geolocation){toast('الموقع غير م�
 const dhikr={morning:[['أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ','1'],['سُبْحَانَ اللَّهِ وَبِحَمْدِهِ','100'],['اللَّهُمَّ بِكَ أَصْبَحْنَا وَبِكَ أَمْسَيْنَا','1'],['آية الكرسي','1']],evening:[['أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ','1'],['سُبْحَانَ اللَّهِ وَبِحَمْدِهِ','100'],['أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ','3']],prayer:[['أَسْتَغْفِرُ اللَّهَ','3'],['اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ','1'],['سُبْحَانَ اللَّهِ','33'],['الْحَمْدُ لِلَّهِ','33'],['اللَّهُ أَكْبَرُ','34']]};
 function selectDhikr(type){$('dhikrList').innerHTML=dhikr[type].map(x=>'<div class="listitem">'+x[0]+'<div class="muted small">التكرار: '+x[1]+'</div></div>').join('');showPage('adhkar')}
 let count=Number(localStorage.getItem('alm_tasbeeh')||0);function paintCount(){$('count').textContent=count}function increment(){count++;localStorage.setItem('alm_tasbeeh',count);paintCount()}function resetCount(){if(confirm('هل تريد تصفير العداد؟')){count=0;localStorage.setItem('alm_tasbeeh',0);paintCount()}}
-async function loadQuran(){try{const r=await fetch('https://api.alquran.cloud/v1/surah');const j=await r.json();if(j.code!==200)throw Error();surahs=j.data;$('surahSelect').innerHTML=surahs.map(s=>'<option value="'+s.number+'">'+s.number+' - '+s.name+'</option>').join('');loadSurah()}catch(e){$('surahSelect').innerHTML='<option>تعذر تحميل السور - تحقق من الإنترنت</option>'}}
-async function loadSurah(){const n=$('surahSelect').value;if(!n||isNaN(Number(n)))return;$('surahText').innerHTML='<p class="muted">جاري تحميل السورة…</p>';try{const r=await fetch('https://api.alquran.cloud/v1/surah/'+n+'/quran-uthmani');const j=await r.json();$('surahText').innerHTML='<h2 style="text-align:center;color:var(--gold)">'+j.data.name+'</h2><div class="ayah">'+j.data.ayahs.map(a=>a.text+' ﴿'+a.numberInSurah+'﴾').join(' ')+'</div>'}catch(e){$('surahText').textContent='تعذر تحميل السورة. تحقق من الاتصال.'}}
+function loadQuran(){
+ if(!surahs.length){$('surahSelect').innerHTML='<option>ملف القرآن غير متوفر داخل التطبيق</option>';return;}
+ $('surahSelect').innerHTML=surahs.map(s=>'<option value="'+s.id+'">'+s.id+' - '+s.name+'</option>').join('');loadSurah();
+}
+function loadSurah(){
+ const n=Number($('surahSelect').value),s=surahs.find(x=>x.id===n);if(!s)return;
+ $('surahText').innerHTML='<h2 style="text-align:center;color:var(--gold)">'+s.name+'</h2><p class="small muted" style="text-align:center">نص محفوظ داخل التطبيق · يعمل دون إنترنت</p><div class="ayah">'+s.verses.map(a=>a.text+' ﴿'+a.id+'﴾').join(' ')+'</div>';
+}
 function init(){ $('citySelect').value=currentCity;$('alarms').checked=localStorage.getItem('alm_alarms')!=='0';paintCount();updateDates();setInterval(()=>{updateDates();updateNext()},30000);refreshTimes();loadQuran();}
 init();checkAlarmDiagnostics();
 </script></body></html>

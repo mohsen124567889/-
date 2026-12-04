@@ -63,7 +63,11 @@ public class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
-        // Re-apply prayer alarms after the user returns from Android's exact-alarm settings.
+        // Once exact-alarm access is granted, continue to the full-screen-intent permission if needed.
+        if (Build.VERSION.SDK_INT >= 31) {
+            AlarmManager am = (AlarmManager)getSystemService(ALARM_SERVICE);
+            if (am != null && am.canScheduleExactAlarms()) requestExactAlarmPermission();
+        }
         if (web != null) web.evaluateJavascript(
             "if (typeof scheduleAll === 'function') scheduleAll();", null);
     }
@@ -91,15 +95,26 @@ public class MainActivity extends Activity {
         }
     }
 
+    private boolean fullScreenSettingsPrompted = false;
+
     private void requestRuntimePermissions() {
+        java.util.ArrayList<String> needed = new java.util.ArrayList<>();
         if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 41);
+            needed.add(Manifest.permission.POST_NOTIFICATIONS);
         }
         if (Build.VERSION.SDK_INT >= 23 &&
             checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, 42);
+            needed.add(Manifest.permission.ACCESS_FINE_LOCATION);
+            needed.add(Manifest.permission.ACCESS_COARSE_LOCATION);
         }
+        if (!needed.isEmpty()) requestPermissions(needed.toArray(new String[0]), 41);
+        else requestExactAlarmPermission();
+    }
+
+    @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == 41) requestExactAlarmPermission();
     }
 
     private void requestExactAlarmPermission() {
@@ -110,10 +125,12 @@ public class MainActivity extends Activity {
                     startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
                         Uri.parse("package:" + getPackageName())));
                 } catch (Exception ignored) {}
+                return;
             }
         }
-        if (Build.VERSION.SDK_INT >= 34 &&
+        if (Build.VERSION.SDK_INT >= 34 && !fullScreenSettingsPrompted &&
             !getSystemService(NotificationManager.class).canUseFullScreenIntent()) {
+            fullScreenSettingsPrompted = true;
             try {
                 startActivity(new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
                     Uri.parse("package:" + getPackageName())));
@@ -122,6 +139,9 @@ public class MainActivity extends Activity {
     }
 
     public class NativeBridge {
+        @JavascriptInterface public void savePrayerLocation(double latitude, double longitude, int method) {
+            OfflinePrayerCalculator.saveLocation(MainActivity.this, latitude, longitude, method);
+        }
         @JavascriptInterface public void schedulePrayer(String name, long whenMillis) {
             AlarmScheduler.schedule(MainActivity.this, name, whenMillis);
         }
@@ -155,7 +175,8 @@ public class MainActivity extends Activity {
             if (Build.VERSION.SDK_INT >= 26) {
                 NotificationChannel channel = nm.getNotificationChannel("prayer_call_alerts_v4");
                 channelState = channel == null ? "غير منشأ" :
-                    (channel.getImportance() == NotificationManager.IMPORTANCE_NONE ? "محظور" : "مفعّل");
+                    (channel.getImportance() == NotificationManager.IMPORTANCE_NONE ? "محظور" :
+                    (channel.getImportance() >= NotificationManager.IMPORTANCE_HIGH ? "مفعّل ومنبثق" : "مفعّل دون نافذة منبثقة"));
             }
             boolean batteryOptimized = Build.VERSION.SDK_INT < 23 ||
                 ((android.os.PowerManager)getSystemService(POWER_SERVICE)).isIgnoringBatteryOptimizations(getPackageName());

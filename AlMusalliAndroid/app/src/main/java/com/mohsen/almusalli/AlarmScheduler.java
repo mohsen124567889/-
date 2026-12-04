@@ -91,9 +91,12 @@ public final class AlarmScheduler {
         if (scheduledAt > 0) next.setTimeInMillis(scheduledAt);
         else next.setTimeInMillis(System.currentTimeMillis());
         next.add(Calendar.DAY_OF_YEAR, 1);
-        while (next.getTimeInMillis() <= System.currentTimeMillis() + 60000L)
+        long when = OfflinePrayerCalculator.nextPrayerTimeMillis(context, name, next.getTimeInMillis());
+        while (when <= System.currentTimeMillis() + 60000L) {
             next.add(Calendar.DAY_OF_YEAR, 1);
-        schedule(context, name, next.getTimeInMillis());
+            when = OfflinePrayerCalculator.nextPrayerTimeMillis(context, name, next.getTimeInMillis());
+        }
+        schedule(context, name, when);
     }
 
     public static void restore(Context context) {
@@ -107,12 +110,14 @@ public final class AlarmScheduler {
                 else consumeTest(context); // a test is one-shot; never repeat it after reboot
                 continue;
             }
+            // These are location/calculation settings, not alarms.
+            if ("__LAT__".equals(key) || "__LON__".equals(key)) continue;
             if (when <= System.currentTimeMillis() + 60000L) {
                 Calendar next = Calendar.getInstance();
                 next.setTimeInMillis(when);
                 do { next.add(Calendar.DAY_OF_YEAR, 1); }
                 while (next.getTimeInMillis() <= System.currentTimeMillis() + 60000L);
-                when = next.getTimeInMillis();
+                when = OfflinePrayerCalculator.nextPrayerTimeMillis(context, key, next.getTimeInMillis());
             }
             schedule(context, key, when);
         }
