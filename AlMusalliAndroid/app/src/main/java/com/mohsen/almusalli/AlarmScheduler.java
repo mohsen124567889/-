@@ -11,6 +11,7 @@ import java.util.Map;
 public final class AlarmScheduler {
     private static final String PREFS = "prayer_alarms";
     private static final String TEST_AT = "__ALMUSALLI_TEST_AT__";
+    private static final String TEST_STATUS = "__ALMUSALLI_TEST_STATUS__";
     public static final String TEST_KEY = "__ALMUSALLI_TEST_CALL__";
 
     private static PendingIntent pending(Context context, String name, long when, boolean test) {
@@ -66,7 +67,7 @@ public final class AlarmScheduler {
         if (when <= System.currentTimeMillis()) return false;
         boolean ok = set(context, TEST_KEY, when, true);
         if (ok) context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit().putLong(TEST_AT, when).apply();
+            .edit().putLong(TEST_AT, when).putString(TEST_STATUS, "scheduled").apply();
         return ok;
     }
 
@@ -74,10 +75,30 @@ public final class AlarmScheduler {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(TEST_AT).apply();
     }
 
+    public static void setTestStatus(Context context, String status) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(TEST_STATUS, status).apply();
+    }
+
+    public static String getTestStatus(Context context) {
+        String status = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(TEST_STATUS, "not_started");
+        if ("scheduled".equals(status)) {
+            long when = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong(TEST_AT, 0L);
+            if (when > 0L) return "مجدول في " + new java.text.SimpleDateFormat("dd/MM/yyyy hh:mm a", new java.util.Locale("ar")).format(new java.util.Date(when));
+        }
+        if ("fired".equals(status)) return "وصل وقت الاختبار، لكن لم يتم تأكيد فتح شاشة المكالمة؛ افحص الشاشة والإشعارات والصلاحيات.";
+        if ("screen_opened".equals(status)) return "نجح الاختبار: ظهرت شاشة المكالمة على الجهاز.";
+        if ("answered".equals(status)) return "نجح الاختبار: ظهرت شاشة المكالمة وتم الضغط على رد.";
+        if ("dismissed".equals(status)) return "تم إغلاق شاشة المكالمة يدوياً.";
+        if ("cancelled".equals(status)) return "تم إلغاء الاختبار.";
+        if ("expired".equals(status)) return "انتهى موعد الاختبار دون تشغيله؛ أعد جدولة موعد جديد.";
+        return "لم يتم جدولة اختبار بعد.";
+    }
+
     public static void cancelTest(Context context) {
         AlarmManager manager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (manager != null) manager.cancel(pending(context, TEST_KEY, 0, true));
         consumeTest(context);
+        setTestStatus(context, "cancelled");
     }
 
     public static void cancel(Context context, String name) {
@@ -104,7 +125,7 @@ public final class AlarmScheduler {
             long when = (Long) entry.getValue();
             if (TEST_AT.equals(key)) {
                 if (when > System.currentTimeMillis()) set(context, TEST_KEY, when, true);
-                else consumeTest(context); // a test is one-shot; never repeat it after reboot
+                else { consumeTest(context); setTestStatus(context, "expired"); } // a test is one-shot; never repeat it after reboot
                 continue;
             }
             if (when <= System.currentTimeMillis() + 60000L) {
