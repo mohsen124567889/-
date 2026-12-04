@@ -59,7 +59,7 @@ public final class OfflinePrayerCalculator {
             android.icu.util.IslamicCalendar hijri = new android.icu.util.IslamicCalendar(day.getTimeZone());
             hijri.setTimeInMillis(day.getTimeInMillis());
             ramadan = hijri.get(android.icu.util.Calendar.MONTH) == 8;
-        } catch (Exception ignored) {}
+        } catch (Throwable ignored) {}
         double isha = method == 4 ? sunset + (ramadan ? 2.0 : 1.5) : solarNoon + hourAngle(-ishaAngle, lat, decl);
         double minutes;
         switch (prayer) {
