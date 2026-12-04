@@ -5,6 +5,7 @@ import android.app.NotificationManager;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -13,6 +14,7 @@ import android.speech.tts.UtteranceProgressListener;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import java.util.Locale;
@@ -26,9 +28,12 @@ public class AlarmFullScreenActivity extends Activity {
     private TextView timer;
     private Runnable ticker;
 
-    private final int deepGreen = Color.rgb(3, 29, 23);
-    private final int panelGreen = Color.rgb(18, 66, 51);
-    private final int gold = Color.rgb(218, 199, 151);
+    private final int bg = Color.rgb(3, 27, 21);
+    private final int panel = Color.rgb(15, 58, 44);
+    private final int gold = Color.rgb(218, 193, 132);
+    private final int soft = Color.rgb(177, 199, 187);
+    private final int green = Color.rgb(24, 157, 83);
+    private final int red = Color.rgb(211, 57, 61);
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -37,12 +42,12 @@ public class AlarmFullScreenActivity extends Activity {
             WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON |
             WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED |
             WindowManager.LayoutParams.FLAG_FULLSCREEN);
-        if (android.os.Build.VERSION.SDK_INT >= 27) {
+        if (Build.VERSION.SDK_INT >= 27) {
             setShowWhenLocked(true);
             setTurnScreenOn(true);
         }
-        getWindow().setStatusBarColor(deepGreen);
-        getWindow().setNavigationBarColor(deepGreen);
+        getWindow().setStatusBarColor(bg);
+        getWindow().setNavigationBarColor(bg);
         renderIncoming();
         initSpeech();
     }
@@ -54,31 +59,30 @@ public class AlarmFullScreenActivity extends Activity {
     }
 
     private void renderIncoming() {
-        LinearLayout root = base();
+        LinearLayout root = screen();
 
-        LinearLayout emblem = new LinearLayout(this);
-        emblem.setGravity(Gravity.CENTER);
-        emblem.setBackground(shape(panelGreen, Color.rgb(45, 111, 83), 34));
-        TextView moon = text("☾", 54, gold, false);
-        emblem.addView(moon, new LinearLayout.LayoutParams(-1, -1));
-        LinearLayout.LayoutParams emblemParams = lp(dp(154), dp(154));
-        emblemParams.bottomMargin = dp(25);
-        root.addView(emblem, emblemParams);
+        LinearLayout brand = new LinearLayout(this);
+        brand.setGravity(Gravity.CENTER);
+        brand.setOrientation(LinearLayout.VERTICAL);
+        ImageView logo = new ImageView(this);
+        logo.setImageResource(R.mipmap.ic_launcher);
+        logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        brand.addView(logo, lp(dp(88), dp(88)));
+        LinearLayout.LayoutParams brandParams = lp(-1, dp(112));
+        brandParams.bottomMargin = dp(12);
+        root.addView(brand, brandParams);
 
-        root.addView(text("المُصلّي", 34, Color.WHITE, true), lp(-1, dp(54)));
-        TextView headline = text("حان وقت الصلاة الآن", 27, gold, false);
-        LinearLayout.LayoutParams headlineParams = lp(-1, dp(68));
-        headlineParams.topMargin = dp(10);
-        root.addView(headline, headlineParams);
+        root.addView(text("المُصلّي", 31, Color.WHITE, true), lp(-1, dp(48)));
+        root.addView(text("حان وقت الصلاة الآن", 23, gold, false), lp(-1, dp(48)));
 
-        TextView prayerName = text("صلاة " + prayer, 21, gold, true);
-        prayerName.setBackground(shape(panelGreen, Color.TRANSPARENT, 40));
-        LinearLayout.LayoutParams pillParams = lp(dp(220), dp(58));
-        pillParams.topMargin = dp(8);
-        root.addView(prayerName, pillParams);
+        TextView prayerChip = text("صلاة " + prayer, 18, gold, true);
+        prayerChip.setBackground(shape(panel, Color.rgb(48, 111, 84), 40));
+        LinearLayout.LayoutParams chipParams = lp(dp(190), dp(48));
+        chipParams.topMargin = dp(8);
+        root.addView(prayerChip, chipParams);
 
-        TextView subtitle = text("تقبّل الله طاعتكم", 18, Color.rgb(185, 205, 193), false);
-        LinearLayout.LayoutParams subParams = lp(-1, dp(52));
+        TextView subtitle = text("تقبّل الله طاعتكم", 16, soft, false);
+        LinearLayout.LayoutParams subParams = lp(-1, dp(40));
         subParams.topMargin = dp(8);
         root.addView(subtitle, subParams);
 
@@ -89,24 +93,21 @@ public class AlarmFullScreenActivity extends Activity {
         actions.setGravity(Gravity.CENTER);
         actions.setOrientation(LinearLayout.HORIZONTAL);
         actions.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+        LinearLayout.LayoutParams actionParams = lp(-1, dp(168));
+        actionParams.bottomMargin = dp(10);
+        root.addView(actions, actionParams);
 
-        LinearLayout rejectColumn = actionColumn("✕", "رفض", "تجاهل التنبيه", Color.rgb(211, 57, 61));
-        LinearLayout answerColumn = actionColumn("☎", "رد", "تمت الصلاة", Color.rgb(25, 160, 88));
-        LinearLayout.LayoutParams col = new LinearLayout.LayoutParams(0, -2, 1);
-        col.setMargins(dp(5), 0, dp(5), 0);
-        actions.addView(rejectColumn, col);
-        actions.addView(answerColumn, new LinearLayout.LayoutParams(col));
-        root.addView(actions, lp(-1, dp(230)));
+        LinearLayout reject = actionColumn("☎", "رفض", "تجاهل التنبيه", red);
+        LinearLayout answer = actionColumn("☎", "رد", "تمت الصلاة", green);
+        LinearLayout.LayoutParams col = new LinearLayout.LayoutParams(0, -1, 1);
+        col.setMargins(dp(8), 0, dp(8), 0);
+        actions.addView(reject, col);
+        actions.addView(answer, new LinearLayout.LayoutParams(col));
+        reject.setOnClickListener(v -> closeAlert());
+        answer.setOnClickListener(v -> answerCall());
 
-        rejectColumn.setOnClickListener(v -> closeAlert());
-        answerColumn.setOnClickListener(v -> answerCall());
-
-        TextView footer = text("المُصلّي AlMusalli · تذكير الصلاة", 13,
-            Color.rgb(112, 145, 130), false);
-        LinearLayout.LayoutParams footerParams = lp(-1, dp(42));
-        footerParams.topMargin = dp(12);
-        root.addView(footer, footerParams);
-
+        root.addView(text("المُصلّي AlMusalli  ·  تذكير الصلاة", 12,
+            Color.rgb(112, 145, 130), false), lp(-1, dp(30)));
         setContentView(root);
     }
 
@@ -115,19 +116,20 @@ public class AlarmFullScreenActivity extends Activity {
         column.setOrientation(LinearLayout.VERTICAL);
         column.setGravity(Gravity.CENTER);
 
-        TextView circle = text(symbol, 42, Color.WHITE, false);
+        TextView circle = text(symbol, 29, Color.WHITE, true);
         circle.setBackground(shape(color, Color.TRANSPARENT, 100));
-        circle.setElevation(dp(4));
+        circle.setElevation(dp(3));
         circle.setGravity(Gravity.CENTER);
-        column.addView(circle, lp(dp(132), dp(132)));
+        circle.setRotation(label.equals("رفض") ? 135 : 0);
+        column.addView(circle, lp(dp(82), dp(82)));
 
-        TextView title = text(label, 21, Color.WHITE, true);
-        LinearLayout.LayoutParams titleParams = lp(-1, dp(43));
+        TextView title = text(label, 18, Color.WHITE, true);
+        LinearLayout.LayoutParams titleParams = lp(-1, dp(32));
         titleParams.topMargin = dp(5);
         column.addView(title, titleParams);
 
-        TextView description = text(hint, 15, Color.rgb(166, 193, 179), false);
-        column.addView(description, lp(-1, dp(34)));
+        TextView description = text(hint, 12, soft, false);
+        column.addView(description, lp(-1, dp(25)));
         return column;
     }
 
@@ -146,26 +148,34 @@ public class AlarmFullScreenActivity extends Activity {
     }
 
     private void renderActive() {
-        LinearLayout root = base();
-        LinearLayout emblem = new LinearLayout(this);
-        emblem.setGravity(Gravity.CENTER);
-        emblem.setBackground(shape(panelGreen, Color.rgb(45, 111, 83), 34));
-        emblem.addView(text("☾", 54, gold, false), new LinearLayout.LayoutParams(-1, -1));
-        root.addView(emblem, lp(dp(154), dp(154)));
-        root.addView(text("المُصلّي", 34, Color.WHITE, true), lp(-1, dp(58)));
-        root.addView(text("تقبّل الله منا ومنكم صالح الأعمال", 19, gold, false), lp(-1, dp(58)));
-        root.addView(text("صلاة " + prayer, 21, Color.WHITE, true), lp(-1, dp(48)));
-        timer = text("00:00", 25, gold, true);
-        root.addView(timer, lp(-1, dp(55)));
+        LinearLayout root = screen();
+        ImageView logo = new ImageView(this);
+        logo.setImageResource(R.mipmap.ic_launcher);
+        logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        root.addView(logo, lp(dp(88), dp(88)));
+        root.addView(text("المُصلّي", 31, Color.WHITE, true), lp(-1, dp(50)));
+        root.addView(text("تقبّل الله منا ومنكم صالح الأعمال", 17, gold, false), lp(-1, dp(42)));
+        TextView chip = text("صلاة " + prayer, 18, gold, true);
+        chip.setBackground(shape(panel, Color.rgb(48, 111, 84), 40));
+        LinearLayout.LayoutParams chipParams = lp(dp(190), dp(46));
+        chipParams.topMargin = dp(5);
+        root.addView(chip, chipParams);
+        timer = text("00:00", 20, soft, true);
+        root.addView(timer, lp(-1, dp(42)));
 
         View spacer = new View(this);
         root.addView(spacer, new LinearLayout.LayoutParams(1, 0, 1));
-        TextView close = text("✕\nإغلاق المكالمة", 22, Color.WHITE, true);
-        close.setBackground(shape(Color.rgb(211, 57, 61), Color.TRANSPARENT, 100));
-        root.addView(close, lp(dp(150), dp(105)));
+        TextView close = text("×", 30, Color.WHITE, true);
+        close.setBackground(shape(red, Color.TRANSPARENT, 100));
+        root.addView(close, lp(dp(76), dp(76)));
+        TextView closeLabel = text("إغلاق المكالمة", 17, Color.WHITE, true);
+        LinearLayout.LayoutParams closeLabelParams = lp(-1, dp(38));
+        closeLabelParams.topMargin = dp(5);
+        root.addView(closeLabel, closeLabelParams);
         close.setOnClickListener(v -> closeAlert());
-        root.addView(text("المُصلّي AlMusalli · تذكير الصلاة", 13,
-            Color.rgb(112, 145, 130), false), lp(-1, dp(48)));
+        closeLabel.setOnClickListener(v -> closeAlert());
+        root.addView(text("المُصلّي AlMusalli  ·  تذكير الصلاة", 12,
+            Color.rgb(112, 145, 130), false), lp(-1, dp(30)));
 
         setContentView(root);
         ticker = () -> {
@@ -198,13 +208,13 @@ public class AlarmFullScreenActivity extends Activity {
         handler.postDelayed(() -> finish(), 3500);
     }
 
-    private LinearLayout base() {
+    private LinearLayout screen() {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER);
-        root.setPadding(dp(24), dp(24), dp(24), dp(12));
+        root.setPadding(dp(22), dp(18), dp(22), dp(10));
         root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-            new int[]{Color.rgb(8, 49, 39), Color.rgb(3, 27, 22), Color.rgb(2, 17, 14)}));
+            new int[]{Color.rgb(8, 49, 39), bg, Color.rgb(2, 17, 14)}));
         return root;
     }
 
