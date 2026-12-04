@@ -42,7 +42,7 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
         Notification.Builder builder = Build.VERSION.SDK_INT >= 26
             ? new Notification.Builder(context, "prayer_call_alerts_v3")
             : new Notification.Builder(context);
-        Notification notification = builder
+        builder
             .setSmallIcon(R.drawable.ic_stat_prayer)
             .setContentTitle("المُصلّي · الهاتف · " + (isTest ? "اختبار التطبيق" : name))
             .setContentText("مكالمة واردة من تطبيق المُصلّي")
