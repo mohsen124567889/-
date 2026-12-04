@@ -46,7 +46,7 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
         headsUpView.setOnClickPendingIntent(R.id.heads_answer, fullPi);
 
         Notification.Builder builder = Build.VERSION.SDK_INT >= 26
-            ? new Notification.Builder(context, "prayer_call_alerts_v4")
+            ? new Notification.Builder(context, MainActivity.channelId(context))
             : new Notification.Builder(context);
         builder.setSmallIcon(R.drawable.ic_stat_prayer)
             .setContentTitle("المُصلّي · الهاتف · الفرض المعين")
@@ -59,7 +59,11 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
             .setCustomContentView(callView).setCustomBigContentView(callView)
             .setCustomHeadsUpContentView(headsUpView);
         if (Build.VERSION.SDK_INT < 26) {
-            builder.setSound(android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION));
+            String savedTone = context.getSharedPreferences("prayer_alarms", Context.MODE_PRIVATE).getString("alarm_tone_uri", "");
+            android.net.Uri tone = savedTone == null || savedTone.isEmpty()
+                ? android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM)
+                : android.net.Uri.parse(savedTone);
+            builder.setSound(tone, android.media.AudioManager.STREAM_ALARM);
         }
         Notification notification = builder.build();
         NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
