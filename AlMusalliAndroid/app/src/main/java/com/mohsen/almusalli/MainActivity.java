@@ -122,6 +122,9 @@ public class MainActivity extends Activity {
     }
 
     public class NativeBridge {
+        @JavascriptInterface public void savePrayerLocation(double latitude, double longitude, int method) {
+            OfflinePrayerCalculator.saveLocation(MainActivity.this, latitude, longitude, method);
+        }
         @JavascriptInterface public void schedulePrayer(String name, long whenMillis) {
             AlarmScheduler.schedule(MainActivity.this, name, whenMillis);
         }
