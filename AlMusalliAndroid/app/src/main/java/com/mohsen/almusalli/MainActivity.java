@@ -205,6 +205,9 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void openAlarmSettings() {
             runOnUiThread(() -> requestExactAlarmPermission());
         }
+        @JavascriptInterface public String getAlarmToneName() {
+            return getSharedPreferences("prayer_alarms", MODE_PRIVATE).getString("alarm_tone_name", "");
+        }
         @JavascriptInterface public void chooseAlarmTone() {
             runOnUiThread(() -> {
                 try {
@@ -277,7 +280,8 @@ public class MainActivity extends Activity {
             return;
         }
         getSharedPreferences("prayer_alarms", MODE_PRIVATE).edit()
-            .putString("alarm_tone_uri", uri.toString()).apply();
+            .putString("alarm_tone_uri", uri.toString())
+            .putString("alarm_tone_name", displayName == null ? "ملف MP3" : displayName).apply();
         createChannel();
         if (web != null) web.evaluateJavascript("if(window.onAlarmToneSelected) onAlarmToneSelected(" +
             org.json.JSONObject.quote(displayName == null ? "ملف MP3" : displayName) + ");", null);
