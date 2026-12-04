@@ -152,6 +152,7 @@ public class AlarmFullScreenActivity extends Activity {
     private void answerCall() {
         if (answered) return;
         answered = true;
+        dismissCurrentNotification();
         startedAt = System.currentTimeMillis();
         renderActive();
         if (tts != null && ready) {
@@ -216,8 +217,8 @@ public class AlarmFullScreenActivity extends Activity {
         if (tts != null) {
             tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                 @Override public void onStart(String id) {}
-                @Override public void onDone(String id) { runOnUiThread(() -> finish()); }
-                @Override public void onError(String id) { runOnUiThread(() -> finish()); }
+                @Override public void onDone(String id) { runOnUiThread(() -> { dismissCurrentNotification(); finish(); }); }
+                @Override public void onError(String id) { runOnUiThread(() -> { dismissCurrentNotification(); finish(); }); }
             });
         }
     }
@@ -260,10 +261,22 @@ public class AlarmFullScreenActivity extends Activity {
         return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
     }
 
-    private void closeAlert() {
+    private void dismissCurrentNotification() {
         NotificationManager manager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         if (manager != null) manager.cancel(isTest ? 987654 : prayer.hashCode());
+    }
+
+    private void closeAlert() {
+        dismissCurrentNotification();
         finish();
+    }
+
+    @Override protected void onNewIntent(android.content.Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        readIntent(intent);
+        answered = false;
+        renderIncoming();
     }
 
     @Override protected void onDestroy() {
