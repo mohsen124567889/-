@@ -91,9 +91,12 @@ public final class AlarmScheduler {
         if (scheduledAt > 0) next.setTimeInMillis(scheduledAt);
         else next.setTimeInMillis(System.currentTimeMillis());
         next.add(Calendar.DAY_OF_YEAR, 1);
-        while (next.getTimeInMillis() <= System.currentTimeMillis() + 60000L)
+        long when = OfflinePrayerCalculator.nextPrayerTimeMillis(context, name, next.getTimeInMillis());
+        while (when <= System.currentTimeMillis() + 60000L) {
             next.add(Calendar.DAY_OF_YEAR, 1);
-        schedule(context, name, next.getTimeInMillis());
+            when = OfflinePrayerCalculator.nextPrayerTimeMillis(context, name, next.getTimeInMillis());
+        }
+        schedule(context, name, when);
     }
 
     public static void restore(Context context) {
