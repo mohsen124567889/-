@@ -15,7 +15,7 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
         long scheduledAt = intent.getLongExtra("scheduledAt", System.currentTimeMillis());
 
         // Test calls are one-shot and never alter the real prayer schedule.
-        if (isTest) AlarmScheduler.consumeTest(context);
+        if (isTest) { AlarmScheduler.setTestStatus(context, "fired"); AlarmScheduler.consumeTest(context); }
         else AlarmScheduler.scheduleNextDay(context, name, scheduledAt);
 
         Intent full = new Intent(context, AlarmFullScreenActivity.class)
@@ -47,7 +47,7 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
             .setSmallIcon(R.drawable.ic_stat_prayer)
             .setContentTitle("المُصلّي · الهاتف · " + (isTest ? "اختبار التطبيق" : name))
             .setContentText("مكالمة واردة من تطبيق المُصلّي")
-            .setCategory(Notification.CATEGORY_CALL)
+            .setCategory(Notification.CATEGORY_ALARM)
             .setPriority(Notification.PRIORITY_MAX)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true).setShowWhen(false)

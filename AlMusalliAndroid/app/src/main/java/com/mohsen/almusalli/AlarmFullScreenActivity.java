@@ -39,6 +39,7 @@ public class AlarmFullScreenActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         readIntent(getIntent());
+        if (isTest) AlarmScheduler.setTestStatus(this, "screen_opened");
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON |
             WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON |
             WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED |
@@ -152,6 +153,8 @@ public class AlarmFullScreenActivity extends Activity {
     private void answerCall() {
         if (answered) return;
         answered = true;
+        if (isTest) AlarmScheduler.setTestStatus(this, "answered");
+        dismissCurrentNotification();
         startedAt = System.currentTimeMillis();
         renderActive();
         if (tts != null && ready) {
@@ -216,8 +219,8 @@ public class AlarmFullScreenActivity extends Activity {
         if (tts != null) {
             tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                 @Override public void onStart(String id) {}
-                @Override public void onDone(String id) { runOnUiThread(() -> finish()); }
-                @Override public void onError(String id) { runOnUiThread(() -> finish()); }
+                @Override public void onDone(String id) { runOnUiThread(() -> { dismissCurrentNotification(); finish(); }); }
+                @Override public void onError(String id) { runOnUiThread(() -> { dismissCurrentNotification(); finish(); }); }
             });
         }
     }
@@ -260,10 +263,24 @@ public class AlarmFullScreenActivity extends Activity {
         return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
     }
 
-    private void closeAlert() {
+    private void dismissCurrentNotification() {
         NotificationManager manager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         if (manager != null) manager.cancel(isTest ? 987654 : prayer.hashCode());
+    }
+
+    private void closeAlert() {
+        if (isTest) AlarmScheduler.setTestStatus(this, "dismissed");
+        dismissCurrentNotification();
         finish();
+    }
+
+    @Override protected void onNewIntent(android.content.Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        readIntent(intent);
+        if (isTest) AlarmScheduler.setTestStatus(this, "screen_opened");
+        answered = false;
+        renderIncoming();
     }
 
     @Override protected void onDestroy() {
