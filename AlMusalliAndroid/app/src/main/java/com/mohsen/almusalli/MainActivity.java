@@ -145,6 +145,20 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void openAlarmSettings() {
             runOnUiThread(() -> requestExactAlarmPermission());
         }
+        @JavascriptInterface public void openNotificationSettings() {
+            runOnUiThread(() -> {
+                try {
+                    Intent i = new Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                        .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())
+                        .putExtra(Settings.EXTRA_CHANNEL_ID, "prayer_call_alerts_v3");
+                    startActivity(i);
+                } catch (Exception ignored) {
+                    try { startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())); }
+                    catch (Exception ignoredAgain) { startActivity(new Intent(Settings.ACTION_SETTINGS)); }
+                }
+            });
+        }
         @JavascriptInterface public void openBatterySettings() {
             runOnUiThread(() -> {
                 try { startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)); }
