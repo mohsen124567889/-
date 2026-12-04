@@ -130,6 +130,16 @@ public class MainActivity extends Activity {
         @JavascriptInterface public boolean scheduleTest(long whenMillis) {
             return AlarmScheduler.scheduleTest(MainActivity.this, whenMillis);
         }
+        @JavascriptInterface public String scheduleTestStatus(long whenMillis) {
+            if (whenMillis <= System.currentTimeMillis()) return "وقت الاختبار غير صالح؛ اختر وقتاً قادماً";
+            boolean exact = Build.VERSION.SDK_INT < 31 ||
+                ((AlarmManager)getSystemService(ALARM_SERVICE)).canScheduleExactAlarms();
+            boolean ok = AlarmScheduler.scheduleTest(MainActivity.this, whenMillis);
+            if (!ok) return "تعذرت جدولة الاختبار. افتح صلاحية المنبهات والتذكيرات وحاول مجدداً";
+            return exact ? "تم جدولة الاختبار بدقة في " +
+                new java.text.SimpleDateFormat("hh:mm a", new java.util.Locale("ar")).format(new java.util.Date(whenMillis)) :
+                "تمت الجدولة بوضع التوافق؛ قد يتأخر التنبيه حتى تسمح بصلاحية المنبهات الدقيقة";
+        }
         @JavascriptInterface public void cancelTest() {
             AlarmScheduler.cancelTest(MainActivity.this);
         }
@@ -138,9 +148,22 @@ public class MainActivity extends Activity {
             boolean exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
             boolean notifications = Build.VERSION.SDK_INT < 33 || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
             boolean full = Build.VERSION.SDK_INT < 34 || getSystemService(NotificationManager.class).canUseFullScreenIntent();
-            return "المنبهات الدقيقة: " + (exact ? "مسموح" : "غير مسموح") +
-                " | الإشعارات: " + (notifications ? "مسموح" : "غير مسموح") +
-                " | شاشة الاتصال الكاملة: " + (full ? "مسموح" : "قد يمنعها النظام");
+            NotificationManager nm = getSystemService(NotificationManager.class);
+            boolean appNotifications = Build.VERSION.SDK_INT < 24 || nm.areNotificationsEnabled();
+            String channelState = "غير معروف";
+            if (Build.VERSION.SDK_INT >= 26) {
+                NotificationChannel channel = nm.getNotificationChannel("prayer_call_alerts_v3");
+                channelState = channel == null ? "غير منشأ" :
+                    (channel.getImportance() == NotificationManager.IMPORTANCE_NONE ? "محظور" : "مفعّل");
+            }
+            boolean batteryOptimized = Build.VERSION.SDK_INT < 23 ||
+                ((android.os.PowerManager)getSystemService(POWER_SERVICE)).isIgnoringBatteryOptimizations(getPackageName());
+            return "المنبه الدقيق: " + (exact ? "مسموح" : "غير مسموح") +
+                " | إذن الإشعارات: " + (notifications ? "مسموح" : "غير مسموح") +
+                " | إشعارات التطبيق: " + (appNotifications ? "مفعّلة" : "محظورة") +
+                " | قناة التنبيه: " + channelState +
+                " | شاشة الاتصال: " + (full ? "مسموح" : "غير مسموح") +
+                " | البطارية: " + (batteryOptimized ? "غير مقيّدة" : "قد تقيّد الخلفية");
         }
         @JavascriptInterface public void openAlarmSettings() {
             runOnUiThread(() -> requestExactAlarmPermission());
