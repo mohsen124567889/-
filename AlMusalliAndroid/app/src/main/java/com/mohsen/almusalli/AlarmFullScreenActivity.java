@@ -3,6 +3,10 @@ package com.mohsen.almusalli;
 import android.app.Activity;
 import android.app.NotificationManager;
 import android.media.AudioManager;
+import android.media.Ringtone;
+import android.media.RingtoneManager;
+import android.media.AudioAttributes;
+import android.net.Uri;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -23,6 +27,7 @@ import java.util.Locale;
 
 public class AlarmFullScreenActivity extends Activity {
     private TextToSpeech tts;
+    private Ringtone alarmRingtone;
     private String prayer = "الصلاة";
     private boolean ready = false, answered = false, isTest = false;
     private long startedAt;
@@ -41,6 +46,7 @@ public class AlarmFullScreenActivity extends Activity {
         super.onCreate(state);
         setVolumeControlStream(AudioManager.STREAM_ALARM);
         readIntent(getIntent());
+        startAlarmTone();
         prepareWindow();
         renderIncoming();
         initSpeech();
@@ -75,6 +81,8 @@ public class AlarmFullScreenActivity extends Activity {
         super.onNewIntent(intent);
         setIntent(intent);
         readIntent(intent);
+        stopAlarmTone();
+        startAlarmTone();
         answered = false;
         renderIncoming();
     }
@@ -183,6 +191,7 @@ public class AlarmFullScreenActivity extends Activity {
 
     private void answerCall() {
         if (answered) return;
+        stopAlarmTone();
         answered = true;
         startedAt = System.currentTimeMillis();
         renderActive();
@@ -235,6 +244,36 @@ public class AlarmFullScreenActivity extends Activity {
             }
         };
         handler.post(ticker);
+    }
+
+    // Play the selected alert tone as an alarm stream. Alarm audio is separate from
+    // the ring/notification stream, so ordinary silent mode does not mute it.
+    private void startAlarmTone() {
+        try {
+            String saved = getSharedPreferences("prayer_alarms", MODE_PRIVATE)
+                .getString("alarm_tone_uri", "");
+            Uri tone = saved == null || saved.isEmpty()
+                ? RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+                : Uri.parse(saved);
+            if (tone == null) tone = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+            alarmRingtone = RingtoneManager.getRingtone(this, tone);
+            if (alarmRingtone != null) {
+                AudioAttributes attributes = new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build();
+                alarmRingtone.setAudioAttributes(attributes);
+                if (Build.VERSION.SDK_INT >= 28) alarmRingtone.setLooping(true);
+                alarmRingtone.play();
+            }
+        } catch (Exception ignored) { }
+    }
+
+    private void stopAlarmTone() {
+        try {
+            if (alarmRingtone != null && alarmRingtone.isPlaying()) alarmRingtone.stop();
+        } catch (Exception ignored) { }
+        alarmRingtone = null;
     }
 
     private void initSpeech() {
@@ -292,6 +331,7 @@ public class AlarmFullScreenActivity extends Activity {
     }
 
     private void closeAlert() {
+        stopAlarmTone();
         handler.removeCallbacksAndMessages(null);
         NotificationManager manager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         if (manager != null) manager.cancel(isTest ? 987654 : prayer.hashCode());
@@ -299,6 +339,7 @@ public class AlarmFullScreenActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        stopAlarmTone();
         handler.removeCallbacksAndMessages(null);
         if (tts != null) {
             tts.stop();
