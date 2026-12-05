@@ -22,8 +22,8 @@ public class MainActivity extends Activity {
     public static String channelId(Context context) {
         String tone = context.getSharedPreferences("prayer_alarms", MODE_PRIVATE)
             .getString("alarm_tone_uri", "");
-        return tone == null || tone.isEmpty() ? "prayer_call_alerts_default" :
-            "prayer_call_alerts_" + Integer.toHexString(tone.hashCode());
+        return tone == null || tone.isEmpty() ? "prayer_call_alerts_v2_default" :
+            "prayer_call_alerts_v2_" + Integer.toHexString(tone.hashCode());
     }
 
     @Override public void onCreate(Bundle state) {
@@ -102,7 +102,7 @@ public class MainActivity extends Activity {
                     : Uri.parse(savedTone);
                 AudioAttributes audio = new AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_ALARM)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build();
                 channel.setSound(ringtone, audio);
                 manager.createNotificationChannel(channel);
