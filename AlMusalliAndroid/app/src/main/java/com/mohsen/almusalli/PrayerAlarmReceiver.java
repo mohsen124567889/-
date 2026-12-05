@@ -93,11 +93,7 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
                 .setCustomBigContentView(headsUpView)
                 .setCustomHeadsUpContentView(headsUpView)
                 .setTimeoutAfter(12000);
-            if (Build.VERSION.SDK_INT >= 26) {
-                headsUpBuilder.setSilent(true);
-            } else {
-                headsUpBuilder.setSound(null);
-            }
+            headsUpBuilder.setSound(null);
             int headsUpId = isTest ? 987655 : (name.hashCode() ^ 0x40000000);
             manager.notify(headsUpId, headsUpBuilder.build());
         }
