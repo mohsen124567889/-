@@ -56,7 +56,7 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
             .setCategory(Notification.CATEGORY_CALL)
             .setPriority(Notification.PRIORITY_MAX)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
-            .setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true).setShowWhen(false)
+            .setOngoing(true).setAutoCancel(false).setShowWhen(false)
             .setFullScreenIntent(fullPi, true).setContentIntent(fullPi)
             .setCustomContentView(callView).setCustomBigContentView(callView)
             .setCustomHeadsUpContentView(headsUpView);
