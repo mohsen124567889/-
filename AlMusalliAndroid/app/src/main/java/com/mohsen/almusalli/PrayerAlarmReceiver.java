@@ -69,6 +69,37 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
         }
         Notification notification = builder.build();
         NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
-        if (manager != null) manager.notify(isTest ? 987654 : name.hashCode(), notification);
+        if (manager != null) {
+            int notificationId = isTest ? 987654 : name.hashCode();
+            manager.notify(notificationId, notification);
+
+            // Publish a second, short-lived heads-up card without a full-screen intent.
+            // Some OEM notification managers prioritize the full-screen notification
+            // and suppress its custom heads-up view while the device is unlocked.
+            Notification.Builder headsUpBuilder = Build.VERSION.SDK_INT >= 26
+                ? new Notification.Builder(context, MainActivity.channelId(context))
+                : new Notification.Builder(context);
+            headsUpBuilder.setSmallIcon(R.drawable.ic_stat_prayer)
+                .setContentTitle("المُصلّي · " + (isTest ? "اختبار التطبيق" : "صلاة " + name))
+                .setContentText("مكالمة واردة من تطبيق المُصلّي")
+                .setCategory(Notification.CATEGORY_CALL)
+                .setPriority(Notification.PRIORITY_MAX)
+                .setVisibility(Notification.VISIBILITY_PUBLIC)
+                .setAutoCancel(true)
+                .setOngoing(false)
+                .setOnlyAlertOnce(false)
+                .setContentIntent(fullPi)
+                .setCustomContentView(headsUpView)
+                .setCustomBigContentView(headsUpView)
+                .setCustomHeadsUpContentView(headsUpView)
+                .setTimeoutAfter(12000);
+            if (Build.VERSION.SDK_INT >= 26) {
+                headsUpBuilder.setSilent(true);
+            } else {
+                headsUpBuilder.setSound(null);
+            }
+            int headsUpId = isTest ? 987655 : (name.hashCode() ^ 0x40000000);
+            manager.notify(headsUpId, headsUpBuilder.build());
+        }
     }
 }
