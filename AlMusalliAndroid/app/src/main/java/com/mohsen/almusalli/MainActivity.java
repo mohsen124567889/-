@@ -22,8 +22,11 @@ public class MainActivity extends Activity {
     public static String channelId(Context context) {
         String tone = context.getSharedPreferences("prayer_alarms", MODE_PRIVATE)
             .getString("alarm_tone_uri", "");
-        return tone == null || tone.isEmpty() ? "prayer_call_alerts_v2_default" :
-            "prayer_call_alerts_v2_" + Integer.toHexString(tone.hashCode());
+        boolean dndAccess = Build.VERSION.SDK_INT < 23 ||
+            context.getSystemService(NotificationManager.class).isNotificationPolicyAccessGranted();
+        String suffix = dndAccess ? "_dnd" : "_normal";
+        return (tone == null || tone.isEmpty() ? "prayer_call_alerts_v3_default" :
+            "prayer_call_alerts_v3_" + Integer.toHexString(tone.hashCode())) + suffix;
     }
 
     @Override public void onCreate(Bundle state) {
@@ -78,8 +81,9 @@ public class MainActivity extends Activity {
             AlarmManager am = (AlarmManager)getSystemService(ALARM_SERVICE);
             if (am != null && am.canScheduleExactAlarms()) requestExactAlarmPermission();
         }
+        createChannel(this);
         if (web != null) web.evaluateJavascript(
-            "if (typeof scheduleAll === 'function') scheduleAll();", null);
+            "if (typeof scheduleAll === 'function') scheduleAll(); if(typeof refreshDndAccess==='function') refreshDndAccess();", null);
     }
 
     public static void createChannel(Context context) {
@@ -95,6 +99,10 @@ public class MainActivity extends Activity {
                 channel.setVibrationPattern(new long[]{0});
                 channel.setShowBadge(false);
                 channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+                // DND bypass is enabled only after the user grants notification-policy access.
+                if (Build.VERSION.SDK_INT >= 29 && manager.isNotificationPolicyAccessGranted()) {
+                    channel.setBypassDnd(true);
+                }
                 String savedTone = context.getSharedPreferences("prayer_alarms", MODE_PRIVATE)
                     .getString("alarm_tone_uri", "");
                 Uri ringtone = savedTone == null || savedTone.isEmpty()
@@ -219,6 +227,20 @@ public class MainActivity extends Activity {
                     startActivityForResult(pick, PICK_ALARM_TONE);
                 } catch (Exception e) {
                     Toast.makeText(MainActivity.this, "تعذر فتح مدير الملفات", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+        @JavascriptInterface public boolean hasNotificationPolicyAccess() {
+            return Build.VERSION.SDK_INT < 23 ||
+                getSystemService(NotificationManager.class).isNotificationPolicyAccessGranted();
+        }
+        @JavascriptInterface public void openDoNotDisturbAccess() {
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS));
+                } catch (Exception ignored) {
+                    try { startActivity(new Intent(Settings.ACTION_SETTINGS)); }
+                    catch (Exception ignoredAgain) {}
                 }
             });
         }
