@@ -86,11 +86,16 @@ public class AlarmFullScreenActivity extends Activity {
         LinearLayout emblem = new LinearLayout(this);
         emblem.setGravity(Gravity.CENTER);
         emblem.setBackground(shape(panel, gold, 28));
+        emblem.setClipChildren(true);
+        emblem.setClipToPadding(true);
         ImageView logo = new ImageView(this);
         logo.setImageResource(R.mipmap.ic_launcher);
-        logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        emblem.addView(logo, lp(dp(100), dp(100)));
-        LinearLayout.LayoutParams emblemParams = lp(dp(116), dp(116));
+        logo.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+        logo.setBackground(shape(panel, Color.TRANSPARENT, 20));
+        logo.setClipToOutline(true);
+        logo.setPadding(dp(4), dp(4), dp(4), dp(4));
+        emblem.addView(logo, lp(dp(88), dp(88)));
+        LinearLayout.LayoutParams emblemParams = lp(dp(108), dp(108));
         emblemParams.bottomMargin = dp(18);
         root.addView(emblem, emblemParams);
 
@@ -102,17 +107,16 @@ public class AlarmFullScreenActivity extends Activity {
 
         LinearLayout divider = new LinearLayout(this);
         divider.setGravity(Gravity.CENTER);
-        TextView ornament = text("۞", 25, gold, true);
-        divider.addView(ornament, lp(dp(46), dp(36)));
-        LinearLayout.LayoutParams dividerParams = lp(dp(250), dp(40));
+        LinearLayout.LayoutParams dividerParams = lp(dp(220), dp(40));
         dividerParams.topMargin = dp(10);
         dividerParams.bottomMargin = dp(12);
         root.addView(divider, dividerParams);
         View line = new View(this);
         line.setBackgroundColor(Color.rgb(142, 117, 58));
-        LinearLayout.LayoutParams lineParams = new LinearLayout.LayoutParams(dp(220), dp(1));
-        lineParams.gravity = Gravity.CENTER_HORIZONTAL;
-        divider.addView(line, 0, lineParams);
+        LinearLayout.LayoutParams lineParams = new LinearLayout.LayoutParams(
+            dp(220), dp(1));
+        lineParams.gravity = Gravity.CENTER;
+        divider.addView(line, lineParams);
 
         root.addView(text("مكالمة واردة من تطبيق المُصلّي", 18, soft, false),
             lp(-1, dp(42)));
