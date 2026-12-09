@@ -11,6 +11,7 @@ import android.net.Uri;
 import android.os.*;
 import android.provider.Settings;
 import android.provider.OpenableColumns;
+import android.speech.RecognizerIntent;
 import android.webkit.*;
 import android.view.*;
 import android.widget.*;
@@ -18,6 +19,7 @@ import android.widget.*;
 public class MainActivity extends Activity {
     private WebView web;
     private static final int PICK_ALARM_TONE = 7421;
+    private static final int VOICE_INPUT = 7422;
 
     public static String channelId(Context context) {
         String tone = context.getSharedPreferences("prayer_alarms", MODE_PRIVATE)
@@ -119,6 +121,10 @@ public class MainActivity extends Activity {
             needed.add(Manifest.permission.POST_NOTIFICATIONS);
         }
         if (Build.VERSION.SDK_INT >= 23 &&
+            checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            needed.add(Manifest.permission.RECORD_AUDIO);
+        }
+        if (Build.VERSION.SDK_INT >= 23 &&
             checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
             needed.add(Manifest.permission.ACCESS_FINE_LOCATION);
             needed.add(Manifest.permission.ACCESS_COARSE_LOCATION);
@@ -130,6 +136,7 @@ public class MainActivity extends Activity {
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == 41) requestExactAlarmPermission();
+        if (requestCode == 42 && grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) launchVoiceRecognition();
     }
 
     private void requestExactAlarmPermission() {
@@ -154,6 +161,15 @@ public class MainActivity extends Activity {
     }
 
     public class NativeBridge {
+        @JavascriptInterface public void startVoiceInput() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 42);
+                    return;
+                }
+                launchVoiceRecognition();
+            });
+        }
         @JavascriptInterface public void savePrayerLocation(double latitude, double longitude, int method) {
             OfflinePrayerCalculator.saveLocation(MainActivity.this, latitude, longitude, method);
         }
@@ -253,8 +269,30 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void launchVoiceRecognition() {
+        try {
+            Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ar-SA");
+            intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "تحدث إلى رفيق المُصلّي");
+            startActivityForResult(intent, VOICE_INPUT);
+        } catch (Exception e) {
+            if (web != null) web.evaluateJavascript("onNativeVoiceResult('')", null);
+            Toast.makeText(this, "خدمة التعرف الصوتي غير متاحة على الجهاز", Toast.LENGTH_SHORT).show();
+        }
+    }
+
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == VOICE_INPUT) {
+            String spoken = "";
+            if (resultCode == RESULT_OK && data != null) {
+                java.util.ArrayList<String> matches = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+                if (matches != null && !matches.isEmpty()) spoken = matches.get(0);
+            }
+            if (web != null) web.evaluateJavascript("onNativeVoiceResult(" + org.json.JSONObject.quote(spoken) + ")", null);
+            return;
+        }
         if (requestCode != PICK_ALARM_TONE || resultCode != RESULT_OK || data == null || data.getData() == null) return;
         Uri uri = data.getData();
         String displayName = "ملف MP3";
