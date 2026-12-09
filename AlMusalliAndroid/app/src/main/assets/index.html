@@ -175,4 +175,4 @@ function loadSurah(){
 }
 function init(){ $('citySelect').value=currentCity;$('alarms').checked=localStorage.getItem('alm_alarms')!=='0';paintCount();updateDates();setInterval(()=>{updateDates();updateNext()},30000);refreshTimes();loadQuran();const toneName=window.AlMusalli?.getAlarmToneName?.();if(toneName)onAlarmToneSelected(toneName);}
 init();checkAlarmDiagnostics();
-</script></body></html>
+</script><script src="ai-assistant.js"></script></body></html>
