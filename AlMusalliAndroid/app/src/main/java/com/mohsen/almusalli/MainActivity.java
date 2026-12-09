@@ -30,8 +30,8 @@ public class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        getWindow().setStatusBarColor(android.graphics.Color.rgb(5,42,31));
-        getWindow().setNavigationBarColor(android.graphics.Color.rgb(5,25,20));
+        getWindow().setStatusBarColor(android.graphics.Color.rgb(8,13,32));
+        getWindow().setNavigationBarColor(android.graphics.Color.rgb(5,9,22));
         getWindow().getDecorView().setSystemUiVisibility(0);
         if (Build.VERSION.SDK_INT >= 29) {
             getWindow().setNavigationBarContrastEnforced(false);
