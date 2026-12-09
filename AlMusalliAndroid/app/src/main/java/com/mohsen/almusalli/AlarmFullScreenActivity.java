@@ -30,11 +30,11 @@ public class AlarmFullScreenActivity extends Activity {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private TextView timer;
 
-    private final int bg = Color.rgb(3, 27, 21);
-    private final int panel = Color.rgb(10, 49, 36);
-    private final int gold = Color.rgb(225, 194, 112);
+    private final int bg = Color.rgb(7, 10, 25);
+    private final int panel = Color.rgb(28, 29, 65);
+    private final int gold = Color.rgb(232, 203, 145);
     private final int soft = Color.rgb(235, 239, 230);
-    private final int green = Color.rgb(13, 166, 76);
+    private final int green = Color.rgb(119, 94, 181);
     private final int red = Color.rgb(205, 24, 31);
 
     @Override public void onCreate(Bundle state) {
@@ -55,8 +55,8 @@ public class AlarmFullScreenActivity extends Activity {
             setTurnScreenOn(true);
         }
         getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
-        getWindow().setStatusBarColor(Color.rgb(2, 34, 25));
-        getWindow().setNavigationBarColor(Color.rgb(2, 22, 16));
+        getWindow().setStatusBarColor(Color.rgb(8, 13, 32));
+        getWindow().setNavigationBarColor(Color.rgb(5, 9, 22));
         if (Build.VERSION.SDK_INT >= 29) {
             getWindow().setNavigationBarContrastEnforced(false);
             getWindow().setStatusBarContrastEnforced(false);
@@ -89,8 +89,8 @@ public class AlarmFullScreenActivity extends Activity {
         ImageView logo = new ImageView(this);
         logo.setImageResource(R.mipmap.ic_launcher);
         logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        emblem.addView(logo, lp(dp(100), dp(100)));
-        LinearLayout.LayoutParams emblemParams = lp(dp(116), dp(116));
+        emblem.addView(logo, lp(dp(78), dp(78)));
+        LinearLayout.LayoutParams emblemParams = lp(dp(94), dp(94));
         emblemParams.bottomMargin = dp(18);
         root.addView(emblem, emblemParams);
 
@@ -102,15 +102,14 @@ public class AlarmFullScreenActivity extends Activity {
 
         LinearLayout divider = new LinearLayout(this);
         divider.setGravity(Gravity.CENTER);
-        TextView ornament = text("۞", 25, gold, true);
-        divider.addView(ornament, lp(dp(46), dp(36)));
-        LinearLayout.LayoutParams dividerParams = lp(dp(250), dp(40));
+        
+        LinearLayout.LayoutParams dividerParams = lp(dp(220), dp(30));
         dividerParams.topMargin = dp(10);
         dividerParams.bottomMargin = dp(12);
         root.addView(divider, dividerParams);
         View line = new View(this);
-        line.setBackgroundColor(Color.rgb(142, 117, 58));
-        LinearLayout.LayoutParams lineParams = new LinearLayout.LayoutParams(dp(220), dp(1));
+        line.setBackgroundColor(Color.rgb(150, 128, 184));
+        LinearLayout.LayoutParams lineParams = new LinearLayout.LayoutParams(dp(190), dp(1));
         lineParams.gravity = Gravity.CENTER_HORIZONTAL;
         divider.addView(line, 0, lineParams);
 
@@ -118,7 +117,7 @@ public class AlarmFullScreenActivity extends Activity {
             lp(-1, dp(42)));
 
         TextView prayerChip = text("صلاة " + prayer, 15, gold, true);
-        prayerChip.setBackground(shape(panel, Color.rgb(105, 132, 82), 30));
+        prayerChip.setBackground(shape(panel, Color.rgb(91, 78, 145), 30));
         LinearLayout.LayoutParams chipParams = lp(dp(170), dp(38));
         chipParams.topMargin = dp(6);
         root.addView(prayerChip, chipParams);
@@ -130,7 +129,7 @@ public class AlarmFullScreenActivity extends Activity {
         actions.setGravity(Gravity.CENTER);
         actions.setOrientation(LinearLayout.HORIZONTAL);
         actions.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-        root.addView(actions, lp(-1, dp(150)));
+        root.addView(actions, lp(-1, dp(126)));
 
         LinearLayout reject = actionColumn(false);
         LinearLayout answer = actionColumn(true);
