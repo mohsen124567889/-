@@ -1,4 +1,4 @@
-# Chat AI 3.1
+# Chat AI 3.2
 
 تطبيق Chat AI العربي، متصل بخادم Cloudflare Worker وGemini/FLUX، مع تسجيل دخول Firebase ومزامنة نصوص المحادثات.
 
@@ -9,6 +9,7 @@
 - تسجيل حساب بالبريد الإلكتروني وكلمة المرور عبر Firebase Authentication.
 - مزامنة عناوين المحادثات ونصوص الرسائل عبر Cloud Firestore لكل مستخدم.
 - أدوات نسخ الردود وتعديل رسائل المستخدم وقراءتها صوتيًا والبحث في المحادثات.
+- تنسيق كتل الأكواد مع زر نسخ مستقل، وإعادة توليد رد المساعد.
 
 ## إعداد Firebase المطلوب مرة واحدة
 1. افتح Firebase Console للمشروع `webchat-e4b06`.
@@ -24,4 +25,4 @@
 - مفاتيح Gemini تبقى في Cloudflare Worker Secrets ولا توضع داخل APK.
 
 ## البناء
-GitHub Actions يبني APK عند تحديث `index.html` أو ملفات Android أو workflow على فرع التطوير.
+GitHub Actions يبني APK الإصدار 3.2.0 عند تحديث `index.html` أو ملفات Android أو workflow على فرع التطوير، ويتحقق من صياغة JavaScript قبل البناء.
