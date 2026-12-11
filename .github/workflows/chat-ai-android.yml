@@ -46,7 +46,7 @@ jobs:
       - name: Publish APK release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: chat-ai-v2.0.0
-          name: Chat AI Android v2.0.0
+          tag_name: chat-ai-v2.1.0
+          name: Chat AI Android v2.1.0
           prerelease: true
           files: android/app/build/outputs/apk/debug/app-debug.apk
