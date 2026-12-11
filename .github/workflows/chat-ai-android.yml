@@ -31,6 +31,19 @@ jobs:
         run: |
           mkdir -p android/app/src/main/assets
           cp index.html android/app/src/main/assets/index.html
+      - name: Validate embedded JavaScript
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path('index.html').read_text(encoding='utf-8')
+          scripts = re.findall(r'<script(?:\\s[^>]*)?>([\\s\\S]*?)</script>', html, re.I)
+          inline = [script for script in scripts if script.strip()]
+          if not inline:
+              raise SystemExit('No inline application script found')
+          Path('/tmp/chat-ai-inline.js').write_text(inline[-1], encoding='utf-8')
+          PY
+          node --check /tmp/chat-ai-inline.js
       - name: Build debug APK
         working-directory: android
         run: |
@@ -46,7 +59,7 @@ jobs:
       - name: Publish APK release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: chat-ai-v3.1.1
-          name: Chat AI Android v3.1.1
+          tag_name: chat-ai-v3.2.0
+          name: Chat AI Android v3.2.0
           prerelease: true
           files: android/app/build/outputs/apk/debug/app-debug.apk
