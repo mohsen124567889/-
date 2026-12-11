@@ -1,4 +1,4 @@
-# Chat AI 2.0
+# Chat AI 2.1
 
 تطبيق مساعد ذكي عربي RTL بواجهة داكنة، متصل بخادم Cloudflare Worker يستخدم Gemini API.
 
@@ -23,8 +23,8 @@
 6. اختبر إرسال رسالة نصية، ثم صورة، ثم PDF، ثم فيديو صغير. ابدأ بملفات صغيرة.
 
 ### إعدادات اختيارية
-- `GEMINI_MODEL` (الافتراضي: `gemini-2.5-flash`)
-- `GEMINI_IMAGE_MODEL` (الافتراضي: `gemini-2.5-flash-image`)
+- `GEMINI_MODEL` (الافتراضي: `gemini-3.8-flash`)
+- `GEMINI_IMAGE_MODEL` (الافتراضي: `gemini-3.1-flash-image`)
 
 ## عقد API
 طلب POST بصيغة JSON:
