@@ -21,8 +21,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Install Android SDK packages
-        run: yes | sdkmanager --licenses && sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - name: Install build platform
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
       - name: Prepare app assets
         run: |
           mkdir -p android/app/src/main/assets
