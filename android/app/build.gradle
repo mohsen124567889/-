@@ -2,7 +2,7 @@ plugins {
     id 'com.android.application'
 }
 android {
-    namespace 'com.mohsen.chat ai'.replace(' ', '')
+    namespace 'com.mohsen.chatai'
     compileSdk 35
     defaultConfig {
         applicationId 'com.mohsen.chatai'
