@@ -2,8 +2,8 @@
  * Chat AI Cloudflare Worker — Gemini multimodal gateway
  *
  * Required secret: GEMINI_API_KEY
- * Optional vars: GEMINI_MODEL=gemini-2.5-flash
- *                GEMINI_IMAGE_MODEL=gemini-2.5-flash-image
+ * Optional vars: GEMINI_MODEL=gemini-3.8-flash
+ *                GEMINI_IMAGE_MODEL=gemini-3.1-flash-image
  *
  * POST JSON:
  * { message, history?, system?, files?: [{name,mimeType,data}], action?: "chat"|"generate_image" }
