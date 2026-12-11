@@ -49,8 +49,21 @@ export default {
       if (action === "generate_image") {
         if (!message) return json({ error: "اكتب وصف الصورة أولاً." }, 400);
         const model = env.GEMINI_IMAGE_MODEL || IMAGE_MODEL_DEFAULT;
+        const imageParts = [{ text: "Generate or edit an image based on the user's description. If an input image is attached, use it as the source image and apply the requested edits. Return the generated image." + "\n\n" + message }];
+        let imageBytes = 0;
+        for (const file of files) {
+          const mimeType = String(file.mimeType || file.mime_type || "").toLowerCase();
+          const data = String(file.data || "").replace(/^data:[^,]+,/, "").replace(/\s/g, "");
+          if (!mimeType.startsWith("image/") || !["image/png", "image/jpeg", "image/webp"].includes(mimeType)) {
+            return json({ error: "تعديل الصور يقبل حالياً PNG أو JPEG أو WEBP فقط." }, 415);
+          }
+          if (!data || !/^[A-Za-z0-9+/]*={0,2}$/.test(data)) return json({ error: "بيانات الصورة غير صالحة." }, 400);
+          imageBytes += Math.floor(data.length * 3 / 4);
+          if (imageBytes > MAX_INLINE_BYTES) return json({ error: "حجم الصور يتجاوز 18 MiB." }, 413);
+          imageParts.push({ inlineData: { mimeType, data } });
+        }
         const result = await callGemini(env.GEMINI_API_KEY, model, {
-          contents: [{ role: "user", parts: [{ text: "Generate an image based on this description. Return the generated image." + "\n\n" + message }] }],
+          contents: [{ role: "user", parts: imageParts }],
           generationConfig: { responseModalities: ["IMAGE", "TEXT"] }
         });
         if (!result.ok) return json({ error: result.error }, result.status);
