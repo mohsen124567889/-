@@ -18,7 +18,7 @@ const ALLOWED_MIME = new Set([
   "video/webm", "video/wmv", "video/3gpp",
   "application/pdf",
   "audio/wav", "audio/mp3", "audio/mpeg", "audio/aiff", "audio/aac",
-  "audio/ogg", "audio/flac", "audio/webm"
+  "audio/ogg", "audio/flac", "audio/webm", "text/plain", "text/csv", "text/markdown", "application/json"
 ]);
 
 export default {
