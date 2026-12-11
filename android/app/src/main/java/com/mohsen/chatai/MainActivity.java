@@ -87,7 +87,7 @@ public class MainActivity extends Activity {
         else web.restoreState(state);
     }
 
-    private class NativeBridge {
+    public class NativeBridge {
         @JavascriptInterface public void saveJpeg(String base64, String name) {
             runOnUiThread(() -> {
                 try {
