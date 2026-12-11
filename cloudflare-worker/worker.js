@@ -9,23 +9,23 @@
  * { message, history?, system?, files?: [{name,mimeType,data}], action?: "chat"|"generate_image" }
  * data is raw base64 (without data: prefix). Keep each request under 18 MiB.
  */
-const CHAT_MODEL_DEFAULT = "gemini-2.5-flash";
-const IMAGE_MODEL_DEFAULT = "gemini-2.5-flash-image";
+const CHAT_MODEL_DEFAULT = "gemini-3.8-flash";
+const IMAGE_MODEL_DEFAULT = "gemini-3.1-flash-image";
 const MAX_INLINE_BYTES = 18 * 1024 * 1024;
 const ALLOWED_MIME = new Set([
   "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif",
-  "video/mp4", "video/mpeg", "video/mov", "video/avi", "video/x-flv",
+  "video/mp4", "video/mpeg", "video/mov", "video/quicktime", "video/avi", "video/x-flv",
   "video/webm", "video/wmv", "video/3gpp",
   "application/pdf",
   "audio/wav", "audio/mp3", "audio/mpeg", "audio/aiff", "audio/aac",
-  "audio/ogg", "audio/flac", "audio/webm", "text/plain", "text/csv", "text/markdown", "application/json"
+  "audio/ogg", "audio/flac", "audio/webm", "audio/mp4", "audio/3gpp", "text/plain", "text/csv", "text/markdown", "application/json"
 ]);
 
 export default {
   async fetch(request, env) {
     const cors = {
       "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type",
       "Access-Control-Max-Age": "86400"
     };
@@ -35,13 +35,30 @@ export default {
     });
 
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
-    if (request.method !== "POST") return json({ error: "POST required" }, 405);
+    if (request.method === "GET") return json({
+      success: true,
+      name: "Chat AI Worker",
+      status: "online",
+      version: "2.1",
+      chatModel: env.GEMINI_MODEL || CHAT_MODEL_DEFAULT,
+      imageModel: env.GEMINI_IMAGE_MODEL || IMAGE_MODEL_DEFAULT
+    });
+    if (request.method !== "POST") return json({ success: false, error: "POST required" }, 405);
     if (!env.GEMINI_API_KEY) return json({ error: "GEMINI_API_KEY is not configured in Worker Secrets" }, 503);
 
     try {
       const rawLength = Number(request.headers.get("content-length") || 0);
       if (rawLength > 25 * 1024 * 1024) return json({ error: "Request too large. Maximum request size is 25 MiB." }, 413);
-      const body = await request.json();
+      const rawBody = await request.text();
+      if (new TextEncoder().encode(rawBody).byteLength > 25 * 1024 * 1024) {
+        return json({ error: "Request too large. Maximum request size is 25 MiB." }, 413);
+      }
+      let body;
+      try { body = JSON.parse(rawBody); }
+      catch { return json({ error: "Invalid JSON request body." }, 400); }
+      if (!body || typeof body !== "object" || Array.isArray(body)) {
+        return json({ error: "Request body must be a JSON object." }, 400);
+      }
       const action = body.action || "chat";
       const message = String(body.message || body.prompt || "").trim();
       const files = Array.isArray(body.files) ? body.files : [];
