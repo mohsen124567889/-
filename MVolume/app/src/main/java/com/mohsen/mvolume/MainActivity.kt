@@ -75,8 +75,12 @@ class MainActivity : Activity() {
         val volumeCard = card("مستويات الصوت")
         addVolumeSlider(volumeCard, "صوت الوسائط", AudioManager.STREAM_MUSIC)
         addVolumeSlider(volumeCard, "نغمة الرنين", AudioManager.STREAM_RING)
+        addVolumeSlider(volumeCard, "صوت المكالمة", AudioManager.STREAM_VOICE_CALL)
         addVolumeSlider(volumeCard, "الإشعارات", AudioManager.STREAM_NOTIFICATION)
         addVolumeSlider(volumeCard, "المنبّه", AudioManager.STREAM_ALARM)
+        val ringtoneButton = button("اختيار نغمة الرنين من إعدادات الجهاز")
+        ringtoneButton.setOnClickListener { startActivity(Intent(Settings.ACTION_SOUND_SETTINGS)) }
+        volumeCard.addView(ringtoneButton)
         content.addView(volumeCard, marginBottom(18))
 
         val brightCard = card("سطوع الشاشة")
@@ -115,7 +119,7 @@ class MainActivity : Activity() {
                     if (!Settings.canDrawOverlays(this@MainActivity)) {
                         isChecked = false
                         startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
-                    } else startService(Intent(this@MainActivity, FloatingControlService::class.java))
+                    } else {\n                        val serviceIntent = Intent(this@MainActivity, FloatingControlService::class.java)\n                        if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(serviceIntent) else startService(serviceIntent)\n                    }
                 } else stopService(Intent(this@MainActivity, FloatingControlService::class.java))
             }
         }
