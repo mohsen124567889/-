@@ -119,7 +119,8 @@ class MainActivity : Activity() {
                     if (!Settings.canDrawOverlays(this@MainActivity)) {
                         isChecked = false
                         startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
-                    } else {\n                        val serviceIntent = Intent(this@MainActivity, FloatingControlService::class.java)\n                        if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(serviceIntent) else startService(serviceIntent)\n                    }
+                    } else {
+                        val serviceIntent = Intent(this@MainActivity, FloatingControlService::class.java)\n                        if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(serviceIntent) else startService(serviceIntent)\n                    }
                 } else stopService(Intent(this@MainActivity, FloatingControlService::class.java))
             }
         }
