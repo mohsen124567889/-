@@ -1,0 +1,26 @@
+name: Build M Snap APK
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'm-snap/**'
+      - '.github/workflows/build-m-snap.yml'
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build debug APK
+        working-directory: m-snap
+        run: gradle assembleDebug --no-daemon
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: M-Snap-debug
+          path: m-snap/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
