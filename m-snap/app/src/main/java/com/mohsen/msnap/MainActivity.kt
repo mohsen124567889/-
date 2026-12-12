@@ -101,7 +101,7 @@ private fun MSnapApp() {
         ) { padding ->
             Box(Modifier.fillMaxSize().padding(padding)) {
                 when (page) {
-                    Page.CAMERA -> CameraPage(captured, onCapture = { camera.launch() }, onClear = { captured = null })
+                    Page.CAMERA -> CameraPage(captured, onCapture = { camera.launch(null) }, onClear = { captured = null })
                     Page.CHAT -> EmptyFeaturePage("الدردشة", "محادثاتك مع الأصدقاء ستظهر هنا", Icons.Default.Forum)
                     Page.STORIES -> StoriesPage()
                     Page.SPOTLIGHT -> EmptyFeaturePage("استكشف", "مقاطع وأفكار من مجتمع M Snap", Icons.Default.PlayCircle)
