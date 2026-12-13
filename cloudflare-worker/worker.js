@@ -63,7 +63,10 @@ export default {
       const message = String(body.message || body.prompt || "").trim();
       const files = Array.isArray(body.files) ? body.files : [];
 
-      if (action === "generate_image") {
+      if (action === "generate_image" || action === "edit_image") {
+        if (action === "edit_image" && !files.some(file => String(file.mimeType || file.mime_type || "").toLowerCase().startsWith("image/"))) {
+          return json({ error: "أرفق صورة أولاً حتى أتمكن من تعديلها." }, 400);
+        }
         if (!message) return json({ error: "اكتب وصف الصورة أولاً." }, 400);
         const model = env.GEMINI_IMAGE_MODEL || IMAGE_MODEL_DEFAULT;
         const imageParts = [{ text: "Generate or edit an image based on the user's description. If an input image is attached, use it as the source image and apply the requested edits. Return the generated image." + "\n\n" + message }];
