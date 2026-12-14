@@ -1,0 +1,1 @@
+Chat AI 3.1.1 build marker. Source commit includes Firebase auth/cloud text sync, native Android file selection, microphone permission, and JPEG gallery/share bridge.

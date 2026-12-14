@@ -1,0 +1,17 @@
+#!/usr/bin/env sh
+# Download and run the Gradle wrapper distribution.
+set -eu
+DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+VERSION="8.7"
+BASE="${GRADLE_USER_HOME:-$HOME/.gradle}/wrapper/dists/gradle-$VERSION-bin/chat-ai"
+ZIP="$BASE/gradle-$VERSION-bin.zip"
+DIST="$BASE/gradle-$VERSION"
+if [ ! -x "$DIST/bin/gradle" ]; then
+  mkdir -p "$BASE"
+  if [ ! -f "$ZIP" ]; then
+    if command -v curl >/dev/null 2>&1; then curl -fL "https://services.gradle.org/distributions/gradle-$VERSION-bin.zip" -o "$ZIP"
+    else wget -O "$ZIP" "https://services.gradle.org/distributions/gradle-$VERSION-bin.zip"; fi
+  fi
+  unzip -q -o "$ZIP" -d "$BASE"
+fi
+exec "$DIST/bin/gradle" "$@"

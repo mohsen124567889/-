@@ -21,6 +21,10 @@ service cloud.firestore {
       allow update, delete: if admin();
     }
 
+    match /users/{uid}/conversations/{conversationId} {
+      allow read, create, update, delete: if signedIn() && request.auth.uid == uid;
+    }
+
     match /products/{productId} {
       allow read: if true;
       allow create, update, delete: if admin();

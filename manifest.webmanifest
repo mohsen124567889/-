@@ -1,11 +1,15 @@
 {
-  "name": "رِفاء - مياه توصل لبابك",
-  "short_name": "رِفاء",
+  "name": "Chat AI - مساعدك الذكي",
+  "short_name": "Chat AI",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#f3f8f8",
-  "theme_color": "#073b4c",
-  "icons": []
+  "background_color": "#090a12",
+  "theme_color": "#090a12",
+  "description": "مساعدك الذكي للمحادثة والتعلّم والإبداع",
+  "icons": [
+    {"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
 }
