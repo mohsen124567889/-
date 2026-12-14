@@ -49,6 +49,10 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug
+      - name: Report APK signing fingerprints
+        working-directory: android
+        run: |
+          ./gradlew --no-daemon signingReport
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
