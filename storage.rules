@@ -11,8 +11,19 @@ service firebase.storage {
       allow write: if isAdmin() && request.resource.size < 5 * 1024 * 1024
         && request.resource.contentType.matches('image/.*');
     }
+    match /users/{uid}/profile/{fileName} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if signedIn() && request.auth.uid == uid
+        && fileName.matches('cover-[0-9]+\\.(jpg|png|webp)')
+        && request.resource.size < 4 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)')
+        && request.resource.metadata.ownerUid == uid
+        && request.resource.metadata.kind == 'profile-cover';
+    }
     match /users/{uid}/{allPaths=**} {
-      allow read, write: if signedIn() && request.auth.uid == uid;
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if signedIn() && request.auth.uid == uid
+        && !allPaths.matches('profile/.*');
     }
   }
 }
