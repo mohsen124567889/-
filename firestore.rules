@@ -21,6 +21,15 @@ service cloud.firestore {
       allow update, delete: if admin();
     }
 
+    match /users/{uid}/profile/{profileId} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.keys().hasOnly(['uid','email','displayName','createdAt','updatedAt','coverURL','coverPath'])
+        && request.resource.data.email is string
+        && request.resource.data.displayName is string;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
     match /users/{uid}/conversations/{conversationId} {
       allow read, create, update, delete: if signedIn() && request.auth.uid == uid;
     }
