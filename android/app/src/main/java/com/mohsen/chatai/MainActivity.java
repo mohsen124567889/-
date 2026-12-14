@@ -45,6 +45,7 @@ public class MainActivity extends Activity {
     private PermissionRequest pendingWebPermission;
     private TextToSpeech textToSpeech;
     private boolean ttsReady = false;
+    private boolean ttsFailed = false;
     private String pendingSpeech;
 
     @Override public void onCreate(Bundle state) {
@@ -150,7 +151,7 @@ public class MainActivity extends Activity {
             });
         }
         @JavascriptInterface public boolean speakText(String text) {
-            if (text == null || text.trim().isEmpty()) return false;
+            if (text == null || text.trim().isEmpty() || ttsFailed) return false;
             runOnUiThread(() -> {
                 if (textToSpeech == null || !ttsReady) pendingSpeech = text;
                 else speakNative(text);
@@ -204,6 +205,7 @@ public class MainActivity extends Activity {
     private void initializeTextToSpeech() {
         textToSpeech = new TextToSpeech(this, status -> {
             if (status != TextToSpeech.SUCCESS || textToSpeech == null) {
+                ttsFailed = true;
                 notifyNativeSpeechError("تعذر تشغيل محرك الصوت في الهاتف");
                 return;
             }
@@ -212,6 +214,7 @@ public class MainActivity extends Activity {
                 languageStatus = textToSpeech.setLanguage(new Locale("ar"));
             }
             if (languageStatus < TextToSpeech.LANG_AVAILABLE) {
+                ttsFailed = true;
                 notifyNativeSpeechError("الصوت العربي غير مثبت. ثبّت بيانات تحويل النص إلى كلام من إعدادات الهاتف");
                 return;
             }
