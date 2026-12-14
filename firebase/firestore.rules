@@ -2,9 +2,11 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /users/{userId}/profile/{profileId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow create, update: if request.auth != null && request.auth.uid == userId
         && request.resource.data.uid == userId
         && request.resource.data.keys().hasOnly(['uid','email','displayName','createdAt','updatedAt','coverURL','coverPath']);
+      allow delete: if request.auth != null && request.auth.uid == userId;
     }
     match /users/{userId}/conversations/{conversationId} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
