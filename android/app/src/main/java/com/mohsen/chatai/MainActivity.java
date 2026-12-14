@@ -23,11 +23,19 @@ import android.widget.Toast;
 import java.io.OutputStream;
 import java.io.IOException;
 import android.util.Base64;
+import org.json.JSONObject;
+import com.google.android.gms.auth.api.signin.GoogleSignIn;
+import com.google.android.gms.auth.api.signin.GoogleSignInClient;
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions;
+import com.google.android.gms.common.api.ApiException;
+import com.google.android.gms.tasks.Task;
 
 public class MainActivity extends Activity {
     private static final int FILE_CHOOSER_REQUEST = 4101;
     private static final int AUDIO_PERMISSION_REQUEST = 4102;
     private static final int CAMERA_PERMISSION_REQUEST = 4103;
+    private static final int GOOGLE_SIGN_IN_REQUEST = 4104;
+    private GoogleSignInClient googleSignInClient;
     private Uri cameraOutputUri;
     private WebView web;
     private ValueCallback<Uri[]> fileCallback;
@@ -35,6 +43,15 @@ public class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        try {
+            GoogleSignInOptions options = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+                .requestIdToken(getString(R.string.default_web_client_id))
+                .requestEmail()
+                .build();
+            googleSignInClient = GoogleSignIn.getClient(this, options);
+        } catch (Exception authConfigError) {
+            googleSignInClient = null;
+        }
         getWindow().setStatusBarColor(Color.rgb(9,10,18));
         getWindow().setNavigationBarColor(Color.rgb(9,10,18));
         web = new WebView(this);
@@ -112,6 +129,19 @@ public class MainActivity extends Activity {
     }
 
     public class NativeBridge {
+        @JavascriptInterface public void signInGoogle() {
+            runOnUiThread(() -> {
+                if (googleSignInClient == null) {
+                    sendAuthResult("google", null, "إعداد Google OAuth غير مكتمل في Firebase");
+                    return;
+                }
+                try {
+                    startActivityForResult(googleSignInClient.getSignInIntent(), GOOGLE_SIGN_IN_REQUEST);
+                } catch (Exception e) {
+                    sendAuthResult("google", null, e.getMessage());
+                }
+            });
+        }
         @JavascriptInterface public void openUrl(String url) {
             runOnUiThread(() -> {
                 try {
@@ -149,6 +179,15 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void sendAuthResult(String provider, String token, String error) {
+        if (web == null) return;
+        String js = "window.onNativeAuthResult && window.onNativeAuthResult("
+            + JSONObject.quote(provider) + ","
+            + (token == null ? "null" : JSONObject.quote(token)) + ","
+            + (error == null ? "null" : JSONObject.quote(error)) + ")";
+        runOnUiThread(() -> { if (web != null) web.evaluateJavascript(js, null); });
+    }
+
     private Uri writeJpeg(String base64, String name) throws IOException {
         byte[] bytes = Base64.decode(base64, Base64.DEFAULT);
         String filename = (name == null || name.trim().isEmpty()) ? "Chat-AI-" + System.currentTimeMillis() + ".jpg" : name.replaceAll("[^A-Za-z0-9._-]", "_");
@@ -171,6 +210,20 @@ public class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == GOOGLE_SIGN_IN_REQUEST) {
+            Task<com.google.android.gms.auth.api.signin.GoogleSignInAccount> task = GoogleSignIn.getSignedInAccountFromIntent(data);
+            try {
+                com.google.android.gms.auth.api.signin.GoogleSignInAccount account = task.getResult(ApiException.class);
+                String token = account == null ? null : account.getIdToken();
+                if (token == null || token.isEmpty()) sendAuthResult("google", null, "لم يصل رمز Google؛ راجع إعداد OAuth وبصمة SHA-1");
+                else sendAuthResult("google", token, null);
+            } catch (ApiException e) {
+                sendAuthResult("google", null, "تعذر تسجيل Google (رمز " + e.getStatusCode() + ")");
+            } catch (Exception e) {
+                sendAuthResult("google", null, e.getMessage());
+            }
+            return;
+        }
         if (requestCode == FILE_CHOOSER_REQUEST && fileCallback != null) {
             Uri[] results = null;
             if (resultCode == RESULT_OK && cameraOutputUri != null) {
