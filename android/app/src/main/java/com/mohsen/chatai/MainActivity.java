@@ -185,6 +185,10 @@ public class MainActivity extends Activity {
             }
             fileCallback.onReceiveValue(results);
             fileCallback = null;
+            if (cameraOutputUri != null) {
+                if (resultCode != RESULT_OK) getContentResolver().delete(cameraOutputUri, null, null);
+                cameraOutputUri = null;
+            }
         }
     }
 
