@@ -15,6 +15,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "1046507368149-75rgop9sgr116ug4dih0l5lmnjgobv0p.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.mohsen.chatai",
+            "certificate_hash": "196a9cdd7afcccdef844d07df10be0b122b3de95"
+          }
+        },
+        {
           "client_id": "1046507368149-j8fo7l6u39f1lhuqlg5gv48hk2fcemq5.apps.googleusercontent.com",
           "client_type": 3
         }
