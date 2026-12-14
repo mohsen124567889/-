@@ -27,6 +27,8 @@ import android.util.Base64;
 public class MainActivity extends Activity {
     private static final int FILE_CHOOSER_REQUEST = 4101;
     private static final int AUDIO_PERMISSION_REQUEST = 4102;
+    private static final int CAMERA_PERMISSION_REQUEST = 4103;
+    private Uri cameraOutputUri;
     private WebView web;
     private ValueCallback<Uri[]> fileCallback;
     private PermissionRequest pendingWebPermission;
@@ -50,6 +52,27 @@ public class MainActivity extends Activity {
             @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (fileCallback != null) fileCallback.onReceiveValue(null);
                 fileCallback = callback;
+                boolean wantsImage = false;
+                String[] accepted = params.getAcceptTypes();
+                if (accepted != null) for (String type : accepted) if (type != null && type.toLowerCase().contains("image")) wantsImage = true;
+                if (params.isCaptureEnabled() && wantsImage) {
+                    try {
+                        ContentValues values = new ContentValues();
+                        values.put(MediaStore.Images.Media.DISPLAY_NAME, "Chat-AI-Camera-" + System.currentTimeMillis() + ".jpg");
+                        values.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+                        cameraOutputUri = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+                        Intent camera = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+                        if (cameraOutputUri != null) {
+                            camera.putExtra(MediaStore.EXTRA_OUTPUT, cameraOutputUri);
+                            camera.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                        }
+                        startActivityForResult(camera, FILE_CHOOSER_REQUEST);
+                        return true;
+                    } catch (Exception cameraError) {
+                        if (cameraOutputUri != null) getContentResolver().delete(cameraOutputUri, null, null);
+                        cameraOutputUri = null;
+                    }
+                }
                 Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
                 intent.setType("*/*");
@@ -68,17 +91,18 @@ public class MainActivity extends Activity {
             }
             @Override public void onPermissionRequest(final PermissionRequest request) {
                 runOnUiThread(() -> {
-                    boolean wantsAudio = false;
+                    boolean wantsAudio = false, wantsVideo = false;
                     for (String resource : request.getResources()) {
                         if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resource)) wantsAudio = true;
+                        if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resource)) wantsVideo = true;
                     }
-                    if (!wantsAudio) { request.deny(); return; }
-                    if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                    java.util.ArrayList<String> missing = new java.util.ArrayList<>();
+                    if (wantsAudio && Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) missing.add(Manifest.permission.RECORD_AUDIO);
+                    if (wantsVideo && Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) missing.add(Manifest.permission.CAMERA);
+                    if (!missing.isEmpty()) {
                         pendingWebPermission = request;
-                        requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, AUDIO_PERMISSION_REQUEST);
-                    } else {
-                        request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
-                    }
+                        requestPermissions(missing.toArray(new String[0]), wantsVideo ? CAMERA_PERMISSION_REQUEST : AUDIO_PERMISSION_REQUEST);
+                    } else request.grant(request.getResources());
                 });
             }
         });
@@ -88,6 +112,16 @@ public class MainActivity extends Activity {
     }
 
     public class NativeBridge {
+        @JavascriptInterface public void openUrl(String url) {
+            runOnUiThread(() -> {
+                try {
+                    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                    startActivity(intent);
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "تعذر فتح الرابط", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
         @JavascriptInterface public void saveJpeg(String base64, String name) {
             runOnUiThread(() -> {
                 try {
@@ -139,7 +173,10 @@ public class MainActivity extends Activity {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == FILE_CHOOSER_REQUEST && fileCallback != null) {
             Uri[] results = null;
-            if (resultCode == RESULT_OK && data != null) {
+            if (resultCode == RESULT_OK && cameraOutputUri != null) {
+                results = new Uri[]{cameraOutputUri};
+                cameraOutputUri = null;
+            } else if (resultCode == RESULT_OK && data != null) {
                 if (data.getClipData() != null) {
                     int count = data.getClipData().getItemCount();
                     results = new Uri[count];
@@ -153,10 +190,11 @@ public class MainActivity extends Activity {
 
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode == AUDIO_PERMISSION_REQUEST && pendingWebPermission != null) {
-            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                pendingWebPermission.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
-            } else pendingWebPermission.deny();
+        if ((requestCode == AUDIO_PERMISSION_REQUEST || requestCode == CAMERA_PERMISSION_REQUEST) && pendingWebPermission != null) {
+            boolean allGranted = grantResults.length > 0;
+            for (int result : grantResults) if (result != PackageManager.PERMISSION_GRANTED) allGranted = false;
+            if (allGranted) pendingWebPermission.grant(pendingWebPermission.getResources());
+            else pendingWebPermission.deny();
             pendingWebPermission = null;
         }
     }
