@@ -3,6 +3,7 @@ package com.mohsen.chatai;
 import android.Manifest;
 import android.app.Activity;
 import android.content.ContentValues;
+import android.media.AudioAttributes;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
@@ -158,6 +159,9 @@ public class MainActivity extends Activity {
             });
             return true;
         }
+        @JavascriptInterface public boolean isNativeTtsAvailable() {
+            return ttsReady && !ttsFailed;
+        }
         @JavascriptInterface public void stopSpeech() {
             runOnUiThread(() -> {
                 pendingSpeech = null;
@@ -218,6 +222,10 @@ public class MainActivity extends Activity {
                 notifyNativeSpeechError("الصوت العربي غير مثبت. ثبّت بيانات تحويل النص إلى كلام من إعدادات الهاتف");
                 return;
             }
+            textToSpeech.setAudioAttributes(new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ASSISTANT)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                .build());
             textToSpeech.setSpeechRate(0.96f);
             textToSpeech.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                 @Override public void onStart(String utteranceId) { }
