@@ -1,4 +1,4 @@
-name: Build Chat AI Android APK
+name: Build Chat AI Android APK - Native Voice
 on:
   push:
     branches: [feature/chat-ai, feature/chat-ai-2.0-media, fix/chat-ai-call-tts-dec-2026]
