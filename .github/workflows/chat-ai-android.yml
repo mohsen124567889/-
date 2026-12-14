@@ -44,6 +44,13 @@ jobs:
           Path('/tmp/chat-ai-inline.js').write_text(inline[-1], encoding='utf-8')
           PY
           node --check /tmp/chat-ai-inline.js
+      - name: Prepare Android debug signing directory
+        run: mkdir -p /home/runner/.config/.android
+      - name: Restore stable Chat AI debug signing key
+        uses: actions/cache@v4
+        with:
+          path: /home/runner/.config/.android/debug.keystore
+          key: chat-ai-debug-signing-key-v1
       - name: Build debug APK
         working-directory: android
         run: |
