@@ -10,6 +10,8 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.MediaStore;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
@@ -22,6 +24,7 @@ import android.graphics.Color;
 import android.widget.Toast;
 import java.io.OutputStream;
 import java.io.IOException;
+import java.util.Locale;
 import android.util.Base64;
 import org.json.JSONObject;
 import com.google.android.gms.auth.api.signin.GoogleSignIn;
@@ -40,6 +43,9 @@ public class MainActivity extends Activity {
     private WebView web;
     private ValueCallback<Uri[]> fileCallback;
     private PermissionRequest pendingWebPermission;
+    private TextToSpeech textToSpeech;
+    private boolean ttsReady = false;
+    private String pendingSpeech;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -124,6 +130,7 @@ public class MainActivity extends Activity {
             }
         });
         setContentView(web, new ViewGroup.LayoutParams(-1, -1));
+        initializeTextToSpeech();
         if (state == null) web.loadUrl("file:///android_asset/index.html");
         else web.restoreState(state);
     }
@@ -140,6 +147,20 @@ public class MainActivity extends Activity {
                 } catch (Exception e) {
                     sendAuthResult("google", null, e.getMessage());
                 }
+            });
+        }
+        @JavascriptInterface public boolean speakText(String text) {
+            if (text == null || text.trim().isEmpty()) return false;
+            runOnUiThread(() -> {
+                if (textToSpeech == null || !ttsReady) pendingSpeech = text;
+                else speakNative(text);
+            });
+            return true;
+        }
+        @JavascriptInterface public void stopSpeech() {
+            runOnUiThread(() -> {
+                pendingSpeech = null;
+                if (textToSpeech != null) textToSpeech.stop();
             });
         }
         @JavascriptInterface public void openUrl(String url) {
@@ -177,6 +198,68 @@ public class MainActivity extends Activity {
                 }
             });
         }
+    }
+
+
+    private void initializeTextToSpeech() {
+        textToSpeech = new TextToSpeech(this, status -> {
+            if (status != TextToSpeech.SUCCESS || textToSpeech == null) {
+                notifyNativeSpeechError("تعذر تشغيل محرك الصوت في الهاتف");
+                return;
+            }
+            int languageStatus = textToSpeech.setLanguage(new Locale("ar", "SA"));
+            if (languageStatus < TextToSpeech.LANG_AVAILABLE) {
+                languageStatus = textToSpeech.setLanguage(new Locale("ar"));
+            }
+            if (languageStatus < TextToSpeech.LANG_AVAILABLE) {
+                notifyNativeSpeechError("الصوت العربي غير مثبت. ثبّت بيانات تحويل النص إلى كلام من إعدادات الهاتف");
+                return;
+            }
+            textToSpeech.setSpeechRate(0.96f);
+            textToSpeech.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                @Override public void onStart(String utteranceId) { }
+                @Override public void onDone(String utteranceId) {
+                    notifyNativeSpeechDone();
+                }
+                @Override public void onError(String utteranceId) {
+                    notifyNativeSpeechError("تعذر نطق رد Chat AI");
+                }
+                @Override public void onError(String utteranceId, int errorCode) {
+                    notifyNativeSpeechError("تعذر نطق رد Chat AI");
+                }
+                @Override public void onStop(String utteranceId, boolean interrupted) {
+                    if (interrupted) notifyNativeSpeechDone();
+                }
+            });
+            ttsReady = true;
+            if (pendingSpeech != null) {
+                String text = pendingSpeech;
+                pendingSpeech = null;
+                speakNative(text);
+            }
+        });
+    }
+
+    private void speakNative(String text) {
+        if (textToSpeech == null || !ttsReady || text == null || text.trim().isEmpty()) return;
+        int result = textToSpeech.speak(text, TextToSpeech.QUEUE_FLUSH, null,
+            "chat-ai-reply-" + System.currentTimeMillis());
+        if (result == TextToSpeech.ERROR) notifyNativeSpeechError("تعذر تشغيل الصوت العربي");
+    }
+
+    private void notifyNativeSpeechDone() {
+        runOnUiThread(() -> {
+            if (web != null) web.evaluateJavascript(
+                "window.onNativeSpeechDone && window.onNativeSpeechDone()", null);
+        });
+    }
+
+    private void notifyNativeSpeechError(String message) {
+        String js = "window.onNativeSpeechError && window.onNativeSpeechError("
+            + JSONObject.quote(message) + ")";
+        runOnUiThread(() -> {
+            if (web != null) web.evaluateJavascript(js, null);
+        });
     }
 
     private void sendAuthResult(String provider, String token, String error) {
@@ -267,6 +350,7 @@ public class MainActivity extends Activity {
     @Override protected void onDestroy() {
         if (fileCallback != null) { fileCallback.onReceiveValue(null); fileCallback = null; }
         if (web != null) { web.destroy(); web = null; }
+        if (textToSpeech != null) { textToSpeech.stop(); textToSpeech.shutdown(); textToSpeech = null; }
         super.onDestroy();
     }
 }
