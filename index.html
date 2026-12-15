@@ -396,4 +396,5 @@ $('clearCloudHistory').onclick=async()=>{if(!fbUser||!fbDb){toast('سجّل ال
 const oldSpeak=speak;speak=function(t){if(!('speechSynthesis'in window)){toast('القراءة الصوتية غير مدعومة');return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=Number(localStorage.getItem('chat_ai_speech_rate')||'.95');speechSynthesis.speak(u)};
 applySettings();
 load();fresh();updateProfileView();initFirebase();localStorage.removeItem('chat_ai_policy_lock_until_v1');renderImageCooldown();if(Number(localStorage.getItem(QKEY)||0)>Date.now()&&!quotaTicker)quotaTicker=setInterval(renderImageCooldown,1000);if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))})();
-</script></body></html>
+</script><!-- Chat AI account/profile redesign build -->
+</body></html>
