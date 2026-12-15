@@ -5,7 +5,7 @@ service cloud.firestore {
       allow read: if request.auth != null && request.auth.uid == userId;
       allow create, update: if request.auth != null && request.auth.uid == userId
         && request.resource.data.uid == userId
-        && request.resource.data.keys().hasOnly(['uid','email','displayName','createdAt','updatedAt','coverURL','coverPath']);
+        && request.resource.data.keys().hasOnly(['uid','email','displayName','createdAt','updatedAt','coverURL','coverPath','avatarURL','avatarPath']);
       allow delete: if request.auth != null && request.auth.uid == userId;
     }
     match /users/{userId}/conversations/{conversationId} {
