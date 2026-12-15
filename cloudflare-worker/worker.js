@@ -2,14 +2,14 @@
  * Chat AI Cloudflare Worker — Gemini multimodal gateway
  *
  * Required secret: GEMINI_API_KEY
- * Optional vars: GEMINI_MODEL=gemini-3.8-flash
+ * Optional vars: GEMINI_MODEL=gemini-3.5-flash-lite
  *                GEMINI_IMAGE_MODEL=gemini-3.1-flash-image
  *
  * POST JSON:
  * { message, history?, system?, files?: [{name,mimeType,data}], action?: "chat"|"generate_image" }
  * data is raw base64 (without data: prefix). Keep each request under 18 MiB.
  */
-const CHAT_MODEL_DEFAULT = "gemini-3.8-flash";
+const CHAT_MODEL_DEFAULT = "gemini-3.5-flash-lite";
 const IMAGE_MODEL_DEFAULT = "gemini-3.1-flash-image";
 const MAX_INLINE_BYTES = 18 * 1024 * 1024;
 const ALLOWED_MIME = new Set([
