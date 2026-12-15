@@ -35,25 +35,11 @@ export default {
     });
 
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
-    if (request.method === "GET" && new URL(request.url).pathname.startsWith("/profile/")) {
-      const parts = new URL(request.url).pathname.split("/").filter(Boolean);
-      if (parts.length !== 3 || !/^[A-Za-z0-9_-]{1,128}$/.test(parts[1]) || !/^(avatar|cover)-[0-9]+-[a-f0-9]{8}\.(jpg|png|webp)$/.test(parts[2])) return json({ error: "Not found" }, 404);
-      if (!env.PROFILE_BUCKET) return json({ error: "PROFILE_BUCKET R2 binding is not configured" }, 503);
-      const object = await env.PROFILE_BUCKET.get("users/" + parts[1] + "/profile/" + parts[2]);
-      if (!object) return json({ error: "Image not found" }, 404);
-      const headers = new Headers(cors);
-      object.writeHttpMetadata(headers);
-      headers.set("Content-Type", object.httpMetadata?.contentType || "application/octet-stream");
-      headers.set("Cache-Control", "public, max-age=86400");
-      headers.set("X-Content-Type-Options", "nosniff");
-      headers.set("Content-Disposition", "inline");
-      return new Response(object.body, { headers });
-    }
     if (request.method === "GET") return json({
       success: true,
       name: "Chat AI Worker",
       status: "online",
-      version: "2.1",
+      version: "2.2-cloudinary",
       chatModel: env.GEMINI_MODEL || CHAT_MODEL_DEFAULT,
       imageModel: env.GEMINI_IMAGE_MODEL || IMAGE_MODEL_DEFAULT
     });
@@ -76,7 +62,9 @@ export default {
       const files = Array.isArray(body.files) ? body.files : [];
 
       if (action === "profile_upload") {
-        if (!env.PROFILE_BUCKET) return json({ error: "PROFILE_BUCKET R2 binding is not configured" }, 503);
+        if (!env.CLOUDINARY_CLOUD_NAME || !env.CLOUDINARY_API_KEY || !env.CLOUDINARY_API_SECRET) {
+          return json({ error: "Cloudinary credentials are not configured in Worker Secrets." }, 503);
+        }
         if (!env.FIREBASE_API_KEY) return json({ error: "FIREBASE_API_KEY Worker variable is not configured" }, 503);
         const authHeader = request.headers.get("Authorization") || "";
         const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
@@ -87,6 +75,7 @@ export default {
         const identity = await identityResponse.json().catch(() => ({}));
         const uid = identity.users?.[0]?.localId;
         if (!identityResponse.ok || !uid) return json({ error: "جلسة الحساب غير صالحة. سجّل الدخول مجدداً." }, 401);
+
         const kind = body.kind === "avatar" ? "avatar" : body.kind === "cover" ? "cover" : "";
         const mimeType = String(body.mimeType || "").toLowerCase();
         const ext = mimeType === "image/jpeg" ? "jpg" : mimeType === "image/png" ? "png" : mimeType === "image/webp" ? "webp" : "";
@@ -99,12 +88,28 @@ export default {
         for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
         const signatureOK = mimeType === "image/jpeg" ? bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff : mimeType === "image/png" ? bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47 : bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 && String.fromCharCode(...bytes.slice(8, 12)) === "WEBP";
         if (!signatureOK) return json({ error: "محتوى الصورة لا يطابق نوع الملف." }, 415);
-        const suffix = crypto.randomUUID().replace(/-/g, "").slice(0, 8);
-        const filename = kind + "-" + Date.now() + "-" + suffix + "." + ext;
-        const key = "users/" + uid + "/profile/" + filename;
-        await env.PROFILE_BUCKET.put(key, bytes, { httpMetadata: { contentType: mimeType, cacheControl: "public, max-age=86400" }, customMetadata: { ownerUid: uid, kind: "profile-" + kind } });
-        const url = new URL(request.url);
-        return json({ success: true, url: url.origin + "/profile/" + uid + "/" + filename, path: key });
+
+        const timestamp = Math.floor(Date.now() / 1000).toString();
+        const folder = "chat-ai/users/" + uid + "/profile";
+        const publicId = kind + "-" + Date.now() + "-" + crypto.randomUUID().replace(/-/g, "").slice(0, 8);
+        const signingText = "folder=" + folder + "&public_id=" + publicId + "&timestamp=" + timestamp + env.CLOUDINARY_API_SECRET;
+        const digest = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(signingText));
+        const signature = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+        const form = new FormData();
+        form.append("file", new Blob([bytes], { type: mimeType }), publicId + "." + ext);
+        form.append("api_key", env.CLOUDINARY_API_KEY);
+        form.append("timestamp", timestamp);
+        form.append("folder", folder);
+        form.append("public_id", publicId);
+        form.append("signature", signature);
+        const cloudinaryResponse = await fetch("https://api.cloudinary.com/v1_1/" + encodeURIComponent(env.CLOUDINARY_CLOUD_NAME) + "/image/upload", {
+          method: "POST", body: form
+        });
+        const uploaded = await cloudinaryResponse.json().catch(() => ({}));
+        if (!cloudinaryResponse.ok || !uploaded.secure_url) {
+          return json({ error: uploaded.error?.message || "تعذر رفع الصورة إلى Cloudinary." }, 502);
+        }
+        return json({ success: true, url: uploaded.secure_url, path: uploaded.public_id });
       }
       if (!env.GEMINI_API_KEY) return json({ error: "GEMINI_API_KEY is not configured in Worker Secrets" }, 503);
 
