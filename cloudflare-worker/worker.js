@@ -26,7 +26,7 @@ export default {
     const cors = {
       "Access-Control-Allow-Origin": "*",
       "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization",
       "Access-Control-Max-Age": "86400"
     };
     const json = (data, status = 200) => new Response(JSON.stringify(data), {
@@ -35,6 +35,20 @@ export default {
     });
 
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+    if (request.method === "GET" && new URL(request.url).pathname.startsWith("/profile/")) {
+      const parts = new URL(request.url).pathname.split("/").filter(Boolean);
+      if (parts.length !== 3 || !/^[A-Za-z0-9_-]{1,128}$/.test(parts[1]) || !/^(avatar|cover)-[0-9]+-[a-f0-9]{8}\.(jpg|png|webp)$/.test(parts[2])) return json({ error: "Not found" }, 404);
+      if (!env.PROFILE_BUCKET) return json({ error: "PROFILE_BUCKET R2 binding is not configured" }, 503);
+      const object = await env.PROFILE_BUCKET.get("users/" + parts[1] + "/profile/" + parts[2]);
+      if (!object) return json({ error: "Image not found" }, 404);
+      const headers = new Headers(cors);
+      object.writeHttpMetadata(headers);
+      headers.set("Content-Type", object.httpMetadata?.contentType || "application/octet-stream");
+      headers.set("Cache-Control", "public, max-age=86400");
+      headers.set("X-Content-Type-Options", "nosniff");
+      headers.set("Content-Disposition", "inline");
+      return new Response(object.body, { headers });
+    }
     if (request.method === "GET") return json({
       success: true,
       name: "Chat AI Worker",
@@ -44,8 +58,6 @@ export default {
       imageModel: env.GEMINI_IMAGE_MODEL || IMAGE_MODEL_DEFAULT
     });
     if (request.method !== "POST") return json({ success: false, error: "POST required" }, 405);
-    if (!env.GEMINI_API_KEY) return json({ error: "GEMINI_API_KEY is not configured in Worker Secrets" }, 503);
-
     try {
       const rawLength = Number(request.headers.get("content-length") || 0);
       if (rawLength > 25 * 1024 * 1024) return json({ error: "Request too large. Maximum request size is 25 MiB." }, 413);
@@ -62,6 +74,39 @@ export default {
       const action = body.action || "chat";
       const message = String(body.message || body.prompt || "").trim();
       const files = Array.isArray(body.files) ? body.files : [];
+
+      if (action === "profile_upload") {
+        if (!env.PROFILE_BUCKET) return json({ error: "PROFILE_BUCKET R2 binding is not configured" }, 503);
+        if (!env.FIREBASE_API_KEY) return json({ error: "FIREBASE_API_KEY Worker variable is not configured" }, 503);
+        const authHeader = request.headers.get("Authorization") || "";
+        const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+        if (!token) return json({ error: "سجّل الدخول أولاً." }, 401);
+        const identityResponse = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" + encodeURIComponent(env.FIREBASE_API_KEY), {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ idToken: token })
+        });
+        const identity = await identityResponse.json().catch(() => ({}));
+        const uid = identity.users?.[0]?.localId;
+        if (!identityResponse.ok || !uid) return json({ error: "جلسة الحساب غير صالحة. سجّل الدخول مجدداً." }, 401);
+        const kind = body.kind === "avatar" ? "avatar" : body.kind === "cover" ? "cover" : "";
+        const mimeType = String(body.mimeType || "").toLowerCase();
+        const ext = mimeType === "image/jpeg" ? "jpg" : mimeType === "image/png" ? "png" : mimeType === "image/webp" ? "webp" : "";
+        const encoded = String(body.data || "").replace(/^data:[^,]+,/, "").replace(/\s/g, "");
+        if (!kind || !ext || !encoded || !/^[A-Za-z0-9+/]*={0,2}$/.test(encoded)) return json({ error: "بيانات الصورة أو نوعها غير صالح." }, 400);
+        const bytesLength = Math.floor(encoded.length * 3 / 4) - (encoded.endsWith("==") ? 2 : encoded.endsWith("=") ? 1 : 0);
+        if (bytesLength < 1 || bytesLength > 4 * 1024 * 1024) return json({ error: "حجم الصورة يجب ألا يتجاوز 4 ميجابايت." }, 413);
+        const binary = atob(encoded);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        const signatureOK = mimeType === "image/jpeg" ? bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff : mimeType === "image/png" ? bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47 : bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 && String.fromCharCode(...bytes.slice(8, 12)) === "WEBP";
+        if (!signatureOK) return json({ error: "محتوى الصورة لا يطابق نوع الملف." }, 415);
+        const suffix = crypto.randomUUID().replace(/-/g, "").slice(0, 8);
+        const filename = kind + "-" + Date.now() + "-" + suffix + "." + ext;
+        const key = "users/" + uid + "/profile/" + filename;
+        await env.PROFILE_BUCKET.put(key, bytes, { httpMetadata: { contentType: mimeType, cacheControl: "public, max-age=86400" }, customMetadata: { ownerUid: uid, kind: "profile-" + kind } });
+        const url = new URL(request.url);
+        return json({ success: true, url: url.origin + "/profile/" + uid + "/" + filename, path: key });
+      }
+      if (!env.GEMINI_API_KEY) return json({ error: "GEMINI_API_KEY is not configured in Worker Secrets" }, 503);
 
       if (action === "generate_image" || action === "edit_image") {
         if (action === "edit_image" && !files.some(file => String(file.mimeType || file.mime_type || "").toLowerCase().startsWith("image/"))) {
