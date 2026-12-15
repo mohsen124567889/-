@@ -25,7 +25,7 @@ service cloud.firestore {
       allow read: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
         && request.resource.data.uid == uid
-        && request.resource.data.keys().hasOnly(['uid','email','displayName','createdAt','updatedAt','coverURL','coverPath'])
+        && request.resource.data.keys().hasOnly(['uid','email','displayName','createdAt','updatedAt','coverURL','coverPath','avatarURL','avatarPath'])
         && request.resource.data.email is string
         && request.resource.data.displayName is string;
       allow delete: if request.auth != null && request.auth.uid == uid;
