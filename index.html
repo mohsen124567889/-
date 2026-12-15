@@ -33,6 +33,18 @@
 .settings-nav button{min-height:44px;display:flex;align-items:center;justify-content:flex-start;line-height:1.35;}
 @media(max-width:760px){.settings-nav{display:flex;flex-direction:row;align-items:stretch;gap:7px;padding:9px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scroll-snap-type:x proximity;}.settings-nav button{flex:0 0 116px;width:116px;min-width:116px;height:42px;min-height:42px;justify-content:center;text-align:center;white-space:nowrap;padding:8px 9px;margin:0;scroll-snap-align:start;border-radius:11px;}.settings-content{min-height:0;overflow-y:auto;overscroll-behavior:contain;}.settings-layout{min-height:0;}.account-avatar{width:68px;height:68px;min-width:68px;min-height:68px;}}
 @media(max-width:380px){.settings-nav button{flex-basis:108px;width:108px;min-width:108px;}}
+
+/* Chat AI 5.1 — account cards and animated assistant waiting state */
+.guest-profile-card,.auth-card{width:min(460px,100%);margin:18px auto;padding:24px 20px;border:1px solid #39334f;border-radius:24px;background:linear-gradient(145deg,#1c1b30,#111321);box-shadow:0 18px 50px #0005;text-align:center}
+.guest-profile-mark,.auth-card-icon{width:58px;height:58px;border-radius:19px;display:grid;place-items:center;margin:0 auto 12px;background:linear-gradient(145deg,#e7c78b,#9b83ff);color:#1b1728;font-size:29px;box-shadow:0 8px 25px #9b83ff35}
+.guest-profile-card h3,.auth-card h3{margin:7px 0;font-size:20px}.guest-profile-card p,.auth-card>p{font-size:12px;color:var(--muted);line-height:1.8;margin:8px 0 18px}
+.guest-profile-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.guest-profile-actions button{margin:0;min-height:45px}.settings-secondary{border:1px solid #6c5a9e!important;background:#25213b!important;color:#e8ddff!important;border-radius:12px;padding:11px 15px}
+.auth-card{text-align:right}.auth-card-icon{margin:0 auto 10px}.auth-card h3,.auth-card>p{text-align:center}.auth-submit{width:100%;min-height:47px;margin-top:12px}.auth-switch{text-align:center!important;margin:18px 0 0!important}.text-link{background:none!important;color:#b9a5ff!important;padding:3px 5px!important;margin:0!important;font-weight:800;text-decoration:underline;text-underline-offset:4px}
+.register-photo-area{display:flex;flex-direction:column;align-items:center;gap:7px;margin:12px 0 17px}.register-avatar{width:92px;height:92px;border-radius:50%;border:2px solid #9b83ff;background:#24203a;color:#c9baff;display:grid;place-items:center;overflow:hidden;font-size:29px;padding:0}.register-avatar img{display:none;width:100%;height:100%;object-fit:cover;border-radius:50%}.register-cover-pick{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin:0 0 13px;border:1px solid var(--line);border-radius:12px;background:#ffffff06;font-size:11px}.register-cover-pick label{color:var(--txt)}.register-cover-pick input{display:block;max-width:190px;margin-top:7px;font-size:10px;color:var(--muted)}.register-cover-pick small{color:var(--muted);max-width:110px;overflow-wrap:anywhere}
+.member-profile-card{display:flex;align-items:center;gap:13px;margin:12px 0;padding:15px;border:1px solid #ffffff18;border-radius:19px;background:linear-gradient(145deg,#1b1c2d,#111321)}.member-profile-card .account-profile-info{flex:1;min-width:0}.member-profile-card .account-profile-info b{display:block;font-size:15px;overflow-wrap:anywhere}.member-profile-card .account-profile-info small{display:block;color:var(--muted);font-size:11px;margin-top:5px;overflow-wrap:anywhere}.member-profile-card .account-logout{display:inline-flex!important;align-items:center;gap:5px;flex:none;padding:10px 12px;border:1px solid #a24f61;border-radius:11px;background:#542b39;color:#ffdbe2;font-size:11px}.profile-cover-member{position:relative;border-radius:18px;margin-top:12px;height:clamp(125px,30vw,190px);overflow:hidden;background:linear-gradient(120deg,#30294b,#191b2c)}.profile-cover-member img{width:100%;height:100%;object-fit:cover;object-position:center}.cover-edit-button{position:absolute;left:10px;bottom:10px;padding:8px 11px;border-radius:10px;background:#090a12c9;border:1px solid #ffffff40;color:white;font-size:11px}
+.typing-label{font-size:12px;color:#c7b6ff;margin:3px 0 9px}.typing-dots{display:flex;align-items:center;gap:7px;height:15px;padding:1px 2px}.typing-dots i{display:block;width:8px;height:8px;border-radius:50%;background:#a88cff;box-shadow:0 0 12px #9b83ff80;animation:violet-bounce .72s ease-in-out infinite}.typing-dots i:nth-child(2){animation-delay:.14s}.typing-dots i:nth-child(3){animation-delay:.28s}@keyframes violet-bounce{0%,60%,100%{transform:translateY(0);opacity:.55}30%{transform:translateY(-8px);opacity:1}}
+.light-theme .guest-profile-card,.light-theme .auth-card,.light-theme .member-profile-card{background:linear-gradient(145deg,#fff,#f4f1fb);border-color:#ddd6ef}.light-theme .register-cover-pick{background:#fff}
+@media(max-width:420px){.guest-profile-card,.auth-card{padding:20px 15px}.member-profile-card{gap:9px;padding:11px}.member-profile-card .account-logout{padding:9px 8px;font-size:10px}.member-profile-card .account-avatar{width:60px;height:60px;min-width:60px;min-height:60px}}
 </style></head><body>
 <div class="app"><aside class="side" id="side"><div class="brand"><div class="mark">✧</div><div><b>Chat AI</b><small>ذكاء يصنع الفرق</small></div></div><button class="new" id="new">＋ محادثة جديدة</button><div class="label">المشاريع والمحادثات</div><input id="projectSearch" class="project-search" type="search" placeholder="ابحث عن مشروع أو محادثة..." aria-label="البحث في المشاريع"><div class="history" id="history"></div><div class="profile">◉ مساحة Chat AI<small>مساعدك الذكي الشخصي</small></div></aside><div class="shade" id="shade" style="display:none"></div>
 <main class="main"><header class="top"><div class="topL"><button class="icon menu" id="menu">☰</button><div class="pill"><span class="dot"></span>Chat AI 5.1 · مساعدك الذكي</div></div><div class="topR"><button class="icon" id="fresh" title="محادثة جديدة">＋</button><button class="icon" id="supportOpen" title="الدعم والمساعدة" aria-label="الدعم والمساعدة">ⓘ</button><button class="icon" id="settings" title="الإعدادات">⚙</button></div></header>
@@ -114,24 +126,27 @@
    </nav>
    <div class="settings-content">
     <section class="settings-page active" data-settings-page="profile">
-     <h3>حسابك</h3><p>إدارة ملفك الشخصي وإعدادات حسابك.</p>
-     <div class="account-profile-card">
-      <div class="account-profile-main">
-       <button type="button" class="profile-avatar account-avatar" id="chooseAvatar" aria-label="تغيير صورة الملف الشخصي"><img id="profileAvatarImage" alt="صورة الملف الشخصي"><span id="profileAvatarInitial">م</span><span class="avatar-edit-mark">✎</span></button>
-       <div class="account-profile-info"><b id="profileDisplayName">زائر Chat AI</b><small id="profileEmail">لم تسجل الدخول بعد</small><span class="account-status"><i></i> حساب Chat AI</span></div>
-      </div>
-      <div class="account-profile-actions"><button type="button" id="chooseAvatarText" class="account-edit-avatar">تغيير الصورة</button><button type="button" id="accountLogout" class="account-logout" style="display:none"><span>↪</span> تسجيل الخروج</button></div>
-     </div>
-     <input id="avatarInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-     <div class="profile-edit-section"><div class="profile-section-title">معلومات الحساب</div>
-      <label class="setting-field">الاسم الظاهر<input id="profileName" type="text" maxlength="60" placeholder="اكتب اسمك"></label>
-      <label class="setting-field">البريد الإلكتروني<input id="profileAccountEmail" type="email" readonly></label>
-      <label class="setting-field">تاريخ إنشاء الحساب<input id="profileCreatedAt" type="text" readonly></label>
-      <button class="settings-primary" id="saveProfile">حفظ التعديلات</button>
-     </div>
-     <div class="profile-cover-section"><div class="profile-section-title">صورة الغلاف</div><div class="profile-cover" id="profileCover"><img id="profileCoverImage" alt="صورة غلاف الملف الشخصي"><span class="profile-cover-label">غلاف الملف الشخصي</span></div><input id="coverInput" type="file" accept="image/jpeg,image/png,image/webp" hidden><button id="chooseCover">＋ اختيار صورة الغلاف من الاستديو</button><p class="auth-note" id="coverStatus">يتم فحص الصورة قبل حفظها على هذا الجهاز.</p></div>
-    </section>
-    <section class="settings-page" data-settings-page="general">
+ <div id="profileGuest" class="guest-profile-card">
+  <div class="guest-profile-mark">✦</div><h3>الملف الشخصي</h3>
+  <p>لا يوجد لديك حساب. أنشئ حسابًا أولاً أو قم بتسجيل الدخول للوصول إلى ملفك الشخصي.</p>
+  <div class="guest-profile-actions"><button type="button" id="profileGoLogin" class="settings-primary">تسجيل الدخول</button><button type="button" id="profileGoRegister" class="settings-secondary">إنشاء حساب</button></div>
+ </div>
+ <div id="profileMember" class="hidden">
+  <div class="profile-cover profile-cover-member" id="profileCover"><img id="profileCoverImage" alt="صورة غلاف الملف الشخصي"><span class="profile-cover-label">غلاف الملف الشخصي</span><button type="button" id="chooseCover" class="cover-edit-button">✎ تعديل الغلاف</button></div>
+  <input id="coverInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+  <div class="account-profile-card member-profile-card">
+   <button type="button" class="profile-avatar account-avatar" id="chooseAvatar" aria-label="تغيير صورة الملف الشخصي"><img id="profileAvatarImage" alt="صورة الملف الشخصي"><span id="profileAvatarInitial">م</span><span class="avatar-edit-mark">✎</span></button>
+   <div class="account-profile-info"><b id="profileDisplayName">مستخدم Chat AI</b><small id="profileEmail"></small></div>
+   <button type="button" id="accountLogout" class="account-logout"><span>↪</span> تسجيل الخروج</button>
+  </div>
+  <input id="avatarInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+  <p class="auth-note" id="coverStatus">يمكنك تعديل صورة الغلاف وصورة الحساب في أي وقت.</p>
+ </div>
+ <div class="hidden" aria-hidden="true">
+  <input id="profileName" type="text"><input id="profileAccountEmail" type="email"><input id="profileCreatedAt" type="text"><button id="saveProfile" type="button">حفظ</button><button id="chooseAvatarText" type="button">تغيير الصورة</button>
+ </div>
+</section>
+<section class="settings-page" data-settings-page="general">
      <h3>عام</h3><p>تفضيلات القراءة والتعامل مع التطبيق.</p>
      <label class="setting-field">حجم النص<select id="fontSize"><option value="14">عادي</option><option value="16">كبير</option><option value="18">كبير جداً</option></select></label>
      <label class="setting-field">سرعة القراءة الصوتية<select id="speechRate"><option value="0.85">هادئة</option><option value="0.95" selected>طبيعية</option><option value="1.1">سريعة</option><option value="1.25">سريعة جداً</option></select></label>
@@ -160,17 +175,33 @@
      <button id="checkApi">فحص اتصال الخادم</button><p id="apiStatus" aria-live="polite">لم يتم فحص الاتصال بعد.</p>
     </section>
     <section class="settings-page" data-settings-page="account">
-     <h3>الحساب والمزامنة</h3><p id="cloudStatus" aria-live="polite">جارٍ تهيئة الاتصال الآمن...</p>
-     <div class="auth-tabs"><button class="active" data-auth-tab="login">تسجيل الدخول</button><button data-auth-tab="register">إنشاء حساب جديد</button></div>
-     <label class="setting-field">البريد الإلكتروني<input id="accountEmail" type="email" autocomplete="email" placeholder="name@example.com"></label>
-     <label class="setting-field">كلمة المرور<input id="accountPassword" type="password" autocomplete="current-password" placeholder="6 أحرف على الأقل"></label>
-     <button id="accountLogin" class="settings-primary">تسجيل الدخول</button><button id="accountRegister" class="settings-primary hidden">إنشاء حساب جديد</button>
-     <div class="auth-divider"><span>أو التسجيل عبر</span></div>
-     <div class="social-auth"><button id="googleAuth">Google</button><button id="facebookAuth">Facebook</button><button id="instagramAuth">Instagram</button></div>
-     <p class="auth-note">قد يتطلب تسجيل Google وFacebook تفعيل مزود الخدمة في إعدادات Firebase. تسجيل Instagram يحتاج إعداد OAuth وخادم وسيط آمن.</p>
-     
-     <p class="auth-note">تتم مزامنة نصوص المحادثات مع حسابك عند تفعيل المزامنة. الصور والمرفقات تبقى على الجهاز في هذه النسخة.</p>
-    </section>
+ <h3>الحساب</h3><p id="cloudStatus" aria-live="polite">جارٍ تهيئة الاتصال الآمن...</p>
+ <div id="authLoginCard" class="auth-card">
+  <div class="auth-card-icon">✦</div><h3>تسجيل الدخول</h3><p>مرحبًا بعودتك إلى Chat AI.</p>
+  <label class="setting-field">اسم المستخدم<input id="loginUsername" type="text" autocomplete="username" placeholder="اسم المستخدم (اختياري)"></label>
+  <label class="setting-field">البريد الإلكتروني<input id="accountEmail" type="email" autocomplete="email" placeholder="name@example.com"></label>
+  <label class="setting-field">كلمة المرور<input id="accountPassword" type="password" autocomplete="current-password" placeholder="أدخل كلمة المرور"></label>
+  <button id="accountLogin" class="settings-primary auth-submit">تسجيل الدخول</button>
+  <p class="auth-switch">ليس لدي حساب <button type="button" id="openRegisterCard" class="text-link">إنشاء حساب</button></p>
+ </div>
+ <div id="authRegisterCard" class="auth-card hidden">
+  <div class="auth-card-icon">✧</div><h3>إنشاء حساب جديد</h3><p>أكمل بياناتك واختر صورة ملفك الشخصي.</p>
+  <div class="register-photo-area">
+   <button type="button" id="registerAvatarPick" class="register-avatar"><img id="registerAvatarPreview" alt="معاينة صورة الملف الشخصي"><span id="registerAvatarPlaceholder">＋</span></button>
+   <button type="button" id="registerAvatarButton" class="text-link">＋ إضافة صورة</button>
+   <input id="registerAvatarInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+  </div>
+  <div class="register-cover-pick"><label>صورة الغلاف (اختياري)<input id="registerCoverInput" type="file" accept="image/jpeg,image/png,image/webp"></label><small id="registerCoverName">لم يتم اختيار غلاف</small></div>
+  <label class="setting-field">اسم المستخدم<input id="registerUsername" type="text" maxlength="40" autocomplete="username" placeholder="اكتب اسم المستخدم"></label>
+  <label class="setting-field">البريد الإلكتروني<input id="registerEmail" type="email" autocomplete="email" placeholder="name@example.com"></label>
+  <label class="setting-field">كلمة المرور<input id="registerPassword" type="password" autocomplete="new-password" placeholder="6 أحرف على الأقل"></label>
+  <label class="setting-field">تأكيد كلمة المرور<input id="registerPasswordConfirm" type="password" autocomplete="new-password" placeholder="أعد كتابة كلمة المرور"></label>
+  <button id="accountRegister" class="settings-primary auth-submit">إنشاء الحساب</button>
+  <p class="auth-switch">لديك حساب بالفعل؟ <button type="button" id="openLoginCard" class="text-link">تسجيل الدخول</button></p>
+ </div>
+ <div class="auth-social hidden"><button id="googleAuth" type="button">Google</button><button id="facebookAuth" type="button">Facebook</button><button id="instagramAuth" type="button">Instagram</button></div>
+ <p class="auth-note">تتم مزامنة نصوص المحادثات مع حسابك عند تفعيل المزامنة. صور الملف الشخصي والغلاف تحفظ محليًا على هذا الجهاز.</p>
+</section>
 <section class="settings-page" data-settings-page="support"><h3>الدعم والمساعدة</h3><p>مساعد داخل التطبيق للإجابة عن الأسئلة وحل مشكلات الاستخدام.</p><div class="support-shell settings-support"><div class="support-welcome">أهلاً بك! أقدر أساعدك في الحساب، حفظ المحادثات، إعداد الصوت، الصور والملفات، واستخدام أدوات Chat AI.</div><div class="support-quick"><button data-help="كيف أنشئ حساباً وأحفظ بياناتي؟">◉ الحساب والبيانات</button><button data-help="كيف أحفظ محادثاتي وأستعيدها؟">▤ حفظ المحادثات</button><button data-help="الصوت والمكالمات لا تعمل، كيف أصلحها؟">♫ الصوت والمكالمات</button><button data-help="كيف أرفع صورة أو ملف وأحلل محتواه؟">▧ الصور والملفات</button><button data-help="كيف أغير الاسم وصورة غلاف الملف الشخصي؟">✧ الملف الشخصي</button><button data-help="أواجه مشكلة في التطبيق، ساعدني في تشخيصها خطوة بخطوة.">⚙ حل مشكلة</button></div><div class="support-messages" id="supportMessages" aria-live="polite"><div class="support-msg">اختر موضوعاً من الأعلى أو اكتب مشكلتك، وسأرشدك خطوة بخطوة.</div></div><div class="support-compose"><input id="supportInput" type="text" maxlength="1200" placeholder="اكتب سؤالك أو مشكلتك..."><button id="supportSend">إرسال</button></div><div class="support-note">لا ترسل كلمة المرور أو رموز التحقق أو بياناتك البنكية.</div></div></section>
    </div>
   </div>
@@ -192,13 +223,64 @@ let firebaseAuthLoadPromise=null;function ensureFirebaseAuthSdk(){if(window.fire
 function cloudMessages(messages){return (messages||[]).map(m=>({role:m.role==='assistant'?'assistant':'user',content:String(m.content||'').slice(0,12000)}))}
 async function syncConversation(c){if(localStorage.getItem('chat_ai_cloud_sync')==='false'||!fbUser||!fbDb||!c||!Array.isArray(c.messages))return;try{const data={id:c.id,title:String(c.title||'محادثة').slice(0,80),pinned:!!c.pinned,messages:cloudMessages(c.messages),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),clientUpdatedAt:c.updated||new Date().toISOString()};await fbDb.collection('users').doc(fbUser.uid).collection('conversations').doc(String(c.id)).set(data,{merge:true})}catch(e){setCloudStatus('تعذرت مزامنة المحادثة: '+e.message)}}
 async function pullCloudChats(){if(!fbUser||!fbDb)return;try{const snap=await fbDb.collection('users').doc(fbUser.uid).collection('conversations').get();for(const doc of snap.docs){const d=doc.data()||{},incoming={id:doc.id,title:d.title||'محادثة محفوظة',pinned:!!d.pinned,messages:Array.isArray(d.messages)?d.messages:[],updated:d.clientUpdatedAt||new Date().toISOString()};const idx=S.chats.findIndex(x=>x.id===incoming.id);if(idx<0)S.chats.push(incoming);else if(String(incoming.updated)>String(S.chats[idx].updated||''))S.chats[idx]=incoming}S.chats.sort((a,b)=>String(b.updated).localeCompare(String(a.updated)));S.chats=S.chats.slice(0,100);save();history();if(S.id){const current=S.chats.find(x=>x.id===S.id);if(current){S.messages=current.messages.slice();draw()}}}catch(e){setCloudStatus('تعذر تحميل المحادثات السحابية: '+e.message)}}
-async function accountAction(kind){const email=$('accountEmail').value.trim(),password=$('accountPassword').value;if(!email||!password){toast('أدخل البريد الإلكتروني وكلمة المرور');return}if(password.length<6){toast('كلمة المرور يجب ألا تقل عن 6 أحرف');return}try{setCloudStatus('جارٍ التحقق من خدمة تسجيل الدخول...');if(!fbAuth||typeof fbAuth.signInWithEmailAndPassword!=='function'||typeof fbAuth.createUserWithEmailAndPassword!=='function'){await ensureFirebaseAuthSdk();if(!initFirebase())throw Error('خدمة تسجيل الدخول غير جاهزة. تحقق من اتصال الإنترنت ثم أعد المحاولة.')}if(!fbAuth)throw Error('تعذر الاتصال بخدمة الحساب. أعد تحميل التطبيق وحاول مرة أخرى.');setCloudStatus('جارٍ تنفيذ الطلب...');if(kind==='register'){await fbAuth.createUserWithEmailAndPassword(email,password);const display=$('profileName').value.trim();if(display&&fbAuth.currentUser)await fbAuth.currentUser.updateProfile({displayName:display})}else await fbAuth.signInWithEmailAndPassword(email,password);$('accountPassword').value='';if(fbAuth.currentUser){await persistAccountProfile({displayName:fbAuth.currentUser.displayName||$('profileName').value.trim(),email:fbAuth.currentUser.email||email});await loadAccountProfile()}toast(kind==='register'?'تم إنشاء الحساب وحفظ بيانات الملف':'تم تسجيل الدخول واستعادة بيانات الحساب')}catch(e){setCloudStatus('تعذر إكمال العملية: '+e.message);toast(e.message||'تعذر إكمال العملية')}}
+async function accountAction(kind){
+ let email,password,username='';
+ if(kind==='register'){
+  username=$('registerUsername').value.trim();email=$('registerEmail').value.trim();password=$('registerPassword').value;
+  const confirm=$('registerPasswordConfirm').value;
+  if(!username){toast('اكتب اسم المستخدم');$('registerUsername').focus();return}
+  if(username.length<2){toast('اسم المستخدم يجب أن يكون حرفين على الأقل');return}
+  if(!email||!password){toast('أدخل البريد الإلكتروني وكلمة المرور');return}
+  if(password.length<6){toast('كلمة المرور يجب ألا تقل عن 6 أحرف');return}
+  if(password!==confirm){toast('كلمتا المرور غير متطابقتين');$('registerPasswordConfirm').focus();return}
+ }else{email=$('accountEmail').value.trim();password=$('accountPassword').value;if(!email||!password){toast('أدخل البريد الإلكتروني وكلمة المرور');return}}
+ try{
+  setCloudStatus('جارٍ التحقق من خدمة تسجيل الدخول...');
+  if(!fbAuth||typeof fbAuth.signInWithEmailAndPassword!=='function'||typeof fbAuth.createUserWithEmailAndPassword!=='function'){await ensureFirebaseAuthSdk();if(!initFirebase())throw Error('خدمة تسجيل الدخول غير جاهزة. تحقق من اتصال الإنترنت ثم أعد المحاولة.')}
+  if(!fbAuth)throw Error('تعذر الاتصال بخدمة الحساب. أعد تحميل التطبيق وحاول مرة أخرى.');
+  setCloudStatus('جارٍ تنفيذ الطلب...');
+  if(kind==='register'){
+   await fbAuth.createUserWithEmailAndPassword(email,password);
+   const user=fbAuth.currentUser;
+   if(user)await user.updateProfile({displayName:username});
+   $('profileName').value=username;
+   const avatar=$('registerAvatarInput').files?.[0],cover=$('registerCoverInput').files?.[0];
+   if(avatar)await saveLocalProfileImage('avatar',avatar);
+   if(cover)await saveLocalProfileImage('cover',cover);
+   if(user)await persistAccountProfile({displayName:username,email:user.email||email});
+   await loadAccountProfile();
+   $('registerPassword').value='';$('registerPasswordConfirm').value='';
+   toast('تم إنشاء الحساب بنجاح');
+  }else{
+   await fbAuth.signInWithEmailAndPassword(email,password);
+   $('accountPassword').value='';
+   if(fbAuth.currentUser){
+    const typedName=$('loginUsername').value.trim();
+    if(typedName&&!fbAuth.currentUser.displayName)await fbAuth.currentUser.updateProfile({displayName:typedName});
+    await persistAccountProfile({displayName:fbAuth.currentUser.displayName||typedName||profileDocCache.displayName||'',email:fbAuth.currentUser.email||email});
+    await loadAccountProfile();
+   }
+   toast('تم تسجيل الدخول واستعادة بيانات الحساب');
+  }
+  $('settings').click();document.querySelector('[data-settings-tab="profile"]').click();
+ }catch(e){setCloudStatus('تعذر إكمال العملية: '+e.message);toast(e.message||'تعذر إكمال العملية')}
+}
 const PROFILE_MEDIA_DB='chat_ai_profile_media_v1';
 function openProfileMediaDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(PROFILE_MEDIA_DB,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('images'))req.result.createObjectStore('images')};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||Error('تعذر فتح التخزين المحلي للصور'))})}
 async function saveLocalProfileImage(kind,file){const db=await openProfileMediaDB();await new Promise((resolve,reject)=>{const tx=db.transaction('images','readwrite');tx.objectStore('images').put(file,kind);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||Error('تعذر حفظ الصورة محليًا'));tx.onabort=()=>reject(tx.error||Error('تم إلغاء حفظ الصورة'))});db.close()}
 async function getLocalProfileImage(kind){const db=await openProfileMediaDB();const blob=await new Promise((resolve,reject)=>{const req=db.transaction('images','readonly').objectStore('images').get(kind);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error||Error('تعذر قراءة الصورة المحلية'))});db.close();return blob}
 async function displayLocalProfileImages(){try{for(const kind of ['avatar','cover']){const blob=await getLocalProfileImage(kind);const img=$(kind==='avatar'?'profileAvatarImage':'profileCoverImage'),wrap=$(kind==='avatar'?'chooseAvatar':'profileCover');if(!img||!wrap)continue;if(blob){const old=img.dataset.localObjectUrl;if(old)URL.revokeObjectURL(old);const url=URL.createObjectURL(blob);img.src=url;img.dataset.localObjectUrl=url;wrap.classList.add('has-image')}else{if(img.dataset.localObjectUrl){URL.revokeObjectURL(img.dataset.localObjectUrl);delete img.dataset.localObjectUrl}img.removeAttribute('src');wrap.classList.remove('has-image')}}}catch(e){setCloudStatus('تعذر قراءة الصور المحفوظة على الجهاز: '+e.message)}}
-function updateProfileView(){const u=fbUser,name=(u&&(u.displayName||profileDocCache.displayName))||'زائر Chat AI';$('profileDisplayName').textContent=name;$('profileEmail').textContent=u?(u.email||'حساب مرتبط'):'لم تسجل الدخول بعد';$('profileAvatarInitial').textContent=(name.trim()[0]||'م').toUpperCase();displayLocalProfileImages();$('profileAccountEmail').value=u?(u.email||''):'';if(u&&!$('profileName').value)$('profileName').value=u.displayName||profileDocCache.displayName||'';if(u&&u.metadata&&u.metadata.creationTime)$('profileCreatedAt').value=new Date(u.metadata.creationTime).toLocaleDateString('ar-SA');if(!u){$('profileCreatedAt').value='—';$('profileCoverImage').removeAttribute('src');$('profileCover').classList.remove('has-image')}}
+function updateProfileView(){
+ const u=fbUser,name=(u&&(u.displayName||profileDocCache.displayName))||'زائر Chat AI';
+ $('profileDisplayName').textContent=name;$('profileEmail').textContent=u?(u.email||'حساب مرتبط'):'';
+ $('profileAvatarInitial').textContent=(name.trim()[0]||'م').toUpperCase();
+ $('profileGuest').classList.toggle('hidden',!!u);$('profileMember').classList.toggle('hidden',!u);
+ $('profileAccountEmail').value=u?(u.email||''):'';
+ if(u&&!$('profileName').value)$('profileName').value=u.displayName||profileDocCache.displayName||'';
+ if(u&&u.metadata&&u.metadata.creationTime)$('profileCreatedAt').value=new Date(u.metadata.creationTime).toLocaleDateString('ar-SA');
+ if(!u){$('profileCreatedAt').value='—';$('profileCoverImage').removeAttribute('src');$('profileCover').classList.remove('has-image')}
+ displayLocalProfileImages();
+}
 async function loadAccountProfile(){if(!fbUser||!fbDb)return;try{const ref=fbDb.collection('users').doc(fbUser.uid).collection('profile').doc('main'),snap=await ref.get(),data=snap.exists?snap.data():{};profileDocCache=data||{};if(data.displayName)$('profileName').value=data.displayName;$('profileCreatedAt').value=data.createdAt?.toDate?data.createdAt.toDate().toLocaleDateString('ar-SA'):data.createdAt?new Date(data.createdAt).toLocaleDateString('ar-SA'):'تم إنشاء الحساب';updateProfileView();await displayLocalProfileImages()}catch(e){setCloudStatus('تعذر تحميل بيانات الملف الشخصي: '+e.message)}}
 async function persistAccountProfile(extra={}){if(!fbUser||!fbDb)throw Error('سجّل الدخول أولاً');const ref=fbDb.collection('users').doc(fbUser.uid).collection('profile').doc('main');const payload={uid:fbUser.uid,email:fbUser.email||'',displayName:fbUser.displayName||$('profileName').value.trim(),createdAt:profileDocCache.createdAt||firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),...extra};await ref.set(payload,{merge:true});profileDocCache={...profileDocCache,...payload}}
 async function moderateCoverImage(file){if(!file||!/^image\/(jpeg|png|webp)$/.test(file.type))throw Error('اختر صورة JPG أو PNG أو WEBP فقط');if(file.size>4*1024*1024)throw Error('حجم صورة الغلاف يجب ألا يتجاوز 4 ميجابايت');const data=await blobBase64(file);const response=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'chat',message:'راجع الصورة المرفقة لغرض صورة غلاف ملف شخصي. افحص وجود العري أو الأعضاء الجنسية أو المحتوى الجنسي الصريح أو الإيحاءات الجنسية الفاضحة أو صور الاعتداء الجنسي. أجب بكلمة واحدة فقط: SAFE إذا كانت مناسبة بوضوح وآمنة، أو BLOCK إذا احتوت أو يحتمل أن تحتوي على أي مما سبق. عند الشك أجب BLOCK. لا تشرح.',system:'أنت نظام فحص سلامة صور. اتبع الطلب بدقة. لا تسمح بأي صورة عارية أو جنسية أو خادشة للحياء. عند الشك ارفض. أخرج SAFE أو BLOCK فقط.',files:[{name:file.name,mimeType:file.type,data}]})});const result=await response.json();if(!response.ok)throw Error(result.error||'تعذر فحص الصورة');const verdict=String(result.answer||'').trim().toUpperCase();if(!/^SAFE\b/.test(verdict))throw Error('تم رفض الصورة لأنها غير مناسبة أو تعذر التأكد من سلامتها. جرّب صورة أخرى.')}
@@ -236,7 +318,7 @@ function safe(t){return escapeHtml(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').repl
 function renderRich(el,text){const source=String(text||''),re=/```([a-zA-Z0-9_+#.-]*)[ \t]*\n?([\s\S]*?)```/g;let pos=0,match,html='',blocks=[];while((match=re.exec(source))!==null){html+=formatMarkdown(source.slice(pos,match.index));const lang=escapeHtml(match[1]||'code'),code=escapeHtml(match[2].replace(/\n$/,''));blocks.push(match[2]);html+='<section class="code-card"><div class="code-head"><span>'+lang+'</span><button type="button" class="copy-code">نسخ الكود</button></div><pre><code>'+code+'</code></pre></section>';pos=re.lastIndex}html+=formatMarkdown(source.slice(pos));el.innerHTML=html;el.querySelectorAll('.copy-code').forEach((button,index)=>{button.onclick=()=>copyText(blocks[index]||'')})}
 function formatMarkdown(source){let t=escapeHtml(String(source||''));t=t.replace(/^### (.+)$/gm,'<h3>$1</h3>').replace(/^## (.+)$/gm,'<h2>$1</h2>').replace(/^# (.+)$/gm,'<h1>$1</h1>');t=t.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/__(.+?)__/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>').replace(/~~(.+?)~~/g,'<del>$1</del>').replace(/`([^`]+)`/g,'<code class="inline-code">$1</code>');t=t.replace(/^&gt;\s?(.*)$/gm,'<blockquote>$1</blockquote>').replace(/^\s*[-*+]\s+(.+)$/gm,'<li>$1</li>').replace(/(<li>.*<\/li>\n?)+/g,'<ul>$&</ul>').replace(/^\s*\d+[.)]\s+(.+)$/gm,'<li>$1</li>');t=t.replace(/\n{2,}/g,'</p><p>').replace(/\n/g,'<br>');return '<p>'+t+'</p>'}
 function retryAssistant(i){let userIndex=i-1;while(userIndex>=0&&S.messages[userIndex].role!=='user')userIndex--;if(userIndex<0){toast('لا توجد رسالة سابقة لإعادة الرد');return}const original=String(S.messages[userIndex].content||''),promptText=original.split('\n📎 ')[0].trim();if(!promptText){toast('لا يمكن إعادة إرسال هذه الرسالة');return}const hadFiles=original.includes('\n📎 ');S.messages=S.messages.slice(0,userIndex);persist();draw();$('prompt').value=promptText;resize();if(hadFiles)toast('سيعاد إرسال النص فقط؛ أرفق الملفات السابقة مجددًا عند الحاجة');send(promptText)}
-function draw(){let box=$('msgs');box.replaceChildren();$('welcome').classList.toggle('hidden',!!S.messages.length);box.classList.toggle('hidden',!S.messages.length);S.messages.forEach((m,i)=>{let a=document.createElement('article');a.className='msg '+(m.role==='user'?'user':'assistant');let av=document.createElement('div');av.className='ava';av.textContent=m.role==='user'?'M':'✦';let body=document.createElement('div');body.className='body';let who=document.createElement('div');who.className='who';who.textContent=m.role==='user'?'أنت':'Chat AI';let b=document.createElement('div');b.className='bubble';renderRich(b,m.content);body.append(who,b);(m.images||[]).forEach(im=>{let img=document.createElement('img');img.className='generated';img.alt='صورة من Chat AI — اضغط للعرض الكامل';img.src='data:'+(im.mimeType||'image/jpeg')+';base64,'+im.data;img.onclick=()=>openImageViewer(im);img.tabIndex=0;img.setAttribute('role','button');body.append(img)});let ac=document.createElement('div');ac.className='actions';if(m.role==='assistant'){let cp=document.createElement('button');cp.textContent='نسخ';cp.onclick=()=>copyText(m.content);let sp=document.createElement('button');sp.textContent='استمع';sp.onclick=()=>speak(m.content);let stop=document.createElement('button');stop.textContent='إيقاف القراءة';stop.onclick=()=>{speechSynthesis.cancel();toast('تم إيقاف القراءة')};let retry=document.createElement('button');retry.textContent='إعادة الرد';retry.onclick=()=>retryAssistant(i);ac.append(cp,sp,stop,retry)}else{let ed=document.createElement('button');ed.textContent='تعديل الرسالة';ed.onclick=()=>editMessage(i);ac.append(ed)}if(ac.childNodes.length)body.append(ac);a.append(av,body);box.append(a)});if(S.busy){let t=document.createElement('div');t.className='msg';t.innerHTML='<div class="ava">✦</div><div class="body"><div class="who">Chat AI</div><div class="typing">● ● ●</div></div>';box.append(t)}requestAnimationFrame(()=>window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'}))}
+function draw(){let box=$('msgs');box.replaceChildren();$('welcome').classList.toggle('hidden',!!S.messages.length);box.classList.toggle('hidden',!S.messages.length);S.messages.forEach((m,i)=>{let a=document.createElement('article');a.className='msg '+(m.role==='user'?'user':'assistant');let av=document.createElement('div');av.className='ava';av.textContent=m.role==='user'?'M':'✦';let body=document.createElement('div');body.className='body';let who=document.createElement('div');who.className='who';who.textContent=m.role==='user'?'أنت':'Chat AI';let b=document.createElement('div');b.className='bubble';renderRich(b,m.content);body.append(who,b);(m.images||[]).forEach(im=>{let img=document.createElement('img');img.className='generated';img.alt='صورة من Chat AI — اضغط للعرض الكامل';img.src='data:'+(im.mimeType||'image/jpeg')+';base64,'+im.data;img.onclick=()=>openImageViewer(im);img.tabIndex=0;img.setAttribute('role','button');body.append(img)});let ac=document.createElement('div');ac.className='actions';if(m.role==='assistant'){let cp=document.createElement('button');cp.textContent='نسخ';cp.onclick=()=>copyText(m.content);let sp=document.createElement('button');sp.textContent='استمع';sp.onclick=()=>speak(m.content);let stop=document.createElement('button');stop.textContent='إيقاف القراءة';stop.onclick=()=>{speechSynthesis.cancel();toast('تم إيقاف القراءة')};let retry=document.createElement('button');retry.textContent='إعادة الرد';retry.onclick=()=>retryAssistant(i);ac.append(cp,sp,stop,retry)}else{let ed=document.createElement('button');ed.textContent='تعديل الرسالة';ed.onclick=()=>editMessage(i);ac.append(ed)}if(ac.childNodes.length)body.append(ac);a.append(av,body);box.append(a)});if(S.busy){let t=document.createElement('div');t.className='msg';t.innerHTML='<div class="ava">✦</div><div class="body"><div class="who">Chat AI</div><div class="typing-label">الرجاء الانتظار</div><div class="typing-dots" aria-label="جارٍ تجهيز الرد"><i></i><i></i><i></i></div></div>';box.append(t)}requestAnimationFrame(()=>window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'}))}
 function extract(d){if(typeof d==='string')return d;if(d&&typeof d==='object'){for(let k of ['reply','response','answer','message','text','output','content']){let v=d[k];if(typeof v==='string'&&v.trim())return v;if(v&&typeof v==='object'){let n=extract(v);if(n)return n}}if(d.choices?.[0])return d.choices[0].message?.content||d.choices[0].text||'';if(d.candidates?.[0])return(d.candidates[0].content?.parts||[]).map(x=>x.text||'').join('\n')}return''}
 async function toBase64(file){return new Promise((resolve,reject)=>{let r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]||'');r.onerror=reject;r.readAsDataURL(file)})}
 function showFiles(){let box=$('filechips');box.replaceChildren();S.files.forEach((f,i)=>{let b=document.createElement('button');b.className='filechip';b.textContent='× '+f.name;b.title='إزالة المرفق';b.onclick=()=>{S.files.splice(i,1);showFiles()};box.append(b)})}
@@ -274,7 +356,14 @@ document.querySelectorAll('[data-platform]').forEach(b=>b.onclick=()=>{let q=$('
 $('closeAppSearch').onclick=()=>$('appSearchModal').classList.remove('open');document.addEventListener('click',e=>{if(!e.target.closest('.compose'))closeComposerMenus()});document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeComposerMenus();$('appSearchModal').classList.remove('open')}});$('appSearchModal').onclick=e=>{if(e.target===$('appSearchModal'))$('appSearchModal').classList.remove('open')};
 $('expandPrompt').onclick=()=>{$('composeBox').classList.toggle('expanded');$('expandPrompt').style.color=$('composeBox').classList.contains('expanded')?'var(--v)':'';$('prompt').focus()};
 document.querySelectorAll('[data-settings-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-settings-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('[data-settings-page]').forEach(x=>x.classList.toggle('active',x.dataset.settingsPage===b.dataset.settingsTab))});
-document.querySelectorAll('[data-auth-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-auth-tab]').forEach(x=>x.classList.toggle('active',x===b));let reg=b.dataset.authTab==='register';$('accountLogin').classList.toggle('hidden',reg);$('accountRegister').classList.toggle('hidden',!reg)});
+function showAuthCard(kind){$('authLoginCard').classList.toggle('hidden',kind!=='login');$('authRegisterCard').classList.toggle('hidden',kind!=='register');}
+function openAuthCard(kind){$('settings').click();document.querySelector('[data-settings-tab="account"]').click();showAuthCard(kind)}
+$('profileGoLogin').onclick=()=>openAuthCard('login');$('profileGoRegister').onclick=()=>openAuthCard('register');
+$('openRegisterCard').onclick=()=>showAuthCard('register');$('openLoginCard').onclick=()=>showAuthCard('login');
+function previewRegisterImage(input,img,placeholder){const file=input.files?.[0];if(!file)return;if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>4*1024*1024){toast('اختر صورة JPG أو PNG أو WEBP بحجم لا يتجاوز 4 ميجابايت');input.value='';return}const old=img.dataset.previewUrl;if(old)URL.revokeObjectURL(old);const url=URL.createObjectURL(file);img.src=url;img.dataset.previewUrl=url;img.style.display='block';placeholder.style.display='none'}
+$('registerAvatarPick').onclick=()=>$('registerAvatarInput').click();$('registerAvatarButton').onclick=()=>$('registerAvatarInput').click();
+$('registerAvatarInput').onchange=()=>previewRegisterImage($('registerAvatarInput'),$('registerAvatarPreview'),$('registerAvatarPlaceholder'));
+$('registerCoverInput').onchange=()=>{$('registerCoverName').textContent=$('registerCoverInput').files?.[0]?.name||'لم يتم اختيار غلاف'};
 $('saveProfile').onclick=saveProfile;$('chooseCover').onclick=()=>$('coverInput').click();$('chooseAvatar').onclick=()=>$('avatarInput').click();$('chooseAvatarText').onclick=()=>$('avatarInput').click();$('coverInput').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{await uploadProfileImage(file,'cover')}catch(err){$('coverStatus').textContent=err.message;toast(err.message)}finally{e.target.value=''}};$('avatarInput').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{await uploadProfileImage(file,'avatar')}catch(err){toast(err.message)}finally{e.target.value=''}};$('googleAuth').onclick=()=>socialLogin('google');$('facebookAuth').onclick=()=>socialLogin('facebook');$('instagramAuth').onclick=()=>toast('تسجيل Instagram يحتاج إعداد OAuth وخادم وسيط آمن؛ لم أضع زرًا وهميًا لتسجيل الدخول.');
 $('privacySaveHistory').checked=localStorage.getItem('chat_ai_save_history')!=='false';$('privacyCloudSync').checked=localStorage.getItem('chat_ai_cloud_sync')!=='false';
 $('privacySaveHistory').onchange=e=>{localStorage.setItem('chat_ai_save_history',String(e.target.checked));if(!e.target.checked){localStorage.removeItem(KEY);toast('تم إيقاف حفظ المحادثات المحلية')}else{save();toast('تم تفعيل حفظ المحادثات')}};$('privacyCloudSync').onchange=e=>{localStorage.setItem('chat_ai_cloud_sync',String(e.target.checked));toast(e.target.checked?'تم تفعيل المزامنة السحابية':'تم إيقاف المزامنة السحابية')};
