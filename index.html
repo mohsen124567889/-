@@ -188,6 +188,65 @@
  .settings-nav button:after{content:none}
  .settings-content{order:1;padding:22px 24px}
 }
+
+/* Chat AI 5.1 — reference-matched settings home */
+#modal{background:#030916}
+.settings-shell{background:linear-gradient(180deg,#050b19 0%,#030815 100%);color:#f5f8ff}
+.settings-head{padding:calc(18px + env(safe-area-inset-top)) 22px 12px;border:0;background:transparent}
+.settings-head b{font-size:27px;letter-spacing:-.4px}
+.settings-head small{display:none}
+.settings-head button{background:#111c31;border-color:#293c60;color:#c9dcf7}
+.settings-search-wrap{height:54px;flex-basis:54px;margin:8px 20px 17px;border:1px solid #33466e;border-radius:17px;background:linear-gradient(120deg,#111c32,#0d172b);box-shadow:inset 0 1px 0 #ffffff08}
+.settings-search-wrap span{font-size:0}
+.settings-search-wrap span:before{content:"⌕";font-size:27px;color:#a8c7f5}
+.settings-search-wrap input{font-size:14px}
+.settings-layout{display:block;min-height:0;height:calc(100dvh - 145px);overflow:hidden}
+.settings-nav{display:none!important}
+.settings-content{height:100%;padding:8px 20px calc(25px + env(safe-area-inset-bottom));overflow:auto;scrollbar-width:none}
+.settings-content::-webkit-scrollbar{display:none}
+.settings-overview{display:block;padding:0 0 12px}
+.settings-profile-glow{min-height:122px;display:flex;align-items:center;gap:13px;padding:17px 16px;margin:1px 0 28px;border:1.5px solid #54bfff;border-radius:24px;background:radial-gradient(ellipse at 50% 0%,#142b4a 0,#081326 72%);box-shadow:0 0 8px #36aaffaa,0 0 25px #158bff40,inset 0 0 22px #1b74c31b}
+.settings-overview-avatar{width:66px;height:66px;flex:none;border:2px solid #429eea;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#1c477b,#112a51);color:#86c9ff;font-size:39px;position:relative}
+.settings-overview-avatar i{position:absolute;width:15px;height:15px;right:0;bottom:0;border:2px solid #071020;border-radius:50%;background:#10cf78}
+.settings-overview-user{min-width:0;flex:1;display:grid;gap:7px}
+.settings-overview-user b{font-size:18px;font-weight:850;color:#f5f8ff}
+.settings-overview-user small{font-size:13px;color:#a7b6d1}
+.settings-edit-profile{flex:none!important;display:flex;align-items:center;gap:8px;margin:0!important;padding:10px 14px!important;border:1px solid #277bc0!important;border-radius:16px!important;background:#0b1b32!important;color:#eef7ff!important;font-size:13px!important}
+.settings-group-title{position:relative;margin:25px 0 12px;padding-right:12px;font-size:17px;font-weight:850;color:#f3f6ff}
+.settings-group-title:before{content:"";position:absolute;right:0;top:2px;width:5px;height:25px;border-radius:6px;background:#28a9ff;box-shadow:0 0 12px #159bff80}
+.settings-group-card{overflow:hidden;border:1px solid #29395e;border-radius:23px;background:linear-gradient(145deg,#101a30,#0a1224);box-shadow:0 8px 25px #0004}
+.settings-overview-row{width:100%;min-height:70px;display:flex;align-items:center;gap:14px;padding:12px 17px!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:#f4f7ff!important;text-align:right;font-size:16px!important}
+.settings-overview-row+.settings-overview-row{border-top:1px solid #26334f!important}
+.settings-row-icon{width:35px;height:35px;flex:none;display:grid;place-items:center;font-size:25px;font-weight:800}
+.settings-row-icon.user{color:#4daeff}.settings-row-icon.gear{color:#13cce5}.settings-row-icon.shield{color:#a45cff}.settings-row-icon.keys{color:#65c5ff}.settings-row-icon.sun{color:#ffd329;font-size:31px}.settings-row-icon.book{color:#65baff}.settings-row-icon.help{color:#ff527f;border:2px solid #ff527f;border-radius:50%;font-size:20px}
+.settings-row-label{flex:1;display:grid;gap:4px;font-weight:700}
+.settings-row-label small{font-size:12px;color:#9aa9c4;font-weight:500}
+.settings-chevron{font-size:31px;line-height:1;color:#9fb2d4;transform:scaleX(.85)}
+.appearance-overview-row{cursor:default}
+.settings-toggle{width:53px;height:30px;position:relative;flex:none}
+.settings-toggle input{position:absolute;opacity:0;width:1px;height:1px}
+.settings-toggle i{position:absolute;inset:0;border-radius:30px;background:#35415a;transition:.2s}
+.settings-toggle i:after{content:"";position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#eaf3ff;transition:.2s;box-shadow:0 1px 4px #0005}
+.settings-toggle input:checked+i{background:#08c979}
+.settings-toggle input:checked+i:after{right:26px}
+.settings-login-glow{width:100%;min-height:66px;margin:27px 0 8px!important;border:1.5px solid #4db8ff!important;border-radius:22px!important;background:linear-gradient(110deg,#0b1930,#0a1428)!important;color:#f5f9ff!important;font-size:20px!important;font-weight:850!important;box-shadow:0 0 8px #39aaffaa,0 0 24px #168bff45,inset 0 0 20px #2676c31b}
+.settings-login-glow span{font-size:27px;margin-left:10px}
+.settings-overview-back{display:none;width:100%;margin:0 0 17px!important;text-align:right;border:1px solid #30466b!important;border-radius:13px!important;background:#101d34!important;color:#cde4ff!important}
+.settings-overview-back.visible{display:block}
+.settings-overview.hidden{display:none}
+.settings-page{padding:4px 0 24px}
+.settings-page h3{font-size:20px;color:#f4f8ff}
+.settings-page>p{color:#a5b5cf;font-size:13px}
+.settings-page button,.setting-field input,.setting-field select{border-radius:13px}
+.settings-page .setting-switch,.settings-page .permission-row{border-color:#29395e}
+.settings-page .setting-switch input{accent-color:#08c979}
+.settings-page .profile-summary,.settings-page .about-card,.settings-page .auth-card,.settings-page .guest-profile-card,.settings-page .account-profile-card{background:#101b30;border-color:#29395e;border-radius:18px}
+.settings-page .profile-avatar{border-radius:50%}
+.settings-page .settings-primary{background:linear-gradient(135deg,#1c9fe9,#1675c7)}
+.settings-page .settings-danger{background:#733348}
+@media(min-width:761px){.settings-shell{width:min(560px,100%);height:min(900px,100dvh);max-height:100dvh;margin:auto;border:1px solid #263858;border-radius:25px;overflow:hidden}.settings-layout{height:calc(min(900px,100dvh) - 145px)}.settings-head{padding-top:24px}}
+@media(max-width:390px){.settings-content{padding-right:15px;padding-left:15px}.settings-profile-glow{padding:14px 12px;gap:10px}.settings-overview-user b{font-size:16px}.settings-edit-profile{padding:9px 10px!important}.settings-overview-row{min-height:65px;font-size:15px!important}}
+
 </style></head><body>
 <div class="app"><aside class="side" id="side"><div class="brand"><div class="mark">✧</div><div><b>Chat AI</b><small>ذكاء يصنع الفرق</small></div></div><button class="new" id="new">＋ محادثة جديدة</button><div class="label">المشاريع والمحادثات</div><input id="projectSearch" class="project-search" type="search" placeholder="ابحث عن مشروع أو محادثة..." aria-label="البحث في المشاريع"><div class="history" id="history"></div><div class="profile">◉ مساحة Chat AI<small>مساعدك الذكي الشخصي</small></div></aside><div class="shade" id="shade" style="display:none"></div>
 <main class="main"><header class="top"><div class="topL"><button class="icon menu" id="menu">☰</button><div class="pill"><span class="dot"></span>Chat AI 5.1 · مساعدك الذكي</div></div><div class="topR"><button class="icon" id="fresh" title="محادثة جديدة">＋</button><button class="icon" id="supportOpen" title="الدعم والمساعدة" aria-label="الدعم والمساعدة">ⓘ</button><button class="icon" id="settings" title="الإعدادات">⚙</button></div></header>
@@ -269,6 +328,31 @@
     <button data-settings-tab="account">⇄ تسجيل الدخول</button>
    </nav>
    <div class="settings-content">
+    <section class="settings-overview" id="settingsOverview">
+     <div class="settings-profile-glow" id="settingsOverviewProfile">
+      <div class="settings-overview-avatar"><span>♙</span><i></i></div>
+      <div class="settings-overview-user"><b id="settingsOverviewName">اسم المستخدم</b><small>الملف الشخصي</small></div>
+      <button type="button" class="settings-edit-profile" data-open-settings="profile">✎ <span>تعديل</span></button>
+     </div>
+     <h4 class="settings-group-title">إعدادات الحساب</h4>
+     <div class="settings-group-card">
+      <button class="settings-overview-row" type="button" data-open-settings="profile"><span class="settings-row-icon user">♙</span><span class="settings-row-label">الملف الشخصي</span><span class="settings-chevron">‹</span></button>
+      <button class="settings-overview-row" type="button" data-open-settings="general"><span class="settings-row-icon gear">⚙</span><span class="settings-row-label">عام</span><span class="settings-chevron">‹</span></button>
+      <button class="settings-overview-row" type="button" data-open-settings="privacy"><span class="settings-row-icon shield">♢</span><span class="settings-row-label">الخصوصية</span><span class="settings-chevron">‹</span></button>
+     </div>
+     <h4 class="settings-group-title">التطبيق والتفضيلات</h4>
+     <div class="settings-group-card">
+      <button class="settings-overview-row" type="button" data-open-settings="permissions"><span class="settings-row-icon keys">⚿</span><span class="settings-row-label">الأذونات</span><span class="settings-chevron">‹</span></button>
+      <div class="settings-overview-row appearance-overview-row"><span class="settings-row-icon sun">☼</span><span class="settings-row-label">المظهر<small>الوضع الداكن</small></span><label class="settings-toggle" aria-label="تفعيل الوضع الداكن"><input id="overviewDarkToggle" type="checkbox" checked><i></i></label></div>
+      <button class="settings-overview-row" type="button" data-open-settings="about"><span class="settings-row-icon book">▤</span><span class="settings-row-label">معرفة المزيد</span><span class="settings-chevron">‹</span></button>
+     </div>
+     <h4 class="settings-group-title">المساعدة والتواصل</h4>
+     <div class="settings-group-card">
+      <button class="settings-overview-row" type="button" data-open-settings="support"><span class="settings-row-icon help">?</span><span class="settings-row-label">الدعم والمساعدة</span><span class="settings-chevron">‹</span></button>
+     </div>
+     <button type="button" class="settings-login-glow" data-open-settings="account"><span>⇥</span> تسجيل الدخول</button>
+    </section>
+    <button type="button" class="settings-overview-back" id="settingsOverviewBack">‹ رجوع إلى الإعدادات</button>
     <section class="settings-page active" data-settings-page="profile">
  <div id="profileGuest" class="guest-profile-card">
   <div class="guest-profile-mark">✦</div><h3>الملف الشخصي</h3>
@@ -578,5 +662,29 @@ load();fresh();updateProfileView();initFirebase();localStorage.removeItem('chat_
 
 /* Search within settings categories */
 (()=>{const box=document.getElementById('settingsSearch');if(!box)return;box.addEventListener('input',()=>{const q=box.value.trim().toLocaleLowerCase('ar');document.querySelectorAll('[data-settings-tab]').forEach(btn=>{btn.style.display=!q||btn.textContent.toLocaleLowerCase('ar').includes(q)?'':'none'});});})();
+
+/* Settings overview navigation and live appearance toggle */
+(()=>{
+ const modal=document.getElementById('modal'), overview=document.getElementById('settingsOverview'), back=document.getElementById('settingsOverviewBack');
+ if(!overview||!back)return;
+ const tabs=[...document.querySelectorAll('[data-settings-tab]')], pages=[...document.querySelectorAll('[data-settings-page]')];
+ function openPage(key){const tab=tabs.find(x=>x.dataset.settingsTab===key);if(!tab)return;overview.classList.add('hidden');back.classList.add('visible');tabs.forEach(x=>x.classList.toggle('active',x===tab));pages.forEach(x=>x.classList.toggle('active',x.dataset.settingsPage===key));}
+ function openOverview(){overview.classList.remove('hidden');back.classList.remove('visible');pages.forEach(x=>x.classList.remove('active'));tabs.forEach(x=>x.classList.remove('active'));const p=document.querySelector('[data-settings-page="profile"]');if(p)p.classList.add('active');}
+ document.querySelectorAll('[data-open-settings]').forEach(b=>b.addEventListener('click',()=>openPage(b.dataset.openSettings)));
+ back.addEventListener('click',openOverview);
+ tabs.forEach(t=>t.addEventListener('click',()=>{overview.classList.add('hidden');back.classList.add('visible')}));
+ const search=document.getElementById('settingsSearch');
+ if(search)search.addEventListener('input',()=>{const q=search.value.trim().toLocaleLowerCase('ar');overview.querySelectorAll('.settings-overview-row,.settings-group-title,.settings-edit-profile,.settings-login-glow').forEach(el=>{const hit=!q||el.textContent.toLocaleLowerCase('ar').includes(q);el.style.display=hit?'':'none'});});
+ const toggle=document.getElementById('overviewDarkToggle'), select=document.getElementById('themeMode');
+ function syncTheme(){const dark=(localStorage.getItem('chat_ai_theme')||'dark')==='dark';if(toggle)toggle.checked=dark;}
+ if(toggle)toggle.addEventListener('change',()=>{const mode=toggle.checked?'dark':'light';localStorage.setItem('chat_ai_theme',mode);if(select)select.value=mode;document.body.classList.toggle('light-theme',mode==='light');});
+ if(select)select.addEventListener('change',syncTheme);
+ const name=document.getElementById('settingsOverviewName'),display=document.getElementById('profileDisplayName');
+ if(name&&display){const update=()=>{const v=display.textContent.trim();name.textContent=v&&v!=='مستخدم Chat AI'?v:'اسم المستخدم'};new MutationObserver(update).observe(display,{childList:true,subtree:true,characterData:true});update();}
+ const originalOpen=window.__chatAiSettingsOpen;
+ document.getElementById('settings').addEventListener('click',()=>{openOverview();syncTheme();if(search){search.value='';search.dispatchEvent(new Event('input'));}});
+ document.getElementById('settingsOverview').addEventListener('click',()=>{});
+})();
+
 </script><!-- Chat AI account/profile redesign build -->
 </body></html>
