@@ -41,9 +41,9 @@ jobs:
           inline = [script for script in scripts if script.strip()]
           if not inline:
               raise SystemExit('No inline application script found')
-          Path('/tmp/chat-ai-inline.js').write_text('\\n;\\n'.join(inline), encoding='utf-8')
-          ids = set(re.findall(r'\\bid=["\\']([^"\\']+)', html))
-          refs = set(re.findall(r"""\\$\\(['"]([^'"]+)['"]\\)""", html))
+          Path('/tmp/chat-ai-inline.js').write_text('\n;\n'.join(inline), encoding='utf-8')
+          ids = set(re.findall(r'\bid=["\\']([^"\\']+)', html))
+          refs = set(re.findall(r"""\$\(['"]([^'"]+)['"]\)""", html))
           missing = sorted(refs - ids)
           if missing:
               raise SystemExit('Missing DOM ids referenced by app: ' + ', '.join(missing))
