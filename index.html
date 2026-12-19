@@ -293,6 +293,15 @@ button{transition:background .18s,border-color .18s,transform .18s,box-shadow .1
 
 
 
+
+/* Remove the duplicate lower profile card; show the same avatar in the top settings card */
+#profileMember .profile-simple-card{display:none!important}
+.settings-overview-avatar{overflow:hidden!important;isolation:isolate}
+.settings-overview-avatar img{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;border-radius:50%;z-index:1}
+.settings-overview-avatar #settingsOverviewAvatarFallback{position:relative;z-index:0}
+.settings-overview-avatar:has(img[style*="display: block"]) #settingsOverviewAvatarFallback{display:none}
+.settings-overview-avatar i{z-index:2}
+
 /* Profile header and Google sign-in options */
 .profile-simple-card.profile-top-row{width:100%;max-width:680px;min-height:0;margin:0 auto 18px;padding:16px 18px;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;text-align:right;border-radius:18px;background:linear-gradient(135deg,#1b1d30,#111321);}
 #profileMember .profile-top-row #chooseAvatar{width:82px!important;height:82px!important;min-width:82px!important;min-height:82px!important;max-width:82px!important;max-height:82px!important;flex:0 0 82px!important;overflow:hidden!important;border-radius:50%!important;clip-path:circle(50%)!important;}
@@ -398,7 +407,7 @@ button{transition:background .18s,border-color .18s,transform .18s,box-shadow .1
    <div class="settings-content">
     <section class="settings-overview" id="settingsOverview">
      <div class="settings-profile-glow" id="settingsOverviewProfile">
-      <div class="settings-overview-avatar"><span>♙</span><i></i></div>
+      <div class="settings-overview-avatar" id="settingsOverviewAvatar"><img id="settingsOverviewAvatarImage" alt="الصورة الشخصية"><span id="settingsOverviewAvatarFallback">♙</span><i></i></div>
       <div class="settings-overview-user"><b id="settingsOverviewName">اسم المستخدم</b><small>الملف الشخصي</small></div>
       <button type="button" class="settings-edit-profile" data-open-settings="profile">✎ <span>تعديل</span></button>
      </div>
@@ -775,6 +784,8 @@ load();fresh();updateProfileView();initFirebase();localStorage.removeItem('chat_
  function syncTheme(){const dark=(localStorage.getItem('chat_ai_theme')||'dark')==='dark';if(toggle)toggle.checked=dark;}
  if(toggle)toggle.addEventListener('change',()=>{const mode=toggle.checked?'dark':'light';localStorage.setItem('chat_ai_theme',mode);if(select)select.value=mode;document.body.classList.toggle('light-theme',mode==='light');});
  if(select)select.addEventListener('change',syncTheme);
+ const overviewAvatar=document.getElementById('settingsOverviewAvatarImage'),profileAvatar=document.getElementById('profileAvatarImage'),overviewFallback=document.getElementById('settingsOverviewAvatarFallback');
+ if(overviewAvatar&&profileAvatar){const syncAvatar=()=>{const src=profileAvatar.getAttribute('src')||'';if(src){overviewAvatar.src=src;overviewAvatar.style.display='block';if(overviewFallback)overviewFallback.style.display='none';}else{overviewAvatar.removeAttribute('src');overviewAvatar.style.display='none';if(overviewFallback)overviewFallback.style.display='';}};new MutationObserver(syncAvatar).observe(profileAvatar,{attributes:true,attributeFilter:['src','class']});syncAvatar();}
  const name=document.getElementById('settingsOverviewName'),display=document.getElementById('profileDisplayName');
  if(name&&display){const update=()=>{const v=display.textContent.trim();name.textContent=v&&v!=='مستخدم Chat AI'?v:'اسم المستخدم'};new MutationObserver(update).observe(display,{childList:true,subtree:true,characterData:true});update();}
  const originalOpen=window.__chatAiSettingsOpen;
