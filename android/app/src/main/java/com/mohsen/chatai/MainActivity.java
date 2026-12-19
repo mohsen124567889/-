@@ -12,6 +12,9 @@ import android.os.Build;
 import android.os.Bundle;
 import android.provider.MediaStore;
 import android.speech.tts.TextToSpeech;
+import android.speech.SpeechRecognizer;
+import android.speech.RecognizerIntent;
+import android.speech.RecognitionListener;
 import android.speech.tts.UtteranceProgressListener;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
@@ -45,6 +48,8 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> fileCallback;
     private PermissionRequest pendingWebPermission;
     private TextToSpeech textToSpeech;
+    private SpeechRecognizer speechRecognizer;
+    private boolean pendingNativeSpeechPermission = false;
     private boolean ttsReady = false;
     private boolean ttsFailed = false;
     private String pendingSpeech;
@@ -159,6 +164,12 @@ public class MainActivity extends Activity {
             });
             return true;
         }
+        @JavascriptInterface public void startListening() {
+            runOnUiThread(() -> startNativeSpeechRecognition());
+        }
+        @JavascriptInterface public void stopListening() {
+            runOnUiThread(() -> stopNativeSpeechRecognition());
+        }
         @JavascriptInterface public boolean isNativeTtsAvailable() {
             return ttsReady && !ttsFailed;
         }
@@ -205,6 +216,84 @@ public class MainActivity extends Activity {
         }
     }
 
+
+    private void startNativeSpeechRecognition() {
+        if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            pendingNativeSpeechPermission = true;
+            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, AUDIO_PERMISSION_REQUEST);
+            return;
+        }
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+            notifyNativeRecognitionError("خدمة التعرف على الكلام غير متاحة. ثبّت تطبيق Google للتعرّف على الكلام أو حدّثه.");
+            return;
+        }
+        stopNativeSpeechRecognition();
+        try {
+            speechRecognizer = SpeechRecognizer.createSpeechRecognizer(this);
+            speechRecognizer.setRecognitionListener(new RecognitionListener() {
+                @Override public void onReadyForSpeech(Bundle params) { }
+                @Override public void onBeginningOfSpeech() { }
+                @Override public void onRmsChanged(float rmsdB) { }
+                @Override public void onBufferReceived(byte[] buffer) { }
+                @Override public void onEndOfSpeech() { }
+                @Override public void onError(int error) {
+                    stopNativeSpeechRecognition();
+                    notifyNativeRecognitionError(speechErrorMessage(error));
+                }
+                @Override public void onResults(Bundle results) {
+                    java.util.ArrayList<String> matches = results == null ? null : results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                    String spoken = matches == null || matches.isEmpty() ? "" : matches.get(0);
+                    stopNativeSpeechRecognition();
+                    if (spoken.trim().isEmpty()) notifyNativeRecognitionError("لم أسمع كلاماً واضحاً، حاول مرة أخرى.");
+                    else notifyNativeRecognitionResult(spoken);
+                }
+                @Override public void onPartialResults(Bundle partialResults) { }
+                @Override public void onEvent(int eventType, Bundle params) { }
+            });
+            Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ar-SA");
+            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "ar-SA");
+            intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+            intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+            speechRecognizer.startListening(intent);
+        } catch (Exception e) {
+            stopNativeSpeechRecognition();
+            notifyNativeRecognitionError("تعذر تشغيل الميكروفون: " + e.getMessage());
+        }
+    }
+
+    private String speechErrorMessage(int error) {
+        switch (error) {
+            case SpeechRecognizer.ERROR_AUDIO: return "تعذر استقبال صوت الميكروفون.";
+            case SpeechRecognizer.ERROR_CLIENT: return "توقفت خدمة التعرف على الكلام. حاول مجدداً.";
+            case SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS: return "إذن الميكروفون غير متاح. فعّله من إعدادات التطبيق.";
+            case SpeechRecognizer.ERROR_NETWORK: case SpeechRecognizer.ERROR_NETWORK_TIMEOUT: return "تحقق من اتصال الإنترنت وخدمة التعرف على الكلام.";
+            case SpeechRecognizer.ERROR_NO_MATCH: case SpeechRecognizer.ERROR_SPEECH_TIMEOUT: return "لم أسمع كلاماً واضحاً، حاول مرة أخرى.";
+            case SpeechRecognizer.ERROR_RECOGNIZER_BUSY: return "الميكروفون مشغول؛ انتظر لحظة ثم تحدث.";
+            default: return "تعذر التعرف على الكلام. حاول مرة أخرى.";
+        }
+    }
+
+    private void stopNativeSpeechRecognition() {
+        if (speechRecognizer != null) {
+            try { speechRecognizer.cancel(); } catch (Exception ignored) { }
+            try { speechRecognizer.destroy(); } catch (Exception ignored) { }
+            speechRecognizer = null;
+        }
+    }
+
+    private void notifyNativeRecognitionResult(String text) {
+        if (web == null) return;
+        String js = "window.onNativeRecognitionResult && window.onNativeRecognitionResult(" + JSONObject.quote(text) + ")";
+        runOnUiThread(() -> { if (web != null) web.evaluateJavascript(js, null); });
+    }
+
+    private void notifyNativeRecognitionError(String message) {
+        if (web == null) return;
+        String js = "window.onNativeRecognitionError && window.onNativeRecognitionError(" + JSONObject.quote(message) + ")";
+        runOnUiThread(() -> { if (web != null) web.evaluateJavascript(js, null); });
+    }
 
     private void initializeTextToSpeech() {
         textToSpeech = new TextToSpeech(this, status -> {
@@ -341,6 +430,12 @@ public class MainActivity extends Activity {
 
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == AUDIO_PERMISSION_REQUEST && pendingNativeSpeechPermission) {
+            pendingNativeSpeechPermission = false;
+            boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            if (granted) startNativeSpeechRecognition();
+            else notifyNativeRecognitionError("إذن الميكروفون مرفوض. فعّله من إعدادات التطبيق.");
+        }
         if ((requestCode == AUDIO_PERMISSION_REQUEST || requestCode == CAMERA_PERMISSION_REQUEST) && pendingWebPermission != null) {
             boolean allGranted = grantResults.length > 0;
             for (int result : grantResults) if (result != PackageManager.PERMISSION_GRANTED) allGranted = false;
@@ -360,6 +455,7 @@ public class MainActivity extends Activity {
     }
     @Override protected void onDestroy() {
         if (fileCallback != null) { fileCallback.onReceiveValue(null); fileCallback = null; }
+        stopNativeSpeechRecognition();
         if (web != null) { web.destroy(); web = null; }
         if (textToSpeech != null) { textToSpeech.stop(); textToSpeech.shutdown(); textToSpeech = null; }
         super.onDestroy();
