@@ -286,6 +286,16 @@ button{transition:background .18s,border-color .18s,transform .18s,box-shadow .1
 .light-theme .project-title{color:#29243a}.light-theme .project-preview{color:#777186}
 @media(max-width:760px){.code-head{flex-wrap:wrap;gap:8px}.code-head-actions{flex-wrap:wrap}}
 
+
+/* Minimal profile page: avatar, display name and edit only */
+.profile-simple-card{width:min(460px,100%);min-height:230px;margin:18px auto 0;padding:34px 22px 28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:17px;border:1px solid #39334f;border-radius:24px;background:radial-gradient(ellipse at 50% 0%,#29213f 0,#171827 58%,#111321 100%);box-shadow:0 18px 48px #0004;text-align:center}
+.profile-simple-card #chooseAvatar{width:104px;height:104px;min-width:104px;min-height:104px;border:3px solid #b5a1ff;box-shadow:0 0 0 7px #9b83ff18,0 10px 32px #0005}
+.profile-simple-card #chooseAvatar .avatar-edit-mark{display:none!important}
+.profile-simple-name{max-width:100%;font-size:20px;font-weight:850;color:var(--txt);overflow-wrap:anywhere}
+.profile-simple-edit{min-width:116px;min-height:42px;padding:9px 20px!important;border:1px solid #7762bd!important;border-radius:13px!important;background:linear-gradient(135deg,#30264b,#211d36)!important;color:#eee8ff!important;font-size:13px!important;font-weight:750}
+.profile-simple-edit:active{transform:scale(.97)}
+.light-theme .profile-simple-card{background:linear-gradient(145deg,#fff,#f2effa);border-color:#ddd6ef}.light-theme .profile-simple-name{color:#211d31}.light-theme .profile-simple-edit{background:#eee9fb!important;color:#44366e!important}
+@media(max-width:420px){.profile-simple-card{min-height:215px;padding:28px 16px}.profile-simple-card #chooseAvatar{width:94px;height:94px;min-width:94px;min-height:94px}}
 </style></head><body>
 <div class="app"><aside class="side" id="side"><div class="brand"><div class="mark">✧</div><div><b>Chat AI</b><small>ذكاء يصنع الفرق</small></div></div><button class="new" id="new">＋ محادثة جديدة</button><div class="label">المشاريع والمحادثات</div><input id="projectSearch" class="project-search" type="search" placeholder="ابحث عن مشروع أو محادثة..." aria-label="البحث في المشاريع"><div class="history" id="history"></div><div class="profile">◉ مساحة Chat AI<small>مساعدك الذكي الشخصي</small></div></aside><div class="shade" id="shade" style="display:none"></div>
 <main class="main"><header class="top"><div class="topL"><button class="icon menu" id="menu">☰</button><div class="pill"><span class="dot"></span>Chat AI 5.1 · مساعدك الذكي</div></div><div class="topR"><button class="icon" id="fresh" title="محادثة جديدة">＋</button><button class="icon" id="supportOpen" title="الدعم والمساعدة" aria-label="الدعم والمساعدة">ⓘ</button><button class="icon" id="settings" title="الإعدادات">⚙</button></div></header>
@@ -399,15 +409,13 @@ button{transition:background .18s,border-color .18s,transform .18s,box-shadow .1
   <div class="guest-profile-actions"><button type="button" id="profileGoLogin" class="settings-primary">تسجيل الدخول</button><button type="button" id="profileGoRegister" class="settings-secondary">إنشاء حساب</button></div>
  </div>
  <div id="profileMember" class="hidden">
-  <div class="profile-cover profile-cover-member" id="profileCover"><img id="profileCoverImage" alt="صورة غلاف الملف الشخصي"><span class="profile-cover-label">غلاف الملف الشخصي</span><button type="button" id="chooseCover" class="cover-edit-button">✎ تعديل الغلاف</button></div>
-  <input id="coverInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-  <div class="account-profile-card member-profile-card">
-   <button type="button" class="profile-avatar account-avatar" id="chooseAvatar" aria-label="تغيير صورة الملف الشخصي"><img id="profileAvatarImage" alt="صورة الملف الشخصي"><span id="profileAvatarInitial">م</span><span class="avatar-edit-mark">✎</span></button>
-   <div class="account-profile-info"><b id="profileDisplayName">مستخدم Chat AI</b><small id="profileEmail"></small></div>
-   <button type="button" id="accountLogout" class="account-logout"><span>↪</span> تسجيل الخروج</button>
+  <div class="profile-simple-card">
+   <button type="button" class="profile-avatar account-avatar" id="chooseAvatar" aria-label="تغيير صورة الملف الشخصي"><img id="profileAvatarImage" alt="صورة الملف الشخصي"><span id="profileAvatarInitial">م</span></button>
+   <b class="profile-simple-name" id="profileDisplayName">مستخدم Chat AI</b>
+   <button type="button" class="profile-simple-edit" id="editProfileAvatar">✎ تعديل</button>
   </div>
   <input id="avatarInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-  <p class="auth-note" id="coverStatus">يمكنك تعديل صورة الغلاف وصورة الحساب في أي وقت.</p>
+  <div class="hidden" aria-hidden="true"><div id="profileCover"><img id="profileCoverImage" alt=""><span class="profile-cover-label"></span><button type="button" id="chooseCover">تعديل</button></div><input id="coverInput" type="file" accept="image/jpeg,image/png,image/webp"><span id="coverStatus"></span></div>
  </div>
  <div class="hidden" aria-hidden="true">
   <input id="profileName" type="text"><input id="profileAccountEmail" type="email"><input id="profileCreatedAt" type="text"><button id="saveProfile" type="button">حفظ</button><button id="chooseAvatarText" type="button">تغيير الصورة</button>
@@ -760,8 +768,8 @@ load();fresh();updateProfileView();initFirebase();localStorage.removeItem('chat_
  if(fresh){fresh.innerHTML=svg('<rect x="4" y="3" width="15" height="18" rx="3"/><path d="m9 15 7-7 2 2-7 7-3 1z"/>');fresh.setAttribute('aria-label','محادثة جديدة');fresh.title='محادثة جديدة'}
  if(sideNew)sideNew.innerHTML=svg('<rect x="3" y="4" width="17" height="16" rx="3"/><path d="m9 15 7-7 2 2-7 7-3 1z"/>')+'<span>محادثة جديدة</span>';
  if(support){support.innerHTML=svg('<circle cx="12" cy="7" r="3"/><path d="M5 20v-1a7 7 0 0 1 14 0v1M3 12v-1a9 9 0 0 1 18 0v1M3 12a2 2 0 0 0 2 2h1v-4H5a2 2 0 0 0-2 2Zm18 0a2 2 0 0 1-2 2h-1v-4h1a2 2 0 0 1 2 2Z"/>');support.title='الدعم والمساعدة'}
- const cover=$('profileCover'),avatar=$('chooseAvatar'),logout=$('accountLogout'),login=$('accountLogin'),loginCard=$('authLoginCard');
- if(cover&&avatar&&avatar.parentElement!==cover)cover.append(avatar);
+ const avatar=$('chooseAvatar'),logout=$('accountLogout'),login=$('accountLogin'),loginCard=$('authLoginCard');
+ const editAvatar=$('editProfileAvatar');if(editAvatar&&avatar)editAvatar.onclick=()=>avatar.click();
  if(loginCard&&logout&&logout.parentElement!==loginCard){login.insertAdjacentElement('afterend',logout)}
  if(logout)logout.textContent='تسجيل الخروج';
  const goLogin=$('profileGoLogin'),goRegister=$('profileGoRegister');
