@@ -418,7 +418,7 @@ button{transition:background .18s,border-color .18s,transform .18s,box-shadow .1
   <div class="hidden" aria-hidden="true"><div id="profileCover"><img id="profileCoverImage" alt=""><span class="profile-cover-label"></span><button type="button" id="chooseCover">تعديل</button></div><input id="coverInput" type="file" accept="image/jpeg,image/png,image/webp"><span id="coverStatus"></span></div>
  </div>
  <div class="hidden" aria-hidden="true">
-  <input id="profileName" type="text"><input id="profileAccountEmail" type="email"><input id="profileCreatedAt" type="text"><button id="saveProfile" type="button">حفظ</button><button id="chooseAvatarText" type="button">تغيير الصورة</button>
+  <span id="profileEmail"></span><input id="profileName" type="text"><input id="profileAccountEmail" type="email"><input id="profileCreatedAt" type="text"><button id="saveProfile" type="button">حفظ</button><button id="chooseAvatarText" type="button">تغيير الصورة</button>
  </div>
 </section>
 <section class="settings-page" data-settings-page="general">
@@ -482,7 +482,8 @@ button{transition:background .18s,border-color .18s,transform .18s,box-shadow .1
   <p class="auth-switch">لديك حساب بالفعل؟ <button type="button" id="openLoginCard" class="text-link">تسجيل الدخول</button></p>
  </div>
  <div class="auth-social hidden"><button id="googleAuth" type="button">Google</button><button id="facebookAuth" type="button">Facebook</button><button id="instagramAuth" type="button">Instagram</button></div>
- <p class="auth-note">تتم مزامنة نصوص المحادثات مع حسابك عند تفعيل المزامنة. صور الملف الشخصي والغلاف تحفظ محليًا على هذا الجهاز.</p>
+ <p class="auth-note">تتم مزامنة نصوص المحادثات مع حسابك عند تفعيل المزامنة. صورة الملف الشخصي تحفظ محليًا على هذا الجهاز.</p>
+ <button id="accountLogout" type="button" class="settings-danger">تسجيل الخروج</button>
 </section>
 <section class="settings-page" data-settings-page="support"><h3>الدعم والمساعدة</h3><p>مساعد داخل التطبيق للإجابة عن الأسئلة وحل مشكلات الاستخدام.</p><div class="support-shell settings-support"><div class="support-welcome">أهلاً بك! أقدر أساعدك في الحساب، حفظ المحادثات، إعداد الصوت، الصور والملفات، واستخدام أدوات Chat AI.</div><div class="support-quick"><button data-help="كيف أنشئ حساباً وأحفظ بياناتي؟">◉ الحساب والبيانات</button><button data-help="كيف أحفظ محادثاتي وأستعيدها؟">▤ حفظ المحادثات</button><button data-help="الصوت والمكالمات لا تعمل، كيف أصلحها؟">♫ الصوت والمكالمات</button><button data-help="كيف أرفع صورة أو ملف وأحلل محتواه؟">▧ الصور والملفات</button><button data-help="كيف أغير الاسم وصورة غلاف الملف الشخصي؟">✧ الملف الشخصي</button><button data-help="أواجه مشكلة في التطبيق، ساعدني في تشخيصها خطوة بخطوة.">⚙ حل مشكلة</button></div><div class="support-messages" id="supportMessages" aria-live="polite"><div class="support-msg">اختر موضوعاً من الأعلى أو اكتب مشكلتك، وسأرشدك خطوة بخطوة.</div></div><div class="support-compose"><input id="supportInput" type="text" maxlength="1200" placeholder="اكتب سؤالك أو مشكلتك..."><button id="supportSend">إرسال</button></div><div class="support-note">لا ترسل كلمة المرور أو رموز التحقق أو بياناتك البنكية.</div></div></section>
    </div>
