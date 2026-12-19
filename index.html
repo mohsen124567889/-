@@ -292,6 +292,20 @@ button{transition:background .18s,border-color .18s,transform .18s,box-shadow .1
 @media(max-width:760px){.code-head{flex-wrap:wrap;gap:8px}.code-head-actions{flex-wrap:wrap}}
 
 
+
+/* Profile header and Google sign-in options */
+.profile-simple-card.profile-top-row{width:100%;max-width:680px;min-height:0;margin:0 auto 18px;padding:16px 18px;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;text-align:right;border-radius:18px;background:linear-gradient(135deg,#1b1d30,#111321);}
+#profileMember .profile-top-row #chooseAvatar{width:82px!important;height:82px!important;min-width:82px!important;min-height:82px!important;max-width:82px!important;max-height:82px!important;flex:0 0 82px!important;overflow:hidden!important;border-radius:50%!important;clip-path:circle(50%)!important;}
+#profileMember .profile-top-row #chooseAvatar img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center!important;border-radius:50%!important;transform:none!important;}
+.profile-top-info{flex:1;min-width:0}.profile-top-info .profile-simple-name{display:block;text-align:right;font-size:16px}.profile-top-info small{display:block;margin-top:5px;color:var(--muted);font-size:11px}
+.profile-top-row .profile-simple-edit{min-width:84px;min-height:39px;padding:8px 13px!important;flex:none}
+.auth-google-option{margin:16px 0 10px;padding:14px;border:1px solid var(--line);border-radius:15px;background:rgba(255,255,255,.025);text-align:center}
+.auth-google-heading{margin-bottom:11px;color:var(--txt);font-size:12px;font-weight:750}
+.auth-google-button{width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid #777!important;border-radius:12px;background:#fff!important;color:#202124!important;font-size:14px;font-weight:750}
+.auth-google-button:active{transform:scale(.99)}.google-g{font-family:Arial,sans-serif;font-size:21px;font-weight:900;color:#4285f4}
+.light-theme .profile-simple-card.profile-top-row{background:linear-gradient(135deg,#fff,#f3f0fa)}
+@media(max-width:380px){.profile-simple-card.profile-top-row{gap:9px;padding:12px}.profile-top-row #chooseAvatar{width:70px!important;height:70px!important;min-width:70px!important;min-height:70px!important;max-width:70px!important;max-height:70px!important;flex-basis:70px!important}.profile-top-row .profile-simple-edit{min-width:68px;padding:7px 9px!important}}
+
 /* Minimal profile page: avatar, display name and edit only */
 .profile-simple-card{width:min(460px,100%);min-height:230px;margin:18px auto 0;padding:34px 22px 28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:17px;border:1px solid #39334f;border-radius:24px;background:radial-gradient(ellipse at 50% 0%,#29213f 0,#171827 58%,#111321 100%);box-shadow:0 18px 48px #0004;text-align:center}
 .profile-simple-card #chooseAvatar{width:104px;height:104px;min-width:104px;min-height:104px;border:3px solid #b5a1ff;box-shadow:0 0 0 7px #9b83ff18,0 10px 32px #0005}
@@ -414,9 +428,9 @@ button{transition:background .18s,border-color .18s,transform .18s,box-shadow .1
   <div class="guest-profile-actions"><button type="button" id="profileGoLogin" class="settings-primary">تسجيل الدخول</button><button type="button" id="profileGoRegister" class="settings-secondary">إنشاء حساب</button></div>
  </div>
  <div id="profileMember" class="hidden">
-  <div class="profile-simple-card">
+  <div class="profile-simple-card profile-top-row">
    <button type="button" class="profile-avatar account-avatar" id="chooseAvatar" aria-label="تغيير صورة الملف الشخصي"><img id="profileAvatarImage" alt="صورة الملف الشخصي"><span id="profileAvatarInitial">م</span></button>
-   <b class="profile-simple-name" id="profileDisplayName">مستخدم Chat AI</b>
+   <div class="profile-top-info"><b class="profile-simple-name" id="profileDisplayName">مستخدم Chat AI</b><small>الصورة الشخصية</small></div>
    <button type="button" class="profile-simple-edit" id="editProfileAvatar">✎ تعديل</button>
   </div>
   <input id="avatarInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
@@ -462,10 +476,11 @@ button{transition:background .18s,border-color .18s,transform .18s,box-shadow .1
   <label class="setting-field">البريد الإلكتروني<input id="accountEmail" type="email" autocomplete="email" placeholder="name@example.com"></label>
   <label class="setting-field">كلمة المرور<input id="accountPassword" type="password" autocomplete="current-password" placeholder="أدخل كلمة المرور"></label>
   <button id="accountLogin" class="settings-primary auth-submit">تسجيل الدخول</button>
+  <div class="auth-google-option"><div class="auth-google-heading">هل تريد تسجيل الدخول باستخدام؟</div><button type="button" id="googleAuthLogin" class="auth-google-button"><span class="google-g">G</span><span>Google</span></button></div>
   <p class="auth-switch">ليس لدي حساب <button type="button" id="openRegisterCard" class="text-link">إنشاء حساب</button></p>
 
   <div id="savedAccountsBox" class="saved-accounts">
-   <div class="saved-accounts-head"><div><b>هل تريد تسجيل الدخول باستخدام؟</b><small>حسابات سبق استخدامها على هذا الجهاز</small></div><span>◉</span></div>
+   <div class="saved-accounts-head"><div><b>الحسابات المحفوظة</b><small>حسابات سبق استخدامها على هذا الجهاز</small></div><span>◉</span></div>
    <button type="button" id="savedAccountPrimary" class="saved-account-main"><span class="saved-account-avatar">م</span><span class="saved-account-copy"><b>لا توجد حسابات محفوظة</b><small>سيظهر حسابك هنا بعد تسجيل الدخول</small></span><span class="saved-account-arrow">⌄</span></button>
    <div id="savedAccountList" class="saved-account-list"></div>
    <div class="saved-accounts-actions"><button type="button" id="toggleSavedAccounts">عرض الحسابات <span>⌄</span></button><button type="button" id="clearSavedAccounts" class="clear-saved">مسح جميع الحسابات</button></div>
@@ -484,6 +499,7 @@ button{transition:background .18s,border-color .18s,transform .18s,box-shadow .1
   <label class="setting-field">كلمة المرور<input id="registerPassword" type="password" autocomplete="new-password" placeholder="6 أحرف على الأقل"></label>
   <label class="setting-field">تأكيد كلمة المرور<input id="registerPasswordConfirm" type="password" autocomplete="new-password" placeholder="أعد كتابة كلمة المرور"></label>
   <button id="accountRegister" class="settings-primary auth-submit">إنشاء الحساب</button>
+  <div class="auth-google-option"><div class="auth-google-heading">هل تريد تسجيل الدخول باستخدام؟</div><button type="button" id="googleAuthRegister" class="auth-google-button"><span class="google-g">G</span><span>Google</span></button></div>
   <p class="auth-switch">لديك حساب بالفعل؟ <button type="button" id="openLoginCard" class="text-link">تسجيل الدخول</button></p>
  </div>
  <div class="auth-social hidden"><button id="googleAuth" type="button">Google</button><button id="facebookAuth" type="button">Facebook</button><button id="instagramAuth" type="button">Instagram</button></div>
@@ -707,7 +723,7 @@ function previewRegisterImage(input,img,placeholder){const file=input.files?.[0]
 $('registerAvatarPick').onclick=()=>$('registerAvatarInput').click();$('registerAvatarButton').onclick=()=>$('registerAvatarInput').click();
 $('registerAvatarInput').onchange=()=>previewRegisterImage($('registerAvatarInput'),$('registerAvatarPreview'),$('registerAvatarPlaceholder'));
 $('registerCoverInput').onchange=()=>{$('registerCoverName').textContent=$('registerCoverInput').files?.[0]?.name||'لم يتم اختيار غلاف'};
-$('saveProfile').onclick=saveProfile;$('chooseCover').onclick=()=>$('coverInput').click();$('chooseAvatar').onclick=()=>$('avatarInput').click();$('chooseAvatarText').onclick=()=>$('avatarInput').click();$('coverInput').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{await uploadProfileImage(file,'cover')}catch(err){$('coverStatus').textContent=err.message;toast(err.message)}finally{e.target.value=''}};$('avatarInput').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{await uploadProfileImage(file,'avatar')}catch(err){toast(err.message)}finally{e.target.value=''}};$('googleAuth').onclick=()=>socialLogin('google');$('facebookAuth').onclick=()=>socialLogin('facebook');$('instagramAuth').onclick=()=>toast('تسجيل Instagram يحتاج إعداد OAuth وخادم وسيط آمن؛ لم أضع زرًا وهميًا لتسجيل الدخول.');
+$('saveProfile').onclick=saveProfile;$('chooseCover').onclick=()=>$('coverInput').click();$('chooseAvatar').onclick=()=>$('avatarInput').click();$('chooseAvatarText').onclick=()=>$('avatarInput').click();$('coverInput').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{await uploadProfileImage(file,'cover')}catch(err){$('coverStatus').textContent=err.message;toast(err.message)}finally{e.target.value=''}};$('avatarInput').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{await uploadProfileImage(file,'avatar')}catch(err){toast(err.message)}finally{e.target.value=''}};$('googleAuth').onclick=()=>socialLogin('google');$('googleAuthLogin').onclick=()=>socialLogin('google');$('googleAuthRegister').onclick=()=>socialLogin('google');$('facebookAuth').onclick=()=>socialLogin('facebook');$('instagramAuth').onclick=()=>toast('تسجيل Instagram يحتاج إعداد OAuth وخادم وسيط آمن؛ لم أضع زرًا وهميًا لتسجيل الدخول.');
 $('privacySaveHistory').checked=localStorage.getItem('chat_ai_save_history')!=='false';$('privacyCloudSync').checked=localStorage.getItem('chat_ai_cloud_sync')!=='false';
 $('privacySaveHistory').onchange=e=>{localStorage.setItem('chat_ai_save_history',String(e.target.checked));if(!e.target.checked){localStorage.removeItem(KEY);toast('تم إيقاف حفظ المحادثات المحلية')}else{save();toast('تم تفعيل حفظ المحادثات')}};$('privacyCloudSync').onchange=e=>{localStorage.setItem('chat_ai_cloud_sync',String(e.target.checked));toast(e.target.checked?'تم تفعيل المزامنة السحابية':'تم إيقاف المزامنة السحابية')};
 async function askPermission(kind){try{if(kind==='mic'||kind==='camera'){if(!navigator.mediaDevices?.getUserMedia){toast('هذه الميزة غير مدعومة في هذا النظام');return}let stream=await navigator.mediaDevices.getUserMedia(kind==='mic'?{audio:true}:{video:true});stream.getTracks().forEach(t=>t.stop());toast('تم منح إذن '+(kind==='mic'?'الميكروفون':'الكاميرا'))}else if('Notification'in window){let p=await Notification.requestPermission();toast(p==='granted'?'تم السماح بالإشعارات':'لم يتم السماح بالإشعارات')}else toast('إشعارات الويب غير مدعومة هنا')}catch(e){toast('تعذر الحصول على الإذن: '+e.message)}}
