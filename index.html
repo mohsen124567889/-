@@ -294,6 +294,17 @@ button{transition:background .18s,border-color .18s,transform .18s,box-shadow .1
 
 
 
+
+/* Full profile details editor */
+.profile-details-card{width:100%;padding:20px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,#171a2b,#101321);box-shadow:0 12px 35px #0003;display:flex;flex-direction:column;align-items:center;gap:18px}
+.profile-details-avatar-wrap{position:relative;width:116px;height:116px;margin:2px auto 4px}
+.profile-details-avatar{width:116px;height:116px;display:grid;place-items:center;position:relative;overflow:hidden;border-radius:50%;border:3px solid #a98aff;background:linear-gradient(145deg,#33265c,#161b32);font-size:35px;font-weight:800}
+.profile-details-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;border-radius:50%}.profile-details-avatar.has-image span{display:none}
+.profile-avatar-plus{position:absolute;bottom:0;right:0;width:34px;height:34px;border:2px solid var(--p);border-radius:50%;background:var(--v);color:white;font-size:24px;line-height:1}
+.profile-details-fields{width:100%;display:grid;gap:0}.profile-detail-row{padding:13px 2px;border-bottom:1px solid var(--line)}.profile-detail-row:last-child{border-bottom:0}.profile-detail-row label{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}.profile-detail-row>div{display:flex;align-items:center;justify-content:space-between;gap:10px}.profile-detail-row b{font-size:14px;overflow-wrap:anywhere;direction:auto}.profile-field-edit{width:34px;height:34px;flex:none;border:1px solid var(--line);border-radius:10px;background:#ffffff09;color:var(--gold);font-size:17px}.profile-edit-input{width:100%;margin-top:9px;padding:12px;border:1px solid var(--v);border-radius:11px;background:var(--p);color:var(--txt);outline:none}.profile-edit-main,.profile-details-card .settings-primary{width:100%;min-height:46px;border:1px solid var(--v);border-radius:13px;background:#8d70e51c;color:var(--txt);font-weight:750}.profile-edit-hint{margin:0;color:var(--muted);font-size:11px;text-align:center}.profile-details-card.editing .profile-detail-row.editing .profile-edit-input{display:block}.profile-details-card.editing .profile-detail-row.editing>div b{display:none}.profile-details-card.editing .profile-detail-row.editing .profile-field-edit{color:var(--green)}
+#settingsOverviewProfile{cursor:pointer}.settings-toggle input:checked+i{background:#08b878!important}.settings-toggle input:not(:checked)+i{background:#8b909c!important}
+.light-theme .profile-details-card{background:linear-gradient(145deg,#fff,#f3f4fa);border-color:#d9dbea}.light-theme .profile-edit-input{background:#fff;color:#171827}
+
 /* Remove the duplicate lower profile card; show the same avatar in the top settings card */
 #profileMember .profile-simple-card{display:none!important}
 .settings-overview-avatar{overflow:hidden!important;isolation:isolate}
@@ -406,7 +417,7 @@ button{transition:background .18s,border-color .18s,transform .18s,box-shadow .1
    </nav>
    <div class="settings-content">
     <section class="settings-overview" id="settingsOverview">
-     <div class="settings-profile-glow" id="settingsOverviewProfile">
+     <div class="settings-profile-glow" id="settingsOverviewProfile" role="button" tabindex="0" data-open-settings="profile" aria-label="فتح الملف الشخصي">
       <div class="settings-overview-avatar" id="settingsOverviewAvatar"><img id="settingsOverviewAvatarImage" alt="الصورة الشخصية"><span id="settingsOverviewAvatarFallback">♙</span><i></i></div>
       <div class="settings-overview-user"><b id="settingsOverviewName">اسم المستخدم</b><small>الملف الشخصي</small></div>
       <button type="button" class="settings-edit-profile" data-open-settings="profile">✎ <span>تعديل</span></button>
@@ -437,10 +448,16 @@ button{transition:background .18s,border-color .18s,transform .18s,box-shadow .1
   <div class="guest-profile-actions"><button type="button" id="profileGoLogin" class="settings-primary">تسجيل الدخول</button><button type="button" id="profileGoRegister" class="settings-secondary">إنشاء حساب</button></div>
  </div>
  <div id="profileMember" class="hidden">
-  <div class="profile-simple-card profile-top-row">
-   <button type="button" class="profile-avatar account-avatar" id="chooseAvatar" aria-label="تغيير صورة الملف الشخصي"><img id="profileAvatarImage" alt="صورة الملف الشخصي"><span id="profileAvatarInitial">م</span></button>
-   <div class="profile-top-info"><b class="profile-simple-name" id="profileDisplayName">مستخدم Chat AI</b><small>الصورة الشخصية</small></div>
-   <button type="button" class="profile-simple-edit" id="editProfileAvatar">✎ تعديل</button>
+  <div class="profile-details-card">
+   <div class="profile-details-avatar-wrap"><button type="button" class="profile-details-avatar" id="chooseAvatar" aria-label="تغيير الصورة"><img id="profileAvatarImage" alt="الصورة الشخصية"><span id="profileAvatarInitial">M</span></button><button type="button" id="profileAvatarPlus" class="profile-avatar-plus" aria-label="إضافة صورة">+</button></div>
+   <div class="profile-details-fields">
+    <div class="profile-detail-row"><label>اسم المستخدم</label><div><b id="profileDisplayName">User</b><button type="button" class="profile-field-edit" data-edit-field="name" aria-label="تعديل الاسم">✎</button></div><input id="profileNameEdit" class="profile-edit-input hidden" type="text" autocomplete="name"></div>
+    <div class="profile-detail-row"><label>البريد الإلكتروني</label><div><b id="profileEmailDisplay">—</b><button type="button" class="profile-field-edit" data-edit-field="email" aria-label="تعديل البريد">✎</button></div><input id="profileEmailEdit" class="profile-edit-input hidden" type="email" autocomplete="email"></div>
+    <div class="profile-detail-row"><label>كلمة المرور</label><div><b id="profilePasswordDisplay">••••••••</b><button type="button" class="profile-field-edit" data-edit-field="password" aria-label="تعديل كلمة المرور">✎</button></div><input id="profilePasswordEdit" class="profile-edit-input hidden" type="password" autocomplete="new-password" placeholder="كلمة المرور الجديدة"></div>
+   </div>
+   <button type="button" id="toggleProfileEdit" class="profile-edit-main">تعديل بياناتي</button>
+   <button type="button" id="saveProfileDetails" class="settings-primary hidden">حفظ البيانات</button>
+   <p id="profileEditHint" class="profile-edit-hint">يمكنك تحديث بيانات حسابك وصورتك الشخصية من هنا.</p>
   </div>
   <input id="avatarInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
   <div class="hidden" aria-hidden="true"><div id="profileCover"><img id="profileCoverImage" alt=""><span class="profile-cover-label"></span><button type="button" id="chooseCover">تعديل</button></div><input id="coverInput" type="file" accept="image/jpeg,image/png,image/webp"><span id="coverStatus"></span></div>
@@ -473,8 +490,13 @@ button{transition:background .18s,border-color .18s,transform .18s,box-shadow .1
      <label class="setting-field">لون الواجهة<select id="accentColor"><option value="violet">بنفسجي ملكي</option><option value="blue">أزرق سماوي</option><option value="rose">وردي هادئ</option><option value="gold">ذهبي</option></select></label>
     </section>
     <section class="settings-page" data-settings-page="about">
-     <h3>عن Chat AI</h3><p>مساعدك الذكي للمحادثة والتعلّم والإبداع وتحليل الملفات.</p>
-     <div class="about-card"><b>Chat AI · الإصدار 5.1</b><small>واجهة عربية مصممة لتجربة استخدام واضحة وسلسة.</small></div>
+     <h3>ⓘ معلومات التطبيق</h3><p>كل ما يتعلق بتطبيق Chat AI ومعلومات تطويره.</p>
+     <div class="about-card"><b>Chat AI 5.2</b><small>مساعدك الذكي للمحادثة والإبداع وتحليل الصور والملفات والمساعدة اليومية.</small></div>
+     <div class="about-card"><b>Developer</b><small dir="ltr">Mohsen Tahish</small></div>
+     <div class="about-card"><b>اسم المطوّر</b><small dir="ltr">Mohsen Tahish</small></div>
+     <div class="about-card"><b>الإصدار</b><small>5.2 · Android</small></div>
+     <div class="about-card"><b>حول التطبيق</b><small>تم تطوير Chat AI لتقديم تجربة ذكية سهلة الاستخدام بواجهة عربية، مع دعم المحادثات والوسائط والملفات والميزات المساعدة.</small></div>
+     <div class="about-card"><b>حقوق النشر</b><small>© 2026 Chat AI. جميع الحقوق محفوظة.</small></div>
      <button id="checkApi">فحص اتصال الخادم</button><p id="apiStatus" aria-live="polite">لم يتم فحص الاتصال بعد.</p>
     </section>
     <section class="settings-page" data-settings-page="account">
@@ -604,7 +626,7 @@ async function getLocalProfileImage(kind){const db=await openProfileMediaDB();co
 async function displayLocalProfileImages(){try{for(const kind of ['avatar','cover']){const blob=await getLocalProfileImage(kind);const img=$(kind==='avatar'?'profileAvatarImage':'profileCoverImage'),wrap=$(kind==='avatar'?'chooseAvatar':'profileCover');if(!img||!wrap)continue;if(blob){const old=img.dataset.localObjectUrl;if(old)URL.revokeObjectURL(old);const url=URL.createObjectURL(blob);img.src=url;img.dataset.localObjectUrl=url;wrap.classList.add('has-image')}else{if(img.dataset.localObjectUrl){URL.revokeObjectURL(img.dataset.localObjectUrl);delete img.dataset.localObjectUrl}img.removeAttribute('src');wrap.classList.remove('has-image')}}}catch(e){setCloudStatus('تعذر قراءة الصور المحفوظة على الجهاز: '+e.message)}}
 function updateProfileView(){
  const u=fbUser,name=(u&&(u.displayName||profileDocCache.displayName))||'زائر Chat AI';
- $('profileDisplayName').textContent=name;$('profileEmail').textContent=u?(u.email||'حساب مرتبط'):'';
+ $('profileDisplayName').textContent=name;$('profileEmail').textContent=u?(u.email||'حساب مرتبط'):'';if($('profileEmailDisplay'))$('profileEmailDisplay').textContent=u?(u.email||'—'):'—';if($('profileNameEdit'))$('profileNameEdit').value=name;if($('profileEmailEdit'))$('profileEmailEdit').value=u?(u.email||''):'';
  $('profileAvatarInitial').textContent=(name.trim()[0]||'م').toUpperCase();
  $('profileGuest').classList.toggle('hidden',!!u);$('profileMember').classList.toggle('hidden',!u);
  $('profileAccountEmail').value=u?(u.email||''):'';
@@ -622,6 +644,10 @@ window.onNativeAuthResult=async function(provider,token,error){try{if(error)thro
 async function socialLogin(provider){if(!fbAuth){toast('خدمة الحساب غير جاهزة بعد');return}if(window.AndroidBridge){if(provider==='google'&&typeof AndroidBridge.signInGoogle==='function'){setCloudStatus('جارٍ فتح تسجيل Google الآمن...');AndroidBridge.signInGoogle();return}if(provider==='facebook'){toast('ربط Facebook الأصلي قيد التجهيز ويتطلب رقم تطبيق Meta');return}}try{let p=provider==='google'?new firebase.auth.GoogleAuthProvider():new firebase.auth.FacebookAuthProvider();p.setCustomParameters({prompt:'select_account'});await fbAuth.signInWithPopup(p);toast('تم تسجيل الدخول بنجاح')}catch(e){setCloudStatus('تعذر تسجيل الدخول: '+e.message);toast(e.code==='auth/operation-not-allowed'?'فعّل مزود '+provider+' من إعدادات Firebase أولاً':e.message)}}
 async function saveProfile(){if(!fbUser){toast('سجّل الدخول أولاً لتعديل الملف الشخصي');return}const name=$('profileName').value.trim();if(!name){toast('اكتب الاسم الظاهر أولاً');return}try{await fbUser.updateProfile({displayName:name});await persistAccountProfile({displayName:name,email:fbUser.email||''});updateProfileView();toast('تم حفظ بيانات الملف الشخصي في حسابك')}catch(e){toast('تعذر تحديث الملف: '+e.message)}}
 
+
+
+/* Profile editor interactions and explicit dark/light toggle */
+(()=>{const $=id=>document.getElementById(id),card=$('profileMember')?.querySelector('.profile-details-card');if(!card)return;let editing=false;const fields={name:$('profileNameEdit'),email:$('profileEmailEdit'),password:$('profilePasswordEdit')};function setEditing(v){editing=v;card.classList.toggle('editing',v);$('toggleProfileEdit').classList.toggle('hidden',v);$('saveProfileDetails').classList.toggle('hidden',!v);$('profileEditHint').textContent=v?'اضغط قلم الحقل الذي تريد تغييره، ثم احفظ بياناتك.':'يمكنك تحديث بيانات حسابك وصورتك الشخصية من هنا.';if(v){fields.name.value=$('profileDisplayName').textContent;fields.email.value=$('profileEmailDisplay').textContent==='—'?'':$('profileEmailDisplay').textContent;fields.password.value='';}}$('toggleProfileEdit').addEventListener('click',()=>setEditing(true));$('profileAvatarPlus').addEventListener('click',()=>$('chooseAvatar').click());$('editProfileAvatar').addEventListener('click',()=>$('chooseAvatar').click());card.querySelectorAll('[data-edit-field]').forEach(btn=>btn.addEventListener('click',()=>{if(!editing)setEditing(true);const row=btn.closest('.profile-detail-row'),key=btn.dataset.editField;row.classList.add('editing');fields[key].classList.remove('hidden');fields[key].focus();}));$('saveProfileDetails').addEventListener('click',async()=>{if(!window.fbUser){toast('سجّل الدخول أولاً');return}const name=fields.name.value.trim(),email=fields.email.value.trim(),password=fields.password.value;if(!name){toast('اكتب اسم المستخدم');return}try{if(name!==fbUser.displayName)await fbUser.updateProfile({displayName:name});if(email&&email!==fbUser.email)await fbUser.updateEmail(email);if(password){if(password.length<6)throw Error('كلمة المرور يجب ألا تقل عن 6 أحرف');await fbUser.updatePassword(password)}await persistAccountProfile({displayName:name,email:fbUser.email||email});$('profileName').value=name;updateProfileView();$('profileEmailDisplay').textContent=fbUser.email||email||'—';setEditing(false);toast('تم حفظ بياناتك بنجاح')}catch(e){toast(e.code==='auth/requires-recent-login'?'لأمان حسابك، سجّل الدخول مجدداً ثم أعد محاولة تغيير البريد أو كلمة المرور.':(e.message||'تعذر حفظ البيانات'))}});const avatar=$('profileAvatarImage');if(avatar){const sync=()=>{$('profileDetailsAvatar')?.classList.toggle('has-image',!!avatar.getAttribute('src'))};new MutationObserver(sync).observe(avatar,{attributes:true,attributeFilter:['src','class']});}})();
 
 function retrySeconds(message){let m=String(message).match(/retry in\s*(?:(\d+(?:\.\d+)?)\s*d)?\s*(?:(\d+(?:\.\d+)?)\s*h)?\s*(?:(\d+(?:\.\d+)?)\s*m)?\s*(?:(\d+(?:\.\d+)?)\s*s)?/i);if(!m)return 0;let n=(Number(m[1]||0)*86400)+(Number(m[2]||0)*3600)+(Number(m[3]||0)*60)+Number(m[4]||0);return Math.ceil(n)}
 function isImageQuota(message){return /quota|rate.?limit|exceeded|resource_exhausted|limit:\\s*0|429/i.test(String(message))}
@@ -781,9 +807,10 @@ load();fresh();updateProfileView();initFirebase();localStorage.removeItem('chat_
  const search=document.getElementById('settingsSearch');
  if(search)search.addEventListener('input',()=>{const q=search.value.trim().toLocaleLowerCase('ar');overview.querySelectorAll('.settings-overview-row,.settings-group-title,.settings-edit-profile,.settings-login-glow').forEach(el=>{const hit=!q||el.textContent.toLocaleLowerCase('ar').includes(q);el.style.display=hit?'':'none'});});
  const toggle=document.getElementById('overviewDarkToggle'), select=document.getElementById('themeMode');
- function syncTheme(){const dark=(localStorage.getItem('chat_ai_theme')||'dark')==='dark';if(toggle)toggle.checked=dark;}
- if(toggle)toggle.addEventListener('change',()=>{const mode=toggle.checked?'dark':'light';localStorage.setItem('chat_ai_theme',mode);if(select)select.value=mode;document.body.classList.toggle('light-theme',mode==='light');});
- if(select)select.addEventListener('change',syncTheme);
+ function applyTheme(mode){const dark=mode==='dark';localStorage.setItem('chat_ai_theme',dark?'dark':'light');document.body.classList.toggle('light-theme',!dark);if(toggle)toggle.checked=dark;if(select)select.value=dark?'dark':'light';}
+ function syncTheme(){applyTheme((localStorage.getItem('chat_ai_theme')||'dark')==='dark'?'dark':'light');}
+ if(toggle)toggle.addEventListener('change',()=>applyTheme(toggle.checked?'dark':'light'));
+ if(select)select.addEventListener('change',()=>applyTheme(select.value==='dark'?'dark':'light'));
  const overviewAvatar=document.getElementById('settingsOverviewAvatarImage'),profileAvatar=document.getElementById('profileAvatarImage'),overviewFallback=document.getElementById('settingsOverviewAvatarFallback');
  if(overviewAvatar&&profileAvatar){const syncAvatar=()=>{const src=profileAvatar.getAttribute('src')||'';if(src){overviewAvatar.src=src;overviewAvatar.style.display='block';if(overviewFallback)overviewFallback.style.display='none';}else{overviewAvatar.removeAttribute('src');overviewAvatar.style.display='none';if(overviewFallback)overviewFallback.style.display='';}};new MutationObserver(syncAvatar).observe(profileAvatar,{attributes:true,attributeFilter:['src','class']});syncAvatar();}
  const name=document.getElementById('settingsOverviewName'),display=document.getElementById('profileDisplayName');
