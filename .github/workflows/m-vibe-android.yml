@@ -1,0 +1,34 @@
+name: M Vibe Android APK
+on:
+  push:
+    branches:
+      - feature/m-vibe-android-foundation-dec2026
+    paths:
+      - 'M-Vibe/**'
+      - '.github/workflows/m-vibe-android.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build debug APK
+        working-directory: M-Vibe
+        run: gradle assembleDebug
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: M-Vibe-debug-apk
+          path: M-Vibe/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
