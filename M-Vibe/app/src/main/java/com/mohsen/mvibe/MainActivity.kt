@@ -4,6 +4,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.widget.VideoView
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -25,7 +26,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -47,7 +47,6 @@ class MainActivity : ComponentActivity() {
 private fun MvibeApp() {
     var tab by remember { mutableStateOf("home") }
     var selectedVideo by remember { mutableStateOf<Uri?>(null) }
-    val context = LocalContext.current
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { selectedVideo = it }
 
     MaterialTheme(colorScheme = darkColorScheme(
