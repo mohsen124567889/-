@@ -43,6 +43,7 @@ private enum class Tab(val label: String) {
     FRIENDS("الأصدقاء"), CHAT("الدردشة"), CAMERA("الكاميرا"), DISCOVER("استكشف"), PROFILE("ملفي")
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SnapTikApp() {
     var tab by remember { mutableStateOf(Tab.CAMERA) }
