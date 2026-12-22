@@ -2,7 +2,7 @@ name: M Vibe Android APK
 on:
   push:
     branches:
-      - feature/m-vibe-android-foundation-dec2026
+      - feature/mvibe-tiktok-full-ui-dec2026
     paths:
       - 'M-Vibe/**'
       - '.github/workflows/m-vibe-android.yml'
