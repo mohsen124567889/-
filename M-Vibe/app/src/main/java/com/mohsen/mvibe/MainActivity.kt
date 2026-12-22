@@ -27,6 +27,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -156,38 +158,118 @@ private fun MvibeApp() {
 
 @Composable
 private fun AuthPage() {
-    val auth = remember { FirebaseAuth.getInstance() }
-    val db = remember { FirebaseFirestore.getInstance() }
-    val scope = rememberCoroutineScope()
+    val auth=remember { FirebaseAuth.getInstance() }
+    val db=remember { FirebaseFirestore.getInstance() }
+    val storage=remember { FirebaseStorage.getInstance() }
+    val scope=rememberCoroutineScope()
     var email by remember { mutableStateOf("") }
     var pass by remember { mutableStateOf("") }
     var name by remember { mutableStateOf("") }
+    var bio by remember { mutableStateOf("") }
     var signup by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
-    Column(Modifier.fillMaxSize().background(Bg).padding(24.dp), horizontalAlignment=Alignment.CenterHorizontally, verticalArrangement=Arrangement.Center) {
-        Box(Modifier.size(82.dp).clip(RoundedCornerShape(26.dp)).background(Brush.linearGradient(listOf(Purple,Pink))), contentAlignment=Alignment.Center) { Text("MV",color=Color.White,fontSize=32.sp,fontWeight=FontWeight.Black) }
-        Spacer(Modifier.height(16.dp))
-        Text("M VIBE",color=Color.White,fontSize=29.sp,fontWeight=FontWeight.ExtraBold)
-        Text(if(signup) "إنشاء حساب جديد" else "مرحباً بعودتك",color=Lilac)
-        Spacer(Modifier.height(24.dp))
-        if(signup) OutlinedTextField(name,{name=it},Modifier.fillMaxWidth(),label={Text("اسم المستخدم")},singleLine=true)
-        OutlinedTextField(email,{email=it},Modifier.fillMaxWidth(),label={Text("البريد الإلكتروني")},singleLine=true)
-        OutlinedTextField(pass,{pass=it},Modifier.fillMaxWidth(),label={Text("كلمة المرور")},singleLine=true)
-        if(message.isNotBlank()) Text(message,color=Pink,fontSize=12.sp)
-        Button(enabled=!busy && email.isNotBlank() && pass.length>=6 && (!signup || name.isNotBlank()),onClick={
-            scope.launch {
-                busy=true; message=""
-                try {
-                    val result=if(signup) auth.createUserWithEmailAndPassword(email.trim(),pass).await() else auth.signInWithEmailAndPassword(email.trim(),pass).await()
-                    val account=result.user ?: throw IllegalStateException("تعذر إنشاء الحساب")
-                    if(signup) db.collection("users").document(account.uid).set(mapOf("uid" to account.uid,"username" to name.trim(),"email" to email.trim(),"createdAt" to FieldValue.serverTimestamp())).await()
-                } catch(e:Exception) { message=e.localizedMessage ?: "تعذر تسجيل الدخول" }
-                finally { busy=false }
+    var selectedPhoto by remember { mutableStateOf<Uri?>(null) }
+    var passwordVisible by remember { mutableStateOf(false) }
+    val photoPicker=rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { selectedPhoto=it }
+    fun friendlyError(e:Exception):String {
+        val raw=e.message.orEmpty()
+        return when {
+            raw.contains("email-already-in-use",true) -> "هذا البريد مسجل مسبقاً. سجّل الدخول بدلاً من إنشاء حساب جديد."
+            raw.contains("invalid-email",true) -> "صيغة البريد الإلكتروني غير صحيحة."
+            raw.contains("weak-password",true) -> "كلمة المرور ضعيفة. استخدم 6 أحرف أو أكثر."
+            raw.contains("user-not-found",true) || raw.contains("wrong-password",true) || raw.contains("invalid-credential",true) -> "البريد الإلكتروني أو كلمة المرور غير صحيحة."
+            raw.contains("network",true) -> "تعذر الاتصال بالإنترنت. تحقق من اتصالك وحاول مجدداً."
+            raw.contains("too-many-requests",true) -> "محاولات كثيرة. انتظر قليلاً ثم حاول مجدداً."
+            raw.contains("operation-not-allowed",true) -> "تسجيل البريد غير مفعّل في Firebase Authentication."
+            else -> "تعذر إكمال العملية. تحقق من اتصالك وإعدادات Firebase ثم حاول مجدداً."
+        }
+    }
+    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF171020),Bg,Bg)))) {
+        Column(Modifier.fillMaxSize().imePadding().padding(horizontal=24.dp).padding(top=28.dp,bottom=18.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
+            Box(Modifier.size(78.dp).clip(RoundedCornerShape(25.dp)).background(Brush.linearGradient(listOf(Purple,Pink,Color(0xFF25D9E8)))),contentAlignment=Alignment.Center) {
+                Text("MV",color=Color.White,fontSize=29.sp,fontWeight=FontWeight.Black)
             }
-        },modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=Purple)) { Text(if(busy) "يرجى الانتظار…" else if(signup) "إنشاء الحساب" else "تسجيل الدخول") }
-        TextButton(onClick={signup=!signup;message=""}) { Text(if(signup) "لدي حساب بالفعل" else "إنشاء حساب جديد",color=Lilac) }
-        Text("يلزم تفعيل Email/Password في Firebase Authentication.",color=Color.Gray,fontSize=10.sp)
+            Spacer(Modifier.height(12.dp))
+            Text("M-VIBE",color=Color.White,fontSize=30.sp,fontWeight=FontWeight.ExtraBold)
+            Text("شارك لحظاتك واكتشف عالمك",color=Lilac,fontSize=13.sp)
+            Spacer(Modifier.height(22.dp))
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Panel.copy(alpha=.96f)).padding(20.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+                Text(if(signup) "إنشاء حساب جديد" else "مرحباً بعودتك",color=Color.White,fontSize=22.sp,fontWeight=FontWeight.Bold)
+                Text(if(signup) "أنشئ ملفك وابدأ مشاركة لحظاتك" else "سجّل الدخول للمتابعة إلى حسابك",color=Color.Gray,fontSize=12.sp,modifier=Modifier.padding(top=5.dp,bottom=17.dp))
+                if(signup) {
+                    Box(Modifier.size(88.dp).clip(CircleShape).background(Color(0xFF292235)).clickable(enabled=!busy) { photoPicker.launch("image/*") },contentAlignment=Alignment.Center) {
+                        if(selectedPhoto!=null) coil.compose.AsyncImage(model=selectedPhoto,contentDescription="صورة الملف الشخصي",modifier=Modifier.fillMaxSize().clip(CircleShape))
+                        else Column(horizontalAlignment=Alignment.CenterHorizontally) {
+                            Icon(Icons.Default.AddAPhoto,null,tint=Lilac,modifier=Modifier.size(27.dp))
+                            Text("الصورة",color=Color.Gray,fontSize=10.sp)
+                        }
+                    }
+                    Text("إضافة صورة شخصية (اختياري)",color=Lilac,fontSize=11.sp,modifier=Modifier.padding(top=7.dp,bottom=12.dp))
+                    OutlinedTextField(name,{name=it},Modifier.fillMaxWidth(),label={Text("اسم المستخدم")},singleLine=true,shape=RoundedCornerShape(13.dp),enabled=!busy)
+                    Spacer(Modifier.height(10.dp))
+                    OutlinedTextField(bio,{bio=it},Modifier.fillMaxWidth(),label={Text("نبذة عنك (اختياري)")},singleLine=true,shape=RoundedCornerShape(13.dp),enabled=!busy)
+                    Spacer(Modifier.height(10.dp))
+                }
+                OutlinedTextField(email,{email=it},Modifier.fillMaxWidth(),label={Text("البريد الإلكتروني")},singleLine=true,shape=RoundedCornerShape(13.dp),enabled=!busy)
+                Spacer(Modifier.height(10.dp))
+                OutlinedTextField(pass,{pass=it},Modifier.fillMaxWidth(),label={Text("كلمة المرور")},singleLine=true,shape=RoundedCornerShape(13.dp),enabled=!busy,
+                    visualTransformation=if(passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                    trailingIcon={ IconButton(onClick={passwordVisible=!passwordVisible}) { Icon(if(passwordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,null,tint=Color.Gray) } })
+                if(message.isNotBlank()) Text(message,color=Color(0xFFFF8BAE),fontSize=12.sp,modifier=Modifier.fillMaxWidth().padding(top=10.dp))
+                Spacer(Modifier.height(17.dp))
+                Button(enabled=!busy && email.contains("@") && pass.length>=6 && (!signup || name.trim().length>=3),onClick={
+                    scope.launch {
+                        busy=true;message=""
+                        try {
+                            val cleanEmail=email.trim().lowercase()
+                            if(signup) {
+                                val result=auth.createUserWithEmailAndPassword(cleanEmail,pass).await()
+                                val account=result.user ?: error("تعذر إنشاء الحساب")
+                                var photoUrl=""
+                                if(selectedPhoto!=null) {
+                                    val ref=storage.reference.child("profileImages/"+account.uid+"/avatar.jpg")
+                                    ref.putFile(selectedPhoto!!).await()
+                                    photoUrl=ref.downloadUrl.await().toString()
+                                }
+                                db.collection("users").document(account.uid).set(mapOf(
+                                    "uid" to account.uid,"username" to name.trim(),"email" to cleanEmail,
+                                    "bio" to bio.trim(),"photoUrl" to photoUrl,
+                                    "createdAt" to FieldValue.serverTimestamp(),"updatedAt" to FieldValue.serverTimestamp()
+                                )).await()
+                            } else {
+                                val result=auth.signInWithEmailAndPassword(cleanEmail,pass).await()
+                                val account=result.user ?: error("تعذر تسجيل الدخول")
+                                val ref=db.collection("users").document(account.uid)
+                                val snap=ref.get().await()
+                                if(!snap.exists()) ref.set(mapOf("uid" to account.uid,"username" to (account.displayName ?: cleanEmail.substringBefore("@")),"email" to cleanEmail,"photoUrl" to "" ,"createdAt" to FieldValue.serverTimestamp()),com.google.firebase.firestore.SetOptions.merge()).await()
+                            }
+                        } catch(e:Exception) {
+                            message=friendlyError(e)
+                            if(signup && auth.currentUser!=null) auth.signOut()
+                        } finally { busy=false }
+                    }
+                },modifier=Modifier.fillMaxWidth().height(51.dp),shape=RoundedCornerShape(14.dp),colors=ButtonDefaults.buttonColors(containerColor=Purple)) {
+                    if(busy) CircularProgressIndicator(Modifier.size(21.dp),color=Color.White,strokeWidth=2.dp)
+                    else Text(if(signup) "إنشاء الحساب" else "تسجيل الدخول",fontWeight=FontWeight.Bold)
+                }
+                if(!signup) TextButton(enabled=!busy && email.contains("@"),onClick={
+                    scope.launch { busy=true;message=""
+                        try { auth.sendPasswordResetEmail(email.trim()).await();message="أرسلنا رابط إعادة تعيين كلمة المرور إلى بريدك." }
+                        catch(e:Exception) { message=friendlyError(e) }
+                        finally { busy=false }
+                    }
+                },modifier=Modifier.align(Alignment.End)) { Text("نسيت كلمة المرور؟",color=Lilac,fontSize=12.sp) }
+                HorizontalDivider(color=Color.DarkGray,modifier=Modifier.padding(vertical=9.dp))
+                Row(verticalAlignment=Alignment.CenterVertically) {
+                    Text(if(signup) "لديك حساب بالفعل؟" else "ليس لديك حساب؟",color=Color.Gray,fontSize=12.sp)
+                    TextButton(enabled=!busy,onClick={signup=!signup;message="";selectedPhoto=null}) {
+                        Text(if(signup) "تسجيل الدخول" else "إنشاء حساب",color=Lilac,fontWeight=FontWeight.Bold)
+                    }
+                }
+            }
+            Text("بالمتابعة، أنت توافق على شروط الاستخدام وسياسة الخصوصية.",color=Color.Gray,fontSize=10.sp,modifier=Modifier.padding(top=15.dp))
+        }
     }
 }
 
@@ -569,45 +651,65 @@ private fun SimplePage(modifier:Modifier,title:String,description:String) {
 private fun Profile(modifier:Modifier=Modifier,onLogout:()->Unit) {
     val user=FirebaseAuth.getInstance().currentUser
     val db=remember { FirebaseFirestore.getInstance() }
+    val storage=remember { FirebaseStorage.getInstance() }
+    val scope=rememberCoroutineScope()
+    val context=LocalContext.current
     var name by remember { mutableStateOf(user?.email?.substringBefore("@") ?: "mvibe") }
+    var bio by remember { mutableStateOf("") }
+    var photoUrl by remember { mutableStateOf("") }
     var postCount by remember { mutableIntStateOf(0) }
     var followingCount by remember { mutableIntStateOf(0) }
     var followerCount by remember { mutableIntStateOf(0) }
     var captions by remember { mutableStateOf<List<String>>(emptyList()) }
+    var editOpen by remember { mutableStateOf(false) }
+    var editName by remember { mutableStateOf("") }
+    var editBio by remember { mutableStateOf("") }
+    var newPhoto by remember { mutableStateOf<Uri?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    var notice by remember { mutableStateOf("") }
+    val picker=rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { newPhoto=it }
     LaunchedEffect(user?.uid) {
         user?.uid?.let { uid ->
-            db.collection("users").document(uid).get().addOnSuccessListener { d -> name=d.getString("username") ?: name }
-            db.collection("posts").whereEqualTo("uid",uid).get().addOnSuccessListener { snap ->
-                postCount=snap.size()
-                captions=snap.documents.map { it.getString("caption") ?: "فيديو M-Vibe" }
-            }
-            db.collection("users").document(uid).collection("following").get().addOnSuccessListener { followingCount=it.size() }
-            db.collection("users").document(uid).collection("followers").get().addOnSuccessListener { followerCount=it.size() }
+            try {
+                val d=db.collection("users").document(uid).get().await()
+                name=d.getString("username") ?: name
+                bio=d.getString("bio") ?: ""
+                photoUrl=d.getString("photoUrl") ?: ""
+                val posts=db.collection("posts").whereEqualTo("uid",uid).get().await()
+                postCount=posts.size()
+                captions=posts.documents.map { it.getString("caption") ?: "فيديو M-Vibe" }
+                followingCount=db.collection("users").document(uid).collection("following").get().await().size()
+                followerCount=db.collection("users").document(uid).collection("followers").get().await().size()
+            } catch(_:Exception) { notice="تعذر تحميل بعض بيانات الملف الشخصي." }
         }
     }
     Column(modifier.fillMaxSize().background(Bg).padding(horizontal=16.dp, vertical=10.dp)) {
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-            Icon(Icons.Default.Menu,null,tint=Color.White)
-            Spacer(Modifier.weight(1f))
-            Text("@"+name,color=Color.White,fontWeight=FontWeight.Bold)
-            Spacer(Modifier.weight(1f))
+            Text("@"+name,color=Color.White,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f))
+            IconButton(onClick={editName=name;editBio=bio;newPhoto=null;editOpen=true}) { Icon(Icons.Default.Edit,null,tint=Color.White) }
             IconButton(onClick=onLogout) { Icon(Icons.Default.Logout,null,tint=Pink) }
         }
-        Spacer(Modifier.height(20.dp))
-        Box(Modifier.size(104.dp).clip(CircleShape).background(Brush.linearGradient(listOf(Purple,Pink))).align(Alignment.CenterHorizontally),contentAlignment=Alignment.Center) {
-            Text(name.take(1).uppercase(),color=Color.White,fontSize=42.sp,fontWeight=FontWeight.Black)
+        Spacer(Modifier.height(15.dp))
+        Box(Modifier.size(112.dp).clip(CircleShape).background(Brush.linearGradient(listOf(Purple,Pink))).align(Alignment.CenterHorizontally),contentAlignment=Alignment.Center) {
+            if(photoUrl.isNotBlank()) coil.compose.AsyncImage(model=photoUrl,contentDescription="الصورة الشخصية",modifier=Modifier.fillMaxSize().clip(CircleShape))
+            else Text(name.take(1).uppercase(),color=Color.White,fontSize=42.sp,fontWeight=FontWeight.Black)
         }
         Text("@"+name,Modifier.align(Alignment.CenterHorizontally).padding(top=10.dp),color=Color.White,fontSize=18.sp,fontWeight=FontWeight.Bold)
+        if(bio.isNotBlank()) Text(bio,Modifier.align(Alignment.CenterHorizontally).padding(top=5.dp),color=Color.Gray,fontSize=12.sp)
         Row(Modifier.fillMaxWidth().padding(vertical=22.dp),horizontalArrangement=Arrangement.SpaceEvenly) {
             listOf("$postCount" to "منشور","$followerCount" to "متابعون","$followingCount" to "يتابع").forEach { (n,t) ->
                 Column(horizontalAlignment=Alignment.CenterHorizontally) { Text(n,color=Color.White,fontSize=19.sp,fontWeight=FontWeight.Bold);Text(t,color=Color.Gray,fontSize=11.sp) }
             }
         }
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-            OutlinedButton(onClick={},modifier=Modifier.weight(1f),shape=RoundedCornerShape(10.dp)) { Text("تعديل الملف الشخصي",color=Color.White,fontSize=11.sp) }
-            OutlinedButton(onClick={},modifier=Modifier.weight(1f),shape=RoundedCornerShape(10.dp)) { Text("مشاركة الملف",color=Color.White,fontSize=11.sp) }
+            OutlinedButton(onClick={editName=name;editBio=bio;newPhoto=null;editOpen=true},modifier=Modifier.weight(1f),shape=RoundedCornerShape(10.dp)) { Text("تعديل الملف الشخصي",color=Color.White,fontSize=11.sp) }
+            OutlinedButton(onClick={
+                val intent=android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT,"تابعني على M-Vibe: @$name")
+                context.startActivity(android.content.Intent.createChooser(intent,"مشاركة الملف"))
+            },modifier=Modifier.weight(1f),shape=RoundedCornerShape(10.dp)) { Text("مشاركة الملف",color=Color.White,fontSize=11.sp) }
         }
-        Spacer(Modifier.height(20.dp))
+        if(notice.isNotBlank()) Text(notice,color=Pink,fontSize=11.sp,modifier=Modifier.padding(top=8.dp))
+        Spacer(Modifier.height(18.dp))
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.Center) { Icon(Icons.Default.GridOn,null,tint=Color.White) }
         HorizontalDivider(color=Color.DarkGray,modifier=Modifier.padding(top=12.dp,bottom=10.dp))
         if(captions.isEmpty()) {
@@ -632,5 +734,42 @@ private fun Profile(modifier:Modifier=Modifier,onLogout:()->Unit) {
             }
         }
     }
+    if(editOpen) AlertDialog(
+        onDismissRequest={if(!busy) editOpen=false},
+        title={Text("تعديل الملف الشخصي",color=Color.White)},
+        text={
+            Column(horizontalAlignment=Alignment.CenterHorizontally) {
+                Box(Modifier.size(88.dp).clip(CircleShape).background(Panel).clickable(enabled=!busy){picker.launch("image/*")},contentAlignment=Alignment.Center) {
+                    when {
+                        newPhoto!=null -> coil.compose.AsyncImage(model=newPhoto,contentDescription="الصورة الجديدة",modifier=Modifier.fillMaxSize().clip(CircleShape))
+                        photoUrl.isNotBlank() -> coil.compose.AsyncImage(model=photoUrl,contentDescription="الصورة الحالية",modifier=Modifier.fillMaxSize().clip(CircleShape))
+                        else -> Icon(Icons.Default.AddAPhoto,null,tint=Lilac,modifier=Modifier.size(30.dp))
+                    }
+                }
+                Text("اضغط لتغيير الصورة",color=Lilac,fontSize=11.sp,modifier=Modifier.padding(7.dp))
+                OutlinedTextField(editName,{editName=it},label={Text("اسم المستخدم")},singleLine=true,enabled=!busy)
+                OutlinedTextField(editBio,{editBio=it},label={Text("النبذة")},singleLine=true,enabled=!busy)
+                if(busy) CircularProgressIndicator(color=Purple,modifier=Modifier.padding(top=10.dp))
+            }
+        },
+        confirmButton={TextButton(enabled=!busy && editName.trim().length>=3,onClick={
+            scope.launch {
+                busy=true
+                try {
+                    val uid=user?.uid ?: error("انتهت الجلسة، سجّل الدخول مجدداً")
+                    var uploadedUrl=photoUrl
+                    if(newPhoto!=null) {
+                        val ref=storage.reference.child("profileImages/"+uid+"/avatar.jpg")
+                        ref.putFile(newPhoto!!).await()
+                        uploadedUrl=ref.downloadUrl.await().toString()
+                    }
+                    db.collection("users").document(uid).set(mapOf("uid" to uid,"username" to editName.trim(),"bio" to editBio.trim(),"photoUrl" to uploadedUrl,"email" to user.email,"updatedAt" to FieldValue.serverTimestamp()),com.google.firebase.firestore.SetOptions.merge()).await()
+                    name=editName.trim();bio=editBio.trim();photoUrl=uploadedUrl;notice="تم تحديث الملف الشخصي بنجاح";editOpen=false
+                } catch(e:Exception) { notice="تعذر حفظ التعديلات. تحقق من اتصالك وصلاحيات Firebase." }
+                finally { busy=false }
+            }
+        }) { Text("حفظ") }},
+        dismissButton={TextButton(enabled=!busy,onClick={editOpen=false}){Text("إلغاء")}},
+        containerColor=Panel
+    )
 }
-
