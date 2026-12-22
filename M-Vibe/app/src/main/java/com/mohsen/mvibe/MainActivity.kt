@@ -58,35 +58,30 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun MvibeApp() {
-    val auth = remember { FirebaseAuth.getInstance() }
+    val auth=remember { FirebaseAuth.getInstance() }
     var current by remember { mutableStateOf(auth.currentUser) }
     var tab by remember { mutableStateOf(0) }
     var extraPage by remember { mutableStateOf("") }
-    val drawerState = rememberDrawerState(DrawerValue.Closed)
-    val scope = rememberCoroutineScope()
+    val drawerState=rememberDrawerState(DrawerValue.Closed)
+    val scope=rememberCoroutineScope()
     DisposableEffect(auth) {
-        val listener = FirebaseAuth.AuthStateListener { current = it.currentUser }
+        val listener=FirebaseAuth.AuthStateListener { current=it.currentUser }
         auth.addAuthStateListener(listener)
         onDispose { auth.removeAuthStateListener(listener) }
     }
-    MaterialTheme(colorScheme = darkColorScheme(primary = Purple, background = Bg, surface = Panel)) {
-        if (current == null) AuthPage()
-        else ModalNavigationDrawer(
-            drawerState = drawerState,
-            drawerContent = {
-                ModalDrawerSheet(drawerContainerColor = Panel, drawerContentColor = Color.White) {
-                    Spacer(Modifier.height(28.dp))
-                    Text("M VIBE", Modifier.padding(horizontal = 22.dp), color = Lilac, fontSize = 25.sp, fontWeight = FontWeight.Black)
-                    Text("@"+(current?.email?.substringBefore("@") ?: "mvibe"), Modifier.padding(start=22.dp,bottom=18.dp), color=Color.Gray,fontSize=12.sp)
+    MaterialTheme(colorScheme=darkColorScheme(primary=Purple,background=Bg,surface=Panel)) {
+        if(current==null) AuthPage() else ModalNavigationDrawer(
+            drawerState=drawerState,
+            drawerContent={
+                ModalDrawerSheet(drawerContainerColor=Panel,drawerContentColor=Color.White) {
+                    Spacer(Modifier.height(30.dp))
+                    Text("M-VIBE",Modifier.padding(horizontal=22.dp),color=Color.White,fontSize=26.sp,fontWeight=FontWeight.Black)
+                    Text("@"+(current?.email?.substringBefore("@") ?: "mvibe"),Modifier.padding(start=22.dp,bottom=18.dp),color=Color.Gray,fontSize=12.sp)
                     HorizontalDivider(color=Color.DarkGray)
-                    listOf("الأصدقاء","مكتبة الفيديوهات","الإشعارات","الإعدادات والخصوصية","مركز المساعدة").forEachIndexed { i, item ->
-                        NavigationDrawerItem(
-                            label={Text(item)},
-                            selected=extraPage==item,
-                            onClick={ extraPage=item; scope.launch { drawerState.close() } },
-                            icon={ Icon(listOf(Icons.Default.People,Icons.Default.VideoLibrary,Icons.Default.Notifications,Icons.Default.Settings,Icons.Default.HelpOutline)[i],null) },
-                            colors=NavigationDrawerItemDefaults.colors(unselectedContainerColor=Color.Transparent,selectedContainerColor=Purple.copy(alpha=.22f),selectedTextColor=Lilac,unselectedTextColor=Color.White)
-                        )
+                    listOf("الأصدقاء","مكتبة الفيديوهات","الإشعارات","الإعدادات والخصوصية","مركز المساعدة").forEachIndexed { i,item ->
+                        NavigationDrawerItem(label={Text(item)},selected=extraPage==item,onClick={extraPage=item;scope.launch{drawerState.close()}},
+                            icon={Icon(listOf(Icons.Default.People,Icons.Default.VideoLibrary,Icons.Default.Notifications,Icons.Default.Settings,Icons.Default.HelpOutline)[i],null)},
+                            colors=NavigationDrawerItemDefaults.colors(unselectedContainerColor=Color.Transparent,selectedContainerColor=Purple.copy(alpha=.22f),selectedTextColor=Lilac,unselectedTextColor=Color.White))
                     }
                     Spacer(Modifier.weight(1f))
                     NavigationDrawerItem(label={Text("تسجيل الخروج",color=Pink)},selected=false,onClick={auth.signOut()},icon={Icon(Icons.Default.Logout,null,tint=Pink)})
@@ -94,36 +89,64 @@ private fun MvibeApp() {
                 }
             }
         ) {
-            Scaffold(
-                containerColor = Bg,
-                bottomBar = {
-                    NavigationBar(containerColor = Panel) {
-                        listOf("الرئيسية","اكتشف","نشر","الوارد","حسابي").forEachIndexed { i, title ->
-                            NavigationBarItem(selected = tab == i && extraPage.isEmpty(), onClick = { tab = i; extraPage="" }, icon = {
-                                Icon(listOf(Icons.Default.Home,Icons.Default.Search,Icons.Default.Add,Icons.Default.Inbox,Icons.Default.Person)[i], null)
-                            }, label = { Text(title, fontSize = 10.sp) }, colors = NavigationBarItemDefaults.colors(selectedIconColor = Lilac, selectedTextColor = Lilac, indicatorColor = Purple.copy(alpha=.25f)))
+            Scaffold(containerColor=Bg,bottomBar={
+                Row(Modifier.fillMaxWidth().height(62.dp).background(Color.Black).navigationBarsPadding(),horizontalArrangement=Arrangement.SpaceAround,verticalAlignment=Alignment.CenterVertically) {
+                    val labels=listOf("الملف الشخصي","صندوق الوارد","إنشاء","الأصدقاء","الرئيسية")
+                    val icons=listOf(Icons.Default.Person,Icons.Default.Inbox,Icons.Default.AddBox,Icons.Default.People,Icons.Default.Home)
+                    val destinations=listOf(4,3,2,1,0)
+                    labels.forEachIndexed { i,label ->
+                        val selected=tab==destinations[i] && extraPage.isEmpty()
+                        Column(Modifier.weight(1f).fillMaxHeight().clickable { tab=destinations[i];extraPage="" },horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
+                            if(i==2) Box(Modifier.size(width=34.dp,height=25.dp).clip(RoundedCornerShape(7.dp)).background(Brush.horizontalGradient(listOf(Color(0xFF25F4EE),Color.White,Color(0xFFFF2D55)))),contentAlignment=Alignment.Center) {
+                                Icon(Icons.Default.Add,null,tint=Color.Black,modifier=Modifier.size(22.dp))
+                            } else Icon(icons[i],null,tint=if(selected) Color.White else Color.LightGray,modifier=Modifier.size(23.dp))
+                            Text(label,color=if(selected) Color.White else Color.Gray,fontSize=8.sp,maxLines=1)
                         }
                     }
                 }
-            ) { p ->
-                if(extraPage.isNotEmpty()) {
-                    when(extraPage) {
-                        "الأصدقاء" -> FriendsPage(Modifier.padding(p))
-                        "مكتبة الفيديوهات" -> VideoLibraryPage(Modifier.padding(p))
-                        "الإشعارات" -> NotificationsPage(Modifier.padding(p))
-                        "الإعدادات والخصوصية" -> SettingsPage(Modifier.padding(p), onLogout={auth.signOut()})
-                        else -> HelpPage(Modifier.padding(p))
+            }) { p ->
+                Box(Modifier.fillMaxSize().background(Bg)) {
+                    if(extraPage.isNotEmpty()) {
+                        when(extraPage) {
+                            "الأصدقاء" -> FriendsPage(Modifier.fillMaxSize())
+                            "مكتبة الفيديوهات" -> VideoLibraryPage(Modifier.fillMaxSize())
+                            "الإشعارات" -> NotificationsPage(Modifier.fillMaxSize())
+                            "الإعدادات والخصوصية" -> SettingsPage(Modifier.fillMaxSize(),onLogout={auth.signOut()})
+                            else -> HelpPage(Modifier.fillMaxSize())
+                        }
+                    } else when(tab) {
+                        0 -> LiveFeed(Modifier.fillMaxSize())
+                        1 -> FriendsPage(Modifier.fillMaxSize())
+                        2 -> Publish(Modifier.fillMaxSize()) { tab=0;extraPage="" }
+                        3 -> InboxPage(Modifier.fillMaxSize())
+                        else -> Profile(Modifier.fillMaxSize()) { auth.signOut() }
                     }
-                } else when(tab) {
-                    0 -> LiveFeed(Modifier.padding(p))
-                    1 -> Discover(Modifier.padding(p))
-                    2 -> Publish(Modifier.padding(p)) { tab = 0; extraPage="" }
-                    3 -> InboxPage(Modifier.padding(p))
-                    else -> Profile(Modifier.padding(p)) { auth.signOut() }
-                }
-                if(extraPage.isEmpty()) {
-                    IconButton(onClick={scope.launch { drawerState.open() }},modifier=Modifier.padding(top=4.dp,start=8.dp).size(44.dp)) {
-                        Icon(Icons.Default.Menu,null,tint=Color.White)
+                    if(extraPage.isEmpty() && tab==0) {
+                        Row(Modifier.align(Alignment.TopCenter).fillMaxWidth().statusBarsPadding().padding(top=8.dp),horizontalArrangement=Arrangement.Center,verticalAlignment=Alignment.CenterVertically) {
+                            Text("أتابعه",color=Color.White.copy(alpha=.72f),fontSize=16.sp,modifier=Modifier.clickable { })
+                            Spacer(Modifier.width(24.dp))
+                            Column(horizontalAlignment=Alignment.CenterHorizontally) {
+                                Text("لك",color=Color.White,fontSize=18.sp,fontWeight=FontWeight.Bold)
+                                Spacer(Modifier.height(4.dp));Box(Modifier.width(24.dp).height(2.dp).background(Color.White))
+                            }
+                            Spacer(Modifier.weight(1f))
+                            IconButton(onClick={extraPage="بحث"}) { Icon(Icons.Default.Search,null,tint=Color.White,modifier=Modifier.size(27.dp)) }
+                            IconButton(onClick={scope.launch{drawerState.open()}}) { Icon(Icons.Default.Menu,null,tint=Color.White) }
+                        }
+                    } else if(extraPage.isEmpty() && tab==1) {
+                        Row(Modifier.align(Alignment.TopCenter).fillMaxWidth().statusBarsPadding().padding(16.dp),verticalAlignment=Alignment.CenterVertically) {
+                            IconButton(onClick={extraPage="بحث"}) { Icon(Icons.Default.PersonAdd,null,tint=Color.White) }
+                            Spacer(Modifier.weight(1f))
+                            Text("الأصدقاء",color=Color.White,fontSize=20.sp,fontWeight=FontWeight.Bold)
+                            Spacer(Modifier.weight(1f))
+                            IconButton(onClick={tab=3}) { Icon(Icons.Default.MailOutline,null,tint=Color.White) }
+                        }
+                    } else if(extraPage.isEmpty() && tab==4) {
+                        IconButton(onClick={scope.launch{drawerState.open()}},modifier=Modifier.align(Alignment.TopStart).statusBarsPadding()) { Icon(Icons.Default.Menu,null,tint=Color.White) }
+                    }
+                    if(extraPage=="بحث") {
+                        Discover(Modifier.fillMaxSize())
+                        IconButton(onClick={extraPage=""},modifier=Modifier.align(Alignment.TopStart).statusBarsPadding()) { Icon(Icons.Default.ArrowBack,null,tint=Color.White) }
                     }
                 }
             }
@@ -361,22 +384,48 @@ private fun FriendsPage(modifier:Modifier=Modifier) {
     val me=FirebaseAuth.getInstance().currentUser?.uid
     var users by remember { mutableStateOf<List<Pair<String,String>>>(emptyList()) }
     var search by remember { mutableStateOf("") }
-    LaunchedEffect(Unit) { db.collection("users").limit(100).get().addOnSuccessListener { s ->
-        users=s.documents.filter { it.id!=me }.map { it.id to (it.getString("username") ?: "مستخدم") }
+    LaunchedEffect(Unit) { db.collection("users").limit(100).get().addOnSuccessListener { snap ->
+        users=snap.documents.filter { it.id!=me }.map { it.id to (it.getString("username") ?: "مستخدم") }
     } }
-    Column(modifier.fillMaxSize().background(Bg).padding(18.dp)) {
-        SectionTitle("الأصدقاء","اكتشف الأشخاص وتابع حساباتهم")
-        OutlinedTextField(search,{search=it},Modifier.fillMaxWidth(),placeholder={Text("ابحث عن صديق")},singleLine=true)
+    Column(modifier.background(Bg).padding(horizontal=16.dp, vertical=14.dp)) {
+        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+            Text("الأصدقاء",color=Color.White,fontSize=22.sp,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f))
+            Icon(Icons.Default.MailOutline,null,tint=Color.White)
+        }
+        Spacer(Modifier.height(18.dp))
         LazyColumn {
+            item {
+                Row(horizontalArrangement=Arrangement.spacedBy(14.dp)) {
+                    Column(horizontalAlignment=Alignment.CenterHorizontally,modifier=Modifier.width(66.dp)) {
+                        Box(Modifier.size(62.dp).clip(CircleShape).background(Color(0xFF1687E8)),contentAlignment=Alignment.Center) {
+                            Icon(Icons.Default.Add,null,tint=Color.White,modifier=Modifier.size(30.dp))
+                        }
+                        Text("إضافة",color=Color.White,fontSize=11.sp,modifier=Modifier.padding(top=6.dp))
+                    }
+                    users.take(8).forEach { u ->
+                        Column(horizontalAlignment=Alignment.CenterHorizontally,modifier=Modifier.width(66.dp)) {
+                            Box(Modifier.size(62.dp).clip(CircleShape).background(Brush.linearGradient(listOf(Purple,Pink))).padding(3.dp).clip(CircleShape).background(Panel),contentAlignment=Alignment.Center) {
+                                Text(u.second.take(1),color=Color.White,fontSize=22.sp,fontWeight=FontWeight.Bold)
+                            }
+                            Text(u.second,color=Color.White,fontSize=11.sp,maxLines=1)
+                        }
+                    }
+                }
+                Spacer(Modifier.height(22.dp))
+                OutlinedTextField(search,{search=it},Modifier.fillMaxWidth(),placeholder={Text("البحث عن الأصدقاء")},singleLine=true,shape=RoundedCornerShape(14.dp))
+                Text("اقتراحات لك",color=Color.White,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=20.dp,bottom=8.dp))
+            }
             items(users.filter { it.second.contains(search,true) }) { u ->
                 Row(Modifier.fillMaxWidth().padding(vertical=10.dp),verticalAlignment=Alignment.CenterVertically) {
-                    Box(Modifier.size(46.dp).clip(CircleShape).background(Brush.linearGradient(listOf(Purple,Pink))),contentAlignment=Alignment.Center) { Text(u.second.take(1),color=Color.White,fontWeight=FontWeight.Bold) }
-                    Column(Modifier.weight(1f).padding(horizontal=12.dp)) { Text(u.second,color=Color.White,fontWeight=FontWeight.Bold);Text("@"+u.second,color=Color.Gray,fontSize=11.sp) }
-                    Button(onClick={
+                    Box(Modifier.size(48.dp).clip(CircleShape).background(Brush.linearGradient(listOf(Purple,Pink))),contentAlignment=Alignment.Center) { Text(u.second.take(1),color=Color.White,fontSize=20.sp,fontWeight=FontWeight.Bold) }
+                    Column(Modifier.weight(1f).padding(horizontal=12.dp)) {
+                        Text(u.second,color=Color.White,fontWeight=FontWeight.Bold)
+                        Text("نشط الآن",color=Color(0xFF42D66B),fontSize=11.sp)
+                    }
+                    OutlinedButton(onClick={
                         me?.let { db.collection("users").document(it).collection("following").document(u.first).set(mapOf("uid" to u.first,"createdAt" to FieldValue.serverTimestamp())) }
-                    },colors=ButtonDefaults.buttonColors(containerColor=Purple)) { Text("متابعة") }
+                    },shape=RoundedCornerShape(8.dp),contentPadding=PaddingValues(horizontal=18.dp,vertical=5.dp)) { Text("متابعة",fontSize=12.sp,color=Color.White) }
                 }
-                HorizontalDivider(color=Color.DarkGray)
             }
         }
     }
@@ -456,18 +505,29 @@ private fun SettingsPage(modifier:Modifier=Modifier,onLogout:()->Unit) {
     var privateAccount by remember { mutableStateOf(false) }
     var allowMessages by remember { mutableStateOf(true) }
     var darkMode by remember { mutableStateOf(true) }
-    Column(modifier.fillMaxSize().background(Bg).padding(18.dp)) {
-        SectionTitle("الإعدادات والخصوصية","تحكم في حسابك وتجربتك")
-        Text("الحساب",color= Lilac,fontWeight=FontWeight.Bold)
-        SettingsRow("إدارة الحساب","البريد وتسجيل الخروج") { onLogout() }
-        SettingsToggle("حساب خاص","اجعل منشوراتك للمتابعين فقط",privateAccount){privateAccount=it}
-        SettingsToggle("السماح بالرسائل","إدارة من يمكنه مراسلتك",allowMessages){allowMessages=it}
-        Spacer(Modifier.height(12.dp))
-        Text("المحتوى والعرض",color=Lilac,fontWeight=FontWeight.Bold)
-        SettingsToggle("الوضع الداكن","واجهة داكنة",darkMode){darkMode=it}
-        SettingsRow("اللغة","العربية") {}
-        SettingsRow("مركز المساعدة","الدعم والأسئلة الشائعة") {}
-        Text("بعض الخيارات تحتاج ربط إعدادات الخادم قبل أن تصبح نافذة على الحساب.",color=Color.Gray,fontSize=11.sp,modifier=Modifier.padding(top=16.dp))
+    Column(modifier.background(Bg).padding(horizontal=16.dp,vertical=18.dp)) {
+        Row(verticalAlignment=Alignment.CenterVertically) {
+            Text("الإعدادات والخصوصية",color=Color.White,fontSize=21.sp,fontWeight=FontWeight.Bold)
+        }
+        Text("الحساب",color=Color.Gray,fontSize=12.sp,modifier=Modifier.padding(top=24.dp,bottom=8.dp))
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Panel).padding(horizontal=14.dp)) {
+            SettingsRow("إدارة الحساب","",onLogout)
+            SettingsRow("الخصوصية","من يمكنه مشاهدة المحتوى") {}
+            SettingsRow("الأمان","كلمة المرور والأجهزة") {}
+        }
+        Text("المحتوى والعرض",color=Color.Gray,fontSize=12.sp,modifier=Modifier.padding(top=22.dp,bottom=8.dp))
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Panel).padding(horizontal=14.dp)) {
+            SettingsRow("تفضيلات المحتوى","إدارة ما يظهر لك") {}
+            SettingsRow("مشاهدة شخصية","سجل المشاهدة") {}
+            SettingsRow("اللغة","العربية") {}
+            SettingsToggle("الوضع الداكن","",darkMode){darkMode=it}
+        }
+        Text("التنبيهات",color=Color.Gray,fontSize=12.sp,modifier=Modifier.padding(top=22.dp,bottom=8.dp))
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Panel).padding(horizontal=14.dp)) {
+            SettingsToggle("إشعارات التطبيق","",allowMessages){allowMessages=it}
+        }
+        Spacer(Modifier.weight(1f))
+        TextButton(onClick=onLogout,modifier=Modifier.fillMaxWidth()) { Text("تسجيل الخروج",color=Pink) }
     }
 }
 
