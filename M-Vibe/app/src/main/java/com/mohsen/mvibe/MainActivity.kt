@@ -302,15 +302,48 @@ private fun Discover(modifier:Modifier=Modifier) {
     val db=remember { FirebaseFirestore.getInstance() }
     var query by remember { mutableStateOf("") }
     var results by remember { mutableStateOf<List<String>>(emptyList()) }
+    val history=listOf("مناظر طبيعية","السعودية","أغاني جديدة","تصميم","تقنية")
     LaunchedEffect(query) {
         if(query.trim().length>=2) db.collection("users").limit(100).get().addOnSuccessListener { snap ->
             results=snap.documents.mapNotNull { it.getString("username") }.filter { it.contains(query.trim(),true) }
         } else results=emptyList()
     }
-    Column(modifier.fillMaxSize().background(Bg).padding(18.dp)) {
-        Text("اكتشف",color=Color.White,fontSize=26.sp,fontWeight=FontWeight.Bold)
-        OutlinedTextField(query,{query=it},Modifier.fillMaxWidth().padding(top=12.dp),placeholder={Text("ابحث عن اسم مستخدم")},singleLine=true)
-        LazyColumn { items(results) { Text("@"+it,color=Color.White,modifier=Modifier.fillMaxWidth().padding(14.dp)) } }
+    Column(modifier.fillMaxSize().background(Bg).padding(horizontal=18.dp, vertical=16.dp)) {
+        Row(verticalAlignment=Alignment.CenterVertically) {
+            Text("بحث",color=Color.White,fontSize=25.sp,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f))
+            Icon(Icons.Default.Search,null,tint=Lilac,modifier=Modifier.size(24.dp))
+        }
+        OutlinedTextField(query,{query=it},Modifier.fillMaxWidth().padding(top=14.dp),placeholder={Text("ابحث عن فيديوهات أو أشخاص")},singleLine=true,shape=RoundedCornerShape(16.dp))
+        if(query.isBlank()) {
+            Text("عمليات البحث الأخيرة",color=Color.White,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=24.dp,bottom=10.dp))
+            history.forEach { term ->
+                Row(Modifier.fillMaxWidth().clickable { query=term }.padding(vertical=9.dp),verticalAlignment=Alignment.CenterVertically) {
+                    Icon(Icons.Default.History,null,tint=Color.Gray)
+                    Text(term,color=Color.White,modifier=Modifier.weight(1f).padding(horizontal=12.dp))
+                    Icon(Icons.Default.ArrowOutward,null,tint=Color.Gray)
+                }
+            }
+            Text("مقترحات لك",color=Color.White,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=22.dp,bottom=12.dp))
+            listOf("ترند السعودية","مقاطع مضحكة","موسيقى جديدة","مناظر طبيعية","تقنية").forEachIndexed { i, term ->
+                Row(Modifier.fillMaxWidth().clickable { query=term }.padding(vertical=8.dp),verticalAlignment=Alignment.CenterVertically) {
+                    Box(Modifier.size(46.dp).clip(RoundedCornerShape(10.dp)).background(Brush.linearGradient(listOf(Purple.copy(alpha=.7f),Panel))),contentAlignment=Alignment.Center) {
+                        Icon(Icons.Default.Whatshot,null,tint=if(i==0) Pink else Lilac)
+                    }
+                    Text(term,color=Color.White,modifier=Modifier.weight(1f).padding(horizontal=12.dp))
+                    Icon(Icons.Default.ChevronLeft,null,tint=Color.Gray)
+                }
+            }
+        } else {
+            Text("الحسابات",color=Lilac,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=18.dp,bottom=8.dp))
+            if(results.isEmpty()) Text("لا توجد حسابات مطابقة حتى الآن",color=Color.Gray,modifier=Modifier.padding(12.dp))
+            LazyColumn { items(results) { username ->
+                Row(Modifier.fillMaxWidth().padding(vertical=12.dp),verticalAlignment=Alignment.CenterVertically) {
+                    Box(Modifier.size(44.dp).clip(CircleShape).background(Brush.linearGradient(listOf(Purple,Pink))),contentAlignment=Alignment.Center) { Text(username.take(1).uppercase(),color=Color.White,fontWeight=FontWeight.Bold) }
+                    Text("@"+username,color=Color.White,modifier=Modifier.padding(horizontal=12.dp))
+                }
+                HorizontalDivider(color=Color.DarkGray)
+            } }
+        }
     }
 }
 
@@ -352,17 +385,42 @@ private fun FriendsPage(modifier:Modifier=Modifier) {
 @Composable
 private fun InboxPage(modifier:Modifier=Modifier) {
     var selected by remember { mutableStateOf("الكل") }
-    Column(modifier.fillMaxSize().background(Bg).padding(18.dp)) {
+    val entries = listOf("إعجابات" to "تفاعلات جديدة على مقاطعك","تعليقات" to "شاهد تعليقات الآخرين على منشوراتك","متابعون جدد" to "اكتشف الأشخاص الذين يتابعونك","رسائل" to "ابدأ محادثة مع أصدقائك")
+    Column(modifier.fillMaxSize().background(Bg).padding(horizontal=18.dp, vertical=16.dp)) {
         SectionTitle("صندوق الوارد","الإشعارات والرسائل والتفاعلات")
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceEvenly) {
             listOf("الكل","الإشعارات","الرسائل").forEach { t ->
-                TextButton(onClick={selected=t}) { Text(t,color=if(selected==t) Lilac else Color.Gray,fontWeight=if(selected==t) FontWeight.Bold else FontWeight.Normal) }
+                Column(horizontalAlignment=Alignment.CenterHorizontally,modifier=Modifier.clickable { selected=t }.padding(horizontal=10.dp)) {
+                    Text(t,color=if(selected==t) Lilac else Color.Gray,fontWeight=if(selected==t) FontWeight.Bold else FontWeight.Normal)
+                    Spacer(Modifier.height(9.dp))
+                    Box(Modifier.fillMaxWidth().height(2.dp).background(if(selected==t) Lilac else Color.Transparent))
+                }
             }
         }
         HorizontalDivider(color=Purple.copy(alpha=.5f))
-        when(selected) {
-            "الرسائل" -> Text("لا توجد محادثات بعد. ابدأ بالتواصل مع أصدقائك.",Modifier.padding(20.dp),color=Color.Gray)
-            else -> Text("ستظهر هنا الإعجابات والتعليقات والمتابعات الجديدة.",Modifier.padding(20.dp),color=Color.Gray)
+        if(selected=="الرسائل") {
+            Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center) {
+                Column(horizontalAlignment=Alignment.CenterHorizontally) {
+                    Icon(Icons.Default.MailOutline,null,tint=Purple,modifier=Modifier.size(48.dp))
+                    Text("رسائلك الخاصة",color=Color.White,fontWeight=FontWeight.Bold,fontSize=18.sp)
+                    Text("ستظهر محادثاتك هنا عندما تبدأ التواصل مع أصدقائك.",color=Color.Gray,fontSize=12.sp)
+                }
+            }
+        } else {
+            entries.filter { selected=="الكل" || it.first!="رسائل" }.forEachIndexed { i,item ->
+                Row(Modifier.fillMaxWidth().padding(vertical=17.dp),verticalAlignment=Alignment.CenterVertically) {
+                    val icon=when(i) { 0->Icons.Default.Favorite;1->Icons.Default.ChatBubble;2->Icons.Default.PersonAdd;else->Icons.Default.Mail }
+                    val tint=when(i) { 0->Pink;1->Color(0xFF3678F5);2->Color(0xFF3975E8);else->Color(0xFFE83D83) }
+                    Box(Modifier.size(44.dp).clip(CircleShape).background(tint),contentAlignment=Alignment.Center) { Icon(icon,null,tint=Color.White) }
+                    Column(Modifier.weight(1f).padding(horizontal=12.dp)) {
+                        Text(item.first,color=Color.White,fontWeight=FontWeight.Bold)
+                        Text(item.second,color=Color.Gray,fontSize=11.sp)
+                    }
+                    Icon(Icons.Default.ChevronLeft,null,tint=Color.Gray)
+                }
+            }
+            Text("نشاط آخر",color=Color.White,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=22.dp))
+            Text("ستظهر هنا أحدث أنشطة حسابك.",color=Color.Gray,fontSize=12.sp,modifier=Modifier.padding(top=7.dp))
         }
     }
 }
@@ -452,13 +510,67 @@ private fun Profile(modifier:Modifier=Modifier,onLogout:()->Unit) {
     val user=FirebaseAuth.getInstance().currentUser
     val db=remember { FirebaseFirestore.getInstance() }
     var name by remember { mutableStateOf(user?.email?.substringBefore("@") ?: "mvibe") }
-    LaunchedEffect(user?.uid) { user?.uid?.let { db.collection("users").document(it).get().addOnSuccessListener { d -> name=d.getString("username") ?: name } } }
-    Column(modifier.fillMaxSize().background(Bg).padding(22.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End) { TextButton(onClick=onLogout) { Text("تسجيل الخروج",color=Pink) } }
-        Spacer(Modifier.height(28.dp))
-        Box(Modifier.size(100.dp).clip(CircleShape).background(Brush.linearGradient(listOf(Purple,Pink))),contentAlignment=Alignment.Center) { Text(name.take(1).uppercase(),color=Color.White,fontSize=42.sp,fontWeight=FontWeight.Black) }
-        Spacer(Modifier.height(12.dp));Text(name,color=Color.White,fontSize=22.sp,fontWeight=FontWeight.Bold)
-        Text(user?.email ?: "",color=Lilac,fontSize=12.sp)
-        Spacer(Modifier.height(20.dp));Text("ملفك مرتبط بحساب Firebase.",color=Color.Gray,fontSize=12.sp)
+    var postCount by remember { mutableIntStateOf(0) }
+    var followingCount by remember { mutableIntStateOf(0) }
+    var followerCount by remember { mutableIntStateOf(0) }
+    var captions by remember { mutableStateOf<List<String>>(emptyList()) }
+    LaunchedEffect(user?.uid) {
+        user?.uid?.let { uid ->
+            db.collection("users").document(uid).get().addOnSuccessListener { d -> name=d.getString("username") ?: name }
+            db.collection("posts").whereEqualTo("uid",uid).get().addOnSuccessListener { snap ->
+                postCount=snap.size()
+                captions=snap.documents.map { it.getString("caption") ?: "فيديو M-Vibe" }
+            }
+            db.collection("users").document(uid).collection("following").get().addOnSuccessListener { followingCount=it.size() }
+            db.collection("users").document(uid).collection("followers").get().addOnSuccessListener { followerCount=it.size() }
+        }
+    }
+    Column(modifier.fillMaxSize().background(Bg).padding(horizontal=16.dp, vertical=10.dp)) {
+        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+            Icon(Icons.Default.Menu,null,tint=Color.White)
+            Spacer(Modifier.weight(1f))
+            Text("@"+name,color=Color.White,fontWeight=FontWeight.Bold)
+            Spacer(Modifier.weight(1f))
+            IconButton(onClick=onLogout) { Icon(Icons.Default.Logout,null,tint=Pink) }
+        }
+        Spacer(Modifier.height(20.dp))
+        Box(Modifier.size(104.dp).clip(CircleShape).background(Brush.linearGradient(listOf(Purple,Pink))).align(Alignment.CenterHorizontally),contentAlignment=Alignment.Center) {
+            Text(name.take(1).uppercase(),color=Color.White,fontSize=42.sp,fontWeight=FontWeight.Black)
+        }
+        Text("@"+name,Modifier.align(Alignment.CenterHorizontally).padding(top=10.dp),color=Color.White,fontSize=18.sp,fontWeight=FontWeight.Bold)
+        Row(Modifier.fillMaxWidth().padding(vertical=22.dp),horizontalArrangement=Arrangement.SpaceEvenly) {
+            listOf("$postCount" to "منشور","$followerCount" to "متابعون","$followingCount" to "يتابع").forEach { (n,t) ->
+                Column(horizontalAlignment=Alignment.CenterHorizontally) { Text(n,color=Color.White,fontSize=19.sp,fontWeight=FontWeight.Bold);Text(t,color=Color.Gray,fontSize=11.sp) }
+            }
+        }
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+            OutlinedButton(onClick={},modifier=Modifier.weight(1f),shape=RoundedCornerShape(10.dp)) { Text("تعديل الملف الشخصي",color=Color.White,fontSize=11.sp) }
+            OutlinedButton(onClick={},modifier=Modifier.weight(1f),shape=RoundedCornerShape(10.dp)) { Text("مشاركة الملف",color=Color.White,fontSize=11.sp) }
+        }
+        Spacer(Modifier.height(20.dp))
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.Center) { Icon(Icons.Default.GridOn,null,tint=Color.White) }
+        HorizontalDivider(color=Color.DarkGray,modifier=Modifier.padding(top=12.dp,bottom=10.dp))
+        if(captions.isEmpty()) {
+            Box(Modifier.fillMaxWidth().weight(1f),contentAlignment=Alignment.Center) {
+                Column(horizontalAlignment=Alignment.CenterHorizontally) {
+                    Icon(Icons.Default.VideoLibrary,null,tint=Color.Gray,modifier=Modifier.size(42.dp))
+                    Text("لم تنشر أي مقاطع بعد",color=Color.Gray)
+                }
+            }
+        } else {
+            LazyColumn(Modifier.weight(1f)) {
+                items(captions.chunked(3)) { rowItems ->
+                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+                        rowItems.forEach { caption ->
+                            Box(Modifier.weight(1f).height(126.dp).padding(bottom=4.dp).clip(RoundedCornerShape(6.dp)).background(Brush.linearGradient(listOf(Panel,Purple.copy(alpha=.3f)))),contentAlignment=Alignment.BottomStart) {
+                                Text(caption,color=Color.White,fontSize=10.sp,maxLines=3,modifier=Modifier.padding(6.dp))
+                            }
+                        }
+                        repeat(3-rowItems.size) { Spacer(Modifier.weight(1f)) }
+                    }
+                }
+            }
+        }
     }
 }
+
