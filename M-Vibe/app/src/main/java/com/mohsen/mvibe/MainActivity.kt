@@ -60,15 +60,14 @@ private fun MvibeApp() {
         Scaffold(
             containerColor = Bg,
             bottomBar = {
-                NavigationBar(containerColor = Color(0xFF100D16), contentColor = Lilac, tonalElevation = 0.dp) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().height(64.dp).background(Color(0xFF100D16)),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     NavItem("home", "الرئيسية", Icons.Default.Home, tab) { tab = "home" }
                     NavItem("discover", "اكتشف", Icons.Default.Search, tab) { tab = "discover" }
-                    NavigationBarItem(
-                        selected = tab == "create",
-                        onClick = { tab = "create"; picker.launch("video/*") },
-                        icon = { Box(Modifier.width(35.dp).height(25.dp).clip(RoundedCornerShape(8.dp)).background(Brush.horizontalGradient(listOf(Purple, Pink))), contentAlignment = Alignment.Center) { Icon(Icons.Default.Add, null, tint = Color.White) } },
-                        label = { Text("نشر", fontSize = 10.sp) }
-                    )
+                    NavItem("create", "نشر", Icons.Default.Add, tab) { tab = "create"; picker.launch("video/*") }
                     NavItem("inbox", "الوارد", Icons.Default.ChatBubbleOutline, tab) { tab = "inbox" }
                     NavItem("profile", "حسابي", Icons.Default.Person, tab) { tab = "profile" }
                 }
@@ -87,7 +86,15 @@ private fun MvibeApp() {
 
 @Composable
 private fun NavItem(key: String, label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, selected: String, onClick: () -> Unit) {
-    NavigationBarItem(selected = selected == key, onClick = onClick, icon = { Icon(icon, null) }, label = { Text(label, fontSize = 10.sp) })
+    Column(
+        modifier = Modifier.width(64.dp).fillMaxHeight().clickable(onClick = onClick),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Icon(icon, null, tint = if (selected == key) Lilac else Color.Gray, modifier = Modifier.size(22.dp))
+        Spacer(Modifier.height(3.dp))
+        Text(label, color = if (selected == key) Lilac else Color.Gray, fontSize = 10.sp)
+    }
 }
 
 private val sampleClips = listOf(
