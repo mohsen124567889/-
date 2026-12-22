@@ -8,4 +8,5 @@ Independent Android social app project inside the shared `mohsen124567889/-` rep
 - Build: `cd SnapTik && gradle assembleDebug`
 - GitHub Actions workflow: `.github/workflows/build-snaptik.yml`
 
-The first milestone establishes the native Android shell and core navigation. Firebase authentication, Firestore messaging, friend graph, media storage, push notifications, live calls, map/location sharing and production camera effects require their dedicated service configuration and implementation before being described as live features.
+The first milestone establishes the native Android shell and core navigation. Firebase configuration and SDK dependencies are included. Authentication, Firestore messaging, friend graph, media storage, push notifications, live calls, map/location sharing and production camera effects still need implementation and testing before they can be described as complete.
+
