@@ -122,7 +122,7 @@ private fun AuthPage() {
                 } catch(e:Exception) { message=e.localizedMessage ?: "تعذر تسجيل الدخول" }
                 finally { busy=false }
             }
-        },Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=Purple)) { Text(if(busy) "يرجى الانتظار…" else if(signup) "إنشاء الحساب" else "تسجيل الدخول") }
+        },modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=Purple)) { Text(if(busy) "يرجى الانتظار…" else if(signup) "إنشاء الحساب" else "تسجيل الدخول") }
         TextButton(onClick={signup=!signup;message=""}) { Text(if(signup) "لدي حساب بالفعل" else "إنشاء حساب جديد",color=Lilac) }
         Text("يلزم تفعيل Email/Password في Firebase Authentication.",color=Color.Gray,fontSize=10.sp)
     }
@@ -253,7 +253,7 @@ private fun Publish(modifier:Modifier=Modifier,onPublished:()->Unit) {
                 } catch(e:Exception) { message=e.localizedMessage ?: "فشل النشر؛ راجع إعدادات Firebase" }
                 finally { busy=false }
             }
-        },Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=Purple)) { Text(if(busy) "جارٍ النشر…" else "نشر الفيديو") }
+        },modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=Purple)) { Text(if(busy) "جارٍ النشر…" else "نشر الفيديو") }
     }
 }
 
