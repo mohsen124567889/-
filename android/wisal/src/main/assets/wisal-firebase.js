@@ -29,7 +29,7 @@ document.getElementById('wSubmit').onclick=async()=>{
    const cred=await auth.createUserWithEmailAndPassword(email,pass);
    const uid=cred.user.uid;
    const batch=db.batch();batch.set(uname,{uid:uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-   batch.set(db.collection('wisalUsers').doc(uid),{uid:uid,displayName:name,username:username,usernameLower:username,email:email,avatarUrl:'',createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+   batch.set(db.collection('wisalUsers').doc(uid),{uid:uid,displayName:name,username:username,usernameLower:username,avatarUrl:'',createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
    await batch.commit();
   }else await auth.signInWithEmailAndPassword(email,pass);
  }catch(e){error(friendly(e))}
