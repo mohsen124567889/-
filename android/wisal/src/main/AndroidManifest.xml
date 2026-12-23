@@ -7,7 +7,7 @@
         android:icon="@drawable/ic_wisal_launcher"
         android:roundIcon="@drawable/ic_wisal_launcher"
         android:allowBackup="false"
-        android:label="وِصال"
+        android:label="Chat"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:usesCleartextTraffic="false">
         <activity
