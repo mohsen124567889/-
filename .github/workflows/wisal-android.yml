@@ -7,6 +7,9 @@ on:
       - 'android/settings.gradle'
       - '.github/workflows/wisal-android.yml'
   workflow_dispatch:
+concurrency:
+  group: wisal-android-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
   actions: read
