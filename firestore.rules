@@ -67,7 +67,7 @@ service cloud.firestore {
       allow read: if signedIn();
       allow create: if signedIn() && request.auth.uid == uid
         && request.resource.data.uid == uid
-        && request.resource.data.keys().hasOnly(['uid','displayName','username','usernameLower','email','avatarUrl','createdAt','updatedAt'])
+        && request.resource.data.keys().hasOnly(['uid','displayName','username','usernameLower','avatarUrl','createdAt','updatedAt'])
         && request.resource.data.username is string
         && request.resource.data.usernameLower is string
         && request.resource.data.displayName is string;
@@ -75,7 +75,6 @@ service cloud.firestore {
         && request.resource.data.uid == resource.data.uid
         && request.resource.data.username == resource.data.username
         && request.resource.data.usernameLower == resource.data.usernameLower
-        && request.resource.data.email == resource.data.email
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName','avatarUrl','updatedAt']);
       allow delete: if signedIn() && request.auth.uid == uid;
     }
