@@ -94,4 +94,24 @@ window.sendMessage=async function(){
  catch(e){input.value=text;note('تعذر إرسال الرسالة: '+e.message)}
 };
 window.openChat=function(name,avatar){note('للمراسلة الفعلية، افتح قائمة الأصدقاء واختر صديقاً تمت الموافقة على طلبه.')};
+
+window.renderSearch=function(){
+ const best=document.getElementById('bestFriends'),recent=document.getElementById('recentList'),input=document.getElementById('searchInput');
+ if(best)best.innerHTML='';
+ if(recent)recent.innerHTML='<div class="empty">ابحث باسم المستخدم للعثور على حساب حقيقي.</div>';
+ if(input){input.placeholder='اسم المستخدم';input.oninput=()=>{};input.onkeydown=e=>{if(e.key==='Enter')window.wisalSearchFromSearch(input.value)}}
+};
+window.filterSearch=function(){};
+window.wisalSearchFromSearch=async value=>{
+ const u=me(),d=db(),box=document.getElementById('recentList'),username=value.trim().toLowerCase().replace(/^@/,'');
+ if(!u||!d||!box)return;if(username.length<3){box.innerHTML='<div class="empty">اكتب 3 أحرف على الأقل.</div>';return}
+ box.innerHTML='<div class="empty">جارٍ البحث…</div>';
+ try{const snap=await d.collection('wisalUsers').where('usernameLower','==',username).limit(1).get();
+ if(snap.empty){box.innerHTML='<div class="empty">لا يوجد مستخدم بهذا الاسم.</div>';return}
+ const p=snap.docs[0].data();if(p.uid===u.uid){box.innerHTML='<div class="empty">هذا حسابك.</div>';return}
+ box.innerHTML='<div class="card row"><div class="avatar">'+esc((p.displayName||'و').slice(0,1))+'</div><div class="usertext"><b>'+esc(p.displayName||'مستخدم')+'</b><span class="muted">@'+esc(p.username||'')+'</span></div><button class="btn" id="wisalSearchAdd">إضافة</button></div>';
+ const addButton=document.getElementById('wisalSearchAdd');if(addButton)addButton.onclick=()=>window.wisalAddFriend(p.uid);
+ }catch(e){box.innerHTML='<div class="empty">تعذر البحث: '+esc(e.message)+'</div>'}
+};
+window.openChat=function(){note('اختر صديقاً من قائمة الأصدقاء لبدء محادثة حقيقية.')};
 })();
