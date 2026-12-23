@@ -62,4 +62,66 @@ service cloud.firestore {
       allow write: if admin();
     }
   }
-}
+    // Wisal namespace: isolated from the existing store and Chat AI collections.
+    match /wisalUsers/{uid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.keys().hasOnly(['uid','displayName','username','usernameLower','email','avatarUrl','createdAt','updatedAt'])
+        && request.resource.data.username is string
+        && request.resource.data.usernameLower is string
+        && request.resource.data.displayName is string;
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.username == resource.data.username
+        && request.resource.data.usernameLower == resource.data.usernameLower
+        && request.resource.data.email == resource.data.email
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName','avatarUrl','updatedAt']);
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+    match /wisalUsernames/{username} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid','createdAt']);
+      allow update, delete: if false;
+    }
+    match /wisalFriendRequests/{requestId} {
+      allow read: if signedIn()
+        && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.fromUid == request.auth.uid
+        && request.resource.data.toUid is string
+        && request.resource.data.toUid != request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.keys().hasOnly(['fromUid','toUid','status','createdAt']);
+      allow update: if signedIn()
+        && resource.data.toUid == request.auth.uid
+        && request.resource.data.fromUid == resource.data.fromUid
+        && request.resource.data.toUid == resource.data.toUid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['accepted','rejected'];
+      allow delete: if signedIn()
+        && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
+    }
+    match /wisalChats/{chatId} {
+      allow read: if signedIn() && request.auth.uid in resource.data.memberUids;
+      allow create: if signedIn() && request.auth.uid in request.resource.data.memberUids
+        && request.resource.data.memberUids is list
+        && request.resource.data.memberUids.size() >= 2
+        && request.resource.data.memberUids.size() <= 50;
+      allow update: if signedIn() && request.auth.uid in resource.data.memberUids
+        && request.resource.data.memberUids == resource.data.memberUids;
+      allow delete: if false;
+      match /messages/{messageId} {
+        function parentChat() { return get(/databases/$(database)/documents/wisalChats/$(chatId)); }
+        allow read: if signedIn() && request.auth.uid in parentChat().data.memberUids;
+        allow create: if signedIn()
+          && request.auth.uid in parentChat().data.memberUids
+          && request.resource.data.senderUid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['senderUid','text','createdAt','type']);
+        allow update, delete: if signedIn()
+          && resource.data.senderUid == request.auth.uid
+          && request.auth.uid in parentChat().data.memberUids;
+      }
+    }
+  }
