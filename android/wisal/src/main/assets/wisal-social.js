@@ -25,7 +25,8 @@ window.renderFriends=function(){
  friendsUnsub=d.collection('wisalFriends').doc(u.uid).collection('items').onSnapshot(snap=>{
   const box=document.getElementById('wisalFriendsList');if(!box)return;
   if(snap.empty){box.innerHTML='<div class="empty">لم تضف أصدقاء بعد.</div>';return}
-  box.innerHTML=snap.docs.map(x=>{const p=x.data();return '<div class="card row" onclick="openWisalChat(\''+esc(p.friendUid)+'\',\''+esc(p.displayName||'صديق')+'\',\''+esc((p.displayName||'ص').slice(0,1))+'\',\''+esc(p.chatId)+'\')"><div class="avatar">'+esc((p.displayName||'ص').slice(0,1))+'</div><div class="usertext"><b>'+esc(p.displayName||'صديق')+'</b><span class="muted">@'+esc(p.username||'')+'</span></div><span class="tag">مراسلة</span></div>'}).join('');
+  box.innerHTML=snap.docs.map(x=>{const p=x.data(),av=p.avatarUrl?'<img class="wisalAvatarImg" alt="" src="'+esc(p.avatarUrl)+'">':esc((p.displayName||'ص').slice(0,1));return '<div class="card row" data-friend-uid="'+esc(p.friendUid)+'" data-friend-name="'+esc(p.displayName||'صديق')+'" data-friend-chat="'+esc(p.chatId)+'"><div class="avatar">'+av+'</div><div class="usertext"><b>'+esc(p.displayName||'صديق')+'</b><span class="muted">@'+esc(p.username||'')+'</span></div><span class="tag">مراسلة</span></div>'}).join('');
+  box.querySelectorAll('[data-friend-uid]').forEach(el=>el.addEventListener('click',()=>window.openWisalChat(el.dataset.friendUid,el.dataset.friendName,(el.dataset.friendName||'ص').slice(0,1),el.dataset.friendChat)));
  },e=>note('تعذر تحميل الأصدقاء: '+e.message));
 };
 window.wisalSearchUser=async value=>{
@@ -81,7 +82,8 @@ window.renderChats=function(){
  if(chatListUnsub)chatListUnsub();
  chatListUnsub=d.collection('wisalFriends').doc(u.uid).collection('items').onSnapshot(snap=>{
   if(snap.empty){list.innerHTML='<div class="empty">لا توجد محادثات بعد. ابحث عن أصدقاء وأرسل طلب صداقة.</div>';if(empty)empty.style.display='none';return}
-  list.innerHTML=snap.docs.map(x=>{const p=x.data();return '<div class="card row" onclick="openWisalChat(\''+esc(p.friendUid)+'\',\''+esc(p.displayName||'صديق')+'\',\''+esc((p.displayName||'ص').slice(0,1))+'\',\''+esc(p.chatId)+'\')"><div class="avatar">'+esc((p.displayName||'ص').slice(0,1))+'</div><div class="usertext"><b>'+esc(p.displayName||'صديق')+'</b><span class="muted">اضغط لفتح المحادثة</span></div><button class="icon"><svg><use href="#i-chat"/></svg></button></div>'}).join('');
+  list.innerHTML=snap.docs.map(x=>{const p=x.data(),av=p.avatarUrl?'<img class="wisalAvatarImg" alt="" src="'+esc(p.avatarUrl)+'">':esc((p.displayName||'ص').slice(0,1));return '<div class="card row" data-friend-uid="'+esc(p.friendUid)+'" data-friend-name="'+esc(p.displayName||'صديق')+'" data-friend-chat="'+esc(p.chatId)+'"><div class="avatar">'+av+'</div><div class="usertext"><b>'+esc(p.displayName||'صديق')+'</b><span class="muted">اضغط لفتح المحادثة</span></div><button class="icon"><svg><use href="#i-chat"/></svg></button></div>'}).join('');
+  list.querySelectorAll('[data-friend-uid]').forEach(el=>el.addEventListener('click',()=>window.openWisalChat(el.dataset.friendUid,el.dataset.friendName,(el.dataset.friendName||'ص').slice(0,1),el.dataset.friendChat)));
   if(empty)empty.style.display='none';
  },e=>{list.innerHTML='<div class="empty">تعذر تحميل الدردشات: '+esc(e.message)+'</div>'});
 };
