@@ -90,7 +90,7 @@ window.wisalSignOut=async()=>{if(confirm('هل تريد تسجيل الخروج�
 window.wisalEditProfile=async()=>{
  if(!user)return;const ref=db.collection('wisalUsers').doc(user.uid),snap=await ref.get(),p=snap.data()||{};
  const name=prompt('الاسم الظاهر',p.displayName||'');if(name===null)return;if(name.trim().length<2)return toastSafe('الاسم قصير جداً');
- await ref.update({displayName:name.trim(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+ await ref.update({displayName:name.trim(),displayNameLower:name.trim().toLowerCase(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
  const picker=document.getElementById('wisalAvatarPicker');if(picker)picker.click();else{const input=document.createElement('input');input.type='file';input.accept='image/jpeg,image/png,image/webp';input.onchange=()=>window.wisalUploadAvatar(input.files[0]);input.click()}
 };
 window.wisalUploadAvatar=async file=>{
