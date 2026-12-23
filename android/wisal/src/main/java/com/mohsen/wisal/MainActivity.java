@@ -20,14 +20,11 @@ public class MainActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         Window w = getWindow();
-        w.setStatusBarColor(Color.WHITE);
-        w.setNavigationBarColor(Color.WHITE);
-        w.getDecorView().setSystemUiVisibility(
-            android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR |
-            android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
-        );
+        w.setStatusBarColor(Color.rgb(9, 9, 16));
+        w.setNavigationBarColor(Color.rgb(9, 9, 16));
+        w.getDecorView().setSystemUiVisibility(0);
         web = new WebView(this);
-        web.setBackgroundColor(Color.rgb(247, 247, 251));
+        web.setBackgroundColor(Color.rgb(9, 9, 16));
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
