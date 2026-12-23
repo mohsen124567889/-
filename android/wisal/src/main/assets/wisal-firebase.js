@@ -1,8 +1,11 @@
 (function(){
 'use strict';
 const cfg={apiKey:"AIzaSyBOTl7GjYPnYV62WeCcaIiYZwqhJgodq-8",authDomain:"webchat-e4b06.firebaseapp.com",databaseURL:"https://webchat-e4b06-default-rtdb.firebaseio.com",projectId:"webchat-e4b06",storageBucket:"webchat-e4b06.firebasestorage.app",messagingSenderId:"1046507368149",appId:"1:1046507368149:web:e919031d24e25ddf223c5c",measurementId:"G-CY2EMZ9KVS"};
-firebase.initializeApp(cfg);
+if(!firebase.apps.length)firebase.initializeApp(cfg);
 const auth=firebase.auth(),db=firebase.firestore();
+// Android WebView compatibility: use long-polling instead of streaming transport.
+// This avoids Firestore WebChannel internal-state assertions on some WebView builds.
+db.settings({experimentalForceLongPolling:true,useFetchStreams:false});
 
 let user=null,signup=false,profileListener=null,repairingProfile=false,creatingProfile=false;
 const style=document.createElement('style');
