@@ -30,8 +30,9 @@ document.getElementById('wSubmit').onclick=async()=>{
  const email=document.getElementById('wEmail').value.trim().toLowerCase(),pass=document.getElementById('wPass').value;
  const name=document.getElementById('wName').value.trim(),username=document.getElementById('wUsername').value.trim().toLowerCase().replace(/^@/,'');
  document.getElementById('wErr').style.display='none';
- if(!email||!pass)return error('أدخل البريد الإلكتروني وكلمة المرور.');
- if(pass.length<6)return error('كلمة المرور يجب أن تكون 6 أحرف على الأقل.');
+ const alreadyAuthenticated=auth.currentUser&&auth.currentUser.email===email;
+ if(!email||(!pass&&!alreadyAuthenticated))return error('أدخل البريد الإلكتروني وكلمة المرور.');
+ if(!alreadyAuthenticated&&pass.length<6)return error('كلمة المرور يجب أن تكون 6 أحرف على الأقل.');
  const b=document.getElementById('wSubmit');b.disabled=true;b.textContent='يرجى الانتظار…';
  try{
   if(signup){
