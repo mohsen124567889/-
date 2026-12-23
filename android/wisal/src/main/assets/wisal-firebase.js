@@ -2,7 +2,8 @@
 'use strict';
 const cfg={apiKey:"AIzaSyBOTl7GjYPnYV62WeCcaIiYZwqhJgodq-8",authDomain:"webchat-e4b06.firebaseapp.com",databaseURL:"https://webchat-e4b06-default-rtdb.firebaseio.com",projectId:"webchat-e4b06",storageBucket:"webchat-e4b06.firebasestorage.app",messagingSenderId:"1046507368149",appId:"1:1046507368149:web:e919031d24e25ddf223c5c",measurementId:"G-CY2EMZ9KVS"};
 firebase.initializeApp(cfg);
-const auth=firebase.auth(),db=firebase.firestore(),storage=firebase.storage();
+const auth=firebase.auth(),db=firebase.firestore();
+const CLOUDINARY_CLOUD_NAME='xhbsoupf',CLOUDINARY_UPLOAD_PRESET='wisal_upload';
 let user=null,signup=false,profileListener=null;
 const style=document.createElement('style');
 style.textContent='#wisalAuth{min-height:100dvh;background:#f7f7f4;display:flex;align-items:center;justify-content:center;padding:22px}#wisalAuth .box{width:min(440px,100%);background:#fff;border:1px solid #e9e9e4;border-radius:25px;padding:24px;box-shadow:0 16px 45px #1111}#wisalAuth .logo{width:66px;height:66px;border-radius:21px;background:#fffc00;display:grid;place-items:center;font-size:32px;font-weight:950;margin:0 auto 14px}#wisalAuth h1{text-align:center;margin:0 0 5px}#wisalAuth p{text-align:center;color:#777;margin:0 0 18px}#wisalAuth input{width:100%;height:48px;border:1px solid #e8e8e2;border-radius:13px;padding:0 13px;margin:6px 0;background:#fbfbf8;outline:none}#wisalAuth .go{width:100%;height:49px;border-radius:14px;background:#fffc00;font-weight:850;margin-top:12px}#wisalAuth .switch{width:100%;padding:14px;font-weight:700}#wisalAuth .err{display:none;background:#fff0f0;color:#b22;padding:10px;border-radius:10px;margin-top:10px;font-size:12px}#wisalAuth .note{text-align:center;color:#888;font-size:11px;line-height:1.7;margin-top:9px}.wisalAvatarImg{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}';
@@ -59,8 +60,8 @@ window.wisalEditProfile=async()=>{
  const picker=document.getElementById('wisalAvatarPicker');if(picker)picker.click();else{const input=document.createElement('input');input.type='file';input.accept='image/jpeg,image/png,image/webp';input.onchange=()=>window.wisalUploadAvatar(input.files[0]);input.click()}
 };
 window.wisalUploadAvatar=async file=>{
- if(!file||!user)return;if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>5*1024*1024)return toastSafe('اختر صورة JPG أو PNG أو WEBP أقل من 5 ميجابايت.');
- try{const ref=storage.ref('wisal/users/'+user.uid+'/avatar');await ref.put(file,{contentType:file.type,customMetadata:{ownerUid:user.uid}});const url=await ref.getDownloadURL();await db.collection('wisalUsers').doc(user.uid).update({avatarUrl:url,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});toastSafe('تم تحديث الصورة الشخصية')}catch(e){toastSafe('تعذر رفع الصورة: '+friendly(e))}
+ if(!file||!user)return;if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>2*1024*1024)return toastSafe('اختر صورة JPG أو PNG أو WEBP أقل من 2 ميجابايت.');
+ try{const body=new FormData();body.append('file',file);body.append('upload_preset',CLOUDINARY_UPLOAD_PRESET);body.append('folder','wisal/users/'+user.uid+'/avatar');const response=await fetch('https://api.cloudinary.com/v1_1/'+CLOUDINARY_CLOUD_NAME+'/image/upload',{method:'POST',body});const result=await response.json();if(!response.ok||!result.secure_url)throw new Error(result.error&&result.error.message||'تعذر رفع الصورة إلى Cloudinary.');const url=result.secure_url;await db.collection('wisalUsers').doc(user.uid).update({avatarUrl:url,avatarPublicId:result.public_id||'',updatedAt:firebase.firestore.FieldValue.serverTimestamp()});toastSafe('تم تحديث الصورة الشخصية')}catch(e){toastSafe('تعذر رفع الصورة: '+friendly(e))}
 };
 window.wisalSearchUser=async value=>{
  const username=value.trim().toLowerCase().replace(/^@/,'');if(username.length<3)return toastSafe('اكتب اسم مستخدم من 3 أحرف على الأقل.');
