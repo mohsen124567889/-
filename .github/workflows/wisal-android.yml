@@ -35,24 +35,25 @@ jobs:
           packages: platform-tools
       - name: Install Android platform
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
-      - name: Validate Wisal JavaScript
+      - name: Validate Chat JavaScript
         working-directory: android/wisal/src/main/assets
         run: |
           node --check wisal-firebase.js
           node --check wisal-social.js
           node --check wisal-groups.js
           python3 - <<'PY'
-          import re, pathlib
+          import pathlib
           html = pathlib.Path('index.html').read_text(encoding='utf-8')
-          scripts = re.findall(r'<script>([\\s\\S]*?)</script>', html)
-          pathlib.Path('/tmp/chat-inline.js').write_text('\\n'.join(scripts), encoding='utf-8')
+          start = html.index('<script>')
+          end = html.index('</script>', start)
+          pathlib.Path('/tmp/chat-inline.js').write_text(html[start + 8:end], encoding='utf-8')
           PY
           node --check /tmp/chat-inline.js
       - name: Build Chat APK
         working-directory: android
         run: |
           gradle --no-daemon :wisal:assembleDebug
-      - name: Upload Wisal APK
+      - name: Upload Chat APK
         uses: actions/upload-artifact@v4
         with:
           name: Chat-Android-APK
