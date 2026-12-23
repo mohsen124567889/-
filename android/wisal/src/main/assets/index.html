@@ -48,10 +48,7 @@
  <div class="search" style="margin:12px 0"><span>⌕</span><input placeholder="ابحث عن أصدقائك..." oninput="filterFriends(this.value)"></div>
  <div class="section">أشخاص قد تعرفهم</div><div id="friendList"></div><button class="wide" onclick="toast('لا يوجد المزيد حالياً')">عرض المزيد</button>
 </div></section>
-<section class="page" id="notifications"><div class="content"><div class="section">الإشعارات</div>
- <div class="card row"><div class="avatar">ر</div><div class="usertext"><b>ريم أرسلت لك طلب صداقة</b><span class="muted">منذ 5 دقائق</span></div><button class="btn" onclick="toast('تم قبول طلب الصداقة')">قبول</button></div>
- <div class="card row"><div class="avatar" style="background:linear-gradient(135deg,#ffb98c,#df7299)">ع</div><div class="usertext"><b>عبدالله أرسل لك رسالة</b><span class="muted">منذ ساعة</span></div><button class="btn soft" onclick="openChat('عبدالله','ع')">فتح</button></div>
-</div></section>
+<section class="page" id="notifications"><div class="content"><div class="section">الإشعارات</div><div class="empty">ستظهر إشعارات طلبات الصداقة والرسائل هنا بعد ربط نظام الإشعارات.</div></div></section>
 <section class="page" id="search"><div class="content">
  <div class="back"><button class="icon" onclick="showPage('chats')"><svg><use href="#i-back"/></svg></button><div class="search" style="flex:1"><span>⌕</span><input id="searchInput" placeholder="بحث" oninput="filterSearch(this.value)"></div><button onclick="document.getElementById('searchInput').value='';filterSearch('')">إلغاء</button></div>
  <div class="section">أعز الأصدقاء</div><div class="friend-grid" id="bestFriends"></div>
@@ -68,7 +65,7 @@
  <div id="settingsList"></div>
 </div></section>
 <section class="page" id="room"><div class="chatroom">
- <div class="chathead"><button class="icon" onclick="showPage('chats')"><svg><use href="#i-back"/></svg></button><div class="avatar small" id="roomAvatar">س</div><div class="usertext"><b id="roomName">صديق</b><span class="muted">متصل الآن</span></div><button class="icon" onclick="startCall('صوت')"><svg><use href="#i-phone"/></svg></button><button class="icon" onclick="startCall('فيديو')"><svg><use href="#i-video"/></svg></button></div>
+ <div class="chathead"><button class="icon" onclick="showPage('chats')"><svg><use href="#i-back"/></svg></button><div class="avatar small" id="roomAvatar">س</div><div class="usertext"><b id="roomName">صديق</b><span class="muted">محادثة خاصة</span></div><button class="icon" onclick="startCall('صوت')"><svg><use href="#i-phone"/></svg></button><button class="icon" onclick="startCall('فيديو')"><svg><use href="#i-video"/></svg></button></div>
  <div class="messages" id="messages"><div class="bubble">أهلاً! كيف حالك؟</div></div>
  <div class="composer"><button class="icon" onclick="toast('فتح الكاميرا')"><svg><use href="#i-camera"/></svg></button><input id="message" placeholder="اكتب دردشة..." onkeydown="if(event.key==='Enter')sendMessage()"><button class="icon" onclick="toast('الملصقات')"><svg><use href="#i-sticker"/></svg></button><button class="icon" onclick="pickFile()"><svg><use href="#i-attach"/></svg></button><button class="icon" onclick="toast('بدء تسجيل رسالة صوتية')"><svg><use href="#i-mic"/></svg></button><button class="icon" style="background:var(--violet);color:#fff" onclick="sendMessage()"><svg><use href="#i-send"/></svg></button></div>
 </div></section>
