@@ -9,6 +9,24 @@ service cloud.firestore {
     function driver() { return role('driver'); }
     function customer() { return role('customer'); }
 
+    // Helpers for Wisal only.
+    function wisalIsMe(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+    function wisalAcceptedPair(a, b) {
+      let first = /databases/$(database)/documents/wisalFriendRequests/$(a + '_' + b);
+      let second = /databases/$(database)/documents/wisalFriendRequests/$(b + '_' + a);
+      return (existsAfter(first) && getAfter(first).data.status == 'accepted')
+          || (existsAfter(second) && getAfter(second).data.status == 'accepted');
+    }
+    function wisalChatMember(chatId) {
+      let chatPath = /databases/$(database)/documents/wisalChats/$(chatId);
+      return signedIn()
+          && exists(chatPath)
+          && request.auth.uid in get(chatPath).data.memberUids;
+    }
+
+    // Existing account/store rules — preserved.
     match /users/{uid} {
       allow create: if signedIn() && request.auth.uid == uid
         && request.resource.data.role == 'customer'
@@ -20,25 +38,22 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','phone','updatedAt']);
       allow update, delete: if admin();
     }
-
     match /users/{uid}/profile/{profileId} {
-      allow read: if request.auth != null && request.auth.uid == uid;
-      allow create, update: if request.auth != null && request.auth.uid == uid
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
         && request.resource.data.uid == uid
         && request.resource.data.keys().hasOnly(['uid','email','displayName','createdAt','updatedAt','coverURL','coverPath','avatarURL','avatarPath'])
         && request.resource.data.email is string
         && request.resource.data.displayName is string;
-      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow delete: if signedIn() && request.auth.uid == uid;
     }
     match /users/{uid}/conversations/{conversationId} {
       allow read, create, update, delete: if signedIn() && request.auth.uid == uid;
     }
-
     match /products/{productId} {
       allow read: if true;
       allow create, update, delete: if admin();
     }
-
     match /orders/{orderId} {
       allow create: if customer()
         && request.resource.data.customerId == request.auth.uid
@@ -56,93 +71,120 @@ service cloud.firestore {
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','deliveryNote','updatedAt','deliveredAt']));
       allow delete: if admin();
     }
-
     match /settings/{docId} {
       allow read: if true;
       allow write: if admin();
     }
-  }
-    // Wisal namespace: isolated from the existing store and Chat AI collections.
+
+    // Wisal profile and username registry.
     match /wisalUsers/{uid} {
       allow read: if signedIn();
-      allow create: if signedIn() && request.auth.uid == uid
-        && request.resource.data.uid == uid
-        && request.resource.data.keys().hasOnly(['uid','displayName','username','usernameLower','avatarUrl','createdAt','updatedAt'])
-        && request.resource.data.username is string
-        && request.resource.data.usernameLower is string
-        && request.resource.data.displayName is string;
-      allow update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.uid == resource.data.uid
-        && request.resource.data.username == resource.data.username
-        && request.resource.data.usernameLower == resource.data.usernameLower
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName','avatarUrl','updatedAt']);
-      allow delete: if signedIn() && request.auth.uid == uid;
+      allow create: if wisalIsMe(uid)
+          && request.resource.data.uid == uid
+          && request.resource.data.username is string
+          && request.resource.data.usernameLower == request.resource.data.username
+          && request.resource.data.displayName is string
+          && request.resource.data.keys().hasOnly([
+            'uid','displayName','username','usernameLower',
+            'avatarUrl','createdAt','updatedAt'
+          ]);
+      allow update: if wisalIsMe(uid)
+          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.username == resource.data.username
+          && request.resource.data.usernameLower == resource.data.usernameLower
+          && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['displayName','avatarUrl','updatedAt']);
+      allow delete: if false;
     }
     match /wisalUsernames/{username} {
-      allow read: if signedIn();
-      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
-        && !exists(/databases/$(database)/documents/wisalUsernames/$(username))
-        && request.resource.data.keys().hasOnly(['uid','createdAt']);
-      allow update, delete: if false;
+      // Exact document reads only; no public collection listing.
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn()
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['uid','createdAt']);
+      allow update: if false;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
+
     match /wisalFriendRequests/{requestId} {
-      allow read: if signedIn()
-        && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
+      allow get: if signedIn()
+          && (resource == null
+              || resource.data.fromUid == request.auth.uid
+              || resource.data.toUid == request.auth.uid);
+      allow list: if signedIn()
+          && (resource.data.fromUid == request.auth.uid
+              || resource.data.toUid == request.auth.uid);
       allow create: if signedIn()
-        && request.resource.data.fromUid == request.auth.uid
-        && request.resource.data.toUid is string
-        && request.resource.data.toUid != request.auth.uid
-        && request.resource.data.status == 'pending'
-        && request.resource.data.keys().hasOnly(['fromUid','toUid','status','createdAt']);
+          && request.resource.data.fromUid == request.auth.uid
+          && request.resource.data.toUid is string
+          && request.resource.data.toUid != request.auth.uid
+          && request.resource.data.status == 'pending'
+          && request.resource.data.keys().hasOnly(['fromUid','toUid','status','createdAt']);
       allow update: if signedIn()
-        && resource.data.toUid == request.auth.uid
-        && request.resource.data.fromUid == resource.data.fromUid
-        && request.resource.data.toUid == resource.data.toUid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
-        && request.resource.data.status in ['accepted','rejected'];
-      allow delete: if signedIn()
-        && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
+          && request.resource.data.fromUid == resource.data.fromUid
+          && request.resource.data.toUid == resource.data.toUid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+          && (
+            (resource.data.toUid == request.auth.uid
+              && resource.data.status == 'pending'
+              && request.resource.data.status in ['accepted','rejected'])
+            ||
+            (resource.data.fromUid == request.auth.uid
+              && resource.data.status == 'rejected'
+              && request.resource.data.status == 'pending')
+          );
+      allow delete: if false;
     }
+
     match /wisalFriends/{uid}/items/{friendUid} {
-      function acceptedFriendship() {
-        return (existsAfter(/databases/$(database)/documents/wisalFriendRequests/$(uid)_$(friendUid))
-            && getAfter(/databases/$(database)/documents/wisalFriendRequests/$(uid)_$(friendUid)).data.status == 'accepted')
-          || (existsAfter(/databases/$(database)/documents/wisalFriendRequests/$(friendUid)_$(uid))
-            && getAfter(/databases/$(database)/documents/wisalFriendRequests/$(friendUid)_$(uid)).data.status == 'accepted');
-      }
-      allow read: if signedIn() && request.auth.uid == uid;
+      allow read: if wisalIsMe(uid);
       allow create: if signedIn()
-        && (request.auth.uid == uid || request.auth.uid == friendUid)
-        && request.resource.data.uid == uid
-        && request.resource.data.friendUid == friendUid
-        && request.resource.data.chatId is string
-        && acceptedFriendship();
-      allow update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.uid == resource.data.uid
-        && request.resource.data.friendUid == resource.data.friendUid
-        && request.resource.data.chatId == resource.data.chatId;
-      allow delete: if signedIn() && request.auth.uid == uid;
+          && (request.auth.uid == uid || request.auth.uid == friendUid)
+          && request.resource.data.uid == uid
+          && request.resource.data.friendUid == friendUid
+          && wisalAcceptedPair(uid, friendUid);
+      allow update: if false;
+      allow delete: if wisalIsMe(uid);
     }
 
     match /wisalChats/{chatId} {
-      allow read: if signedIn() && request.auth.uid in resource.data.memberUids;
-      allow create: if signedIn() && request.auth.uid in request.resource.data.memberUids
-        && request.resource.data.memberUids is list
-        && request.resource.data.memberUids.size() >= 2
-        && request.resource.data.memberUids.size() <= 50;
-      allow update: if signedIn() && request.auth.uid in resource.data.memberUids
-        && request.resource.data.memberUids == resource.data.memberUids;
+      allow read: if wisalChatMember(chatId);
+      allow create: if signedIn()
+          && request.resource.data.memberUids is list
+          && request.resource.data.memberUids.size() == 2
+          && request.resource.data.memberUids[0] != request.resource.data.memberUids[1]
+          && request.resource.data.keys().hasOnly(['memberUids','createdAt','lastMessage','lastMessageAt'])
+          && request.auth.uid in request.resource.data.memberUids
+          && wisalAcceptedPair(request.resource.data.memberUids[0], request.resource.data.memberUids[1]);
+      allow update: if wisalChatMember(chatId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastMessage','lastMessageAt']);
       allow delete: if false;
+
       match /messages/{messageId} {
-        function parentChat() { return get(/databases/$(database)/documents/wisalChats/$(chatId)); }
-        allow read: if signedIn() && request.auth.uid in parentChat().data.memberUids;
-        allow create: if signedIn()
-          && request.auth.uid in parentChat().data.memberUids
-          && request.resource.data.senderUid == request.auth.uid
-          && request.resource.data.keys().hasOnly(['senderUid','text','createdAt','type']);
-        allow update, delete: if signedIn()
-          && resource.data.senderUid == request.auth.uid
-          && request.auth.uid in parentChat().data.memberUids;
+        allow read: if wisalChatMember(chatId);
+        allow create: if wisalChatMember(chatId)
+            && request.resource.data.senderUid == request.auth.uid
+            && request.resource.data.type == 'text'
+            && request.resource.data.text is string
+            && request.resource.data.text.size() > 0
+            && request.resource.data.text.size() <= 10000
+            && request.resource.data.keys().hasOnly(['senderUid','text','type','createdAt']);
+        allow update: if wisalChatMember(chatId)
+            && resource.data.senderUid == request.auth.uid
+            && request.resource.data.senderUid == resource.data.senderUid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text']);
+        allow delete: if wisalChatMember(chatId)
+            && resource.data.senderUid == request.auth.uid;
+      }
+      match /typing/{uid} {
+        allow read: if wisalChatMember(chatId);
+        allow create, update, delete: if wisalIsMe(uid) && wisalChatMember(chatId);
+      }
+      match /calls/{callId} {
+        allow read, create, update: if wisalChatMember(chatId);
+        allow delete: if false;
       }
     }
   }
+}
