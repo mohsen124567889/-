@@ -85,7 +85,7 @@ service cloud.firestore {
           && request.resource.data.usernameLower == request.resource.data.username
           && request.resource.data.displayName is string
           && request.resource.data.keys().hasOnly([
-            'uid','displayName','username','usernameLower',
+            'uid','displayName','displayNameLower','username','usernameLower',
             'avatarUrl','createdAt','updatedAt'
           ]);
       allow update: if wisalIsMe(uid)
@@ -93,7 +93,7 @@ service cloud.firestore {
           && request.resource.data.username == resource.data.username
           && request.resource.data.usernameLower == resource.data.usernameLower
           && request.resource.data.diff(resource.data).affectedKeys()
-              .hasOnly(['displayName','avatarUrl','updatedAt']);
+              .hasOnly(['displayName','displayNameLower','avatarUrl','updatedAt']);
       allow delete: if false;
     }
     match /wisalUsernames/{username} {
