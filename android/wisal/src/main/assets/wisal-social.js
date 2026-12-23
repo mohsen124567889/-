@@ -34,8 +34,8 @@ window.wisalSearchUser=async value=>{
  const box=document.getElementById('wisalSearchResults');if(box)box.textContent='جارٍ البحث…';
  try{
   const [byUser,byName]=await Promise.all([
-   d.collection('wisalUsers').where('usernameLower','==',username).limit(10).get(),
-   d.collection('wisalUsers').where('displayNameLower','==',username).limit(10).get()
+   d.collection('wisalUsers').orderBy('usernameLower').startAt(username).endAt(username+'\\uf8ff').limit(10).get(),
+   d.collection('wisalUsers').orderBy('displayNameLower').startAt(username).endAt(username+'\\uf8ff').limit(10).get()
   ]);
   const found=new Map();byUser.docs.concat(byName.docs).forEach(doc=>found.set(doc.id,doc.data()));
   const profiles=Array.from(found.values()).filter(p=>p.uid!==u.uid);
@@ -122,8 +122,8 @@ window.wisalSearchFromSearch=async value=>{
  box.innerHTML='<div class="empty">جارٍ البحث…</div>';
  try{
  const [byUser,byName]=await Promise.all([
-  d.collection('wisalUsers').where('usernameLower','==',username).limit(10).get(),
-  d.collection('wisalUsers').where('displayNameLower','==',username).limit(10).get()
+  d.collection('wisalUsers').orderBy('usernameLower').startAt(username).endAt(username+'\\uf8ff').limit(10).get(),
+  d.collection('wisalUsers').orderBy('displayNameLower').startAt(username).endAt(username+'\\uf8ff').limit(10).get()
  ]);
  const found=new Map();byUser.docs.concat(byName.docs).forEach(doc=>found.set(doc.id,doc.data()));
  const profiles=Array.from(found.values()).filter(p=>p.uid!==u.uid);
