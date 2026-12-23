@@ -60,7 +60,7 @@
 </div></section>
 <section class="page" id="profile"><div class="content">
  <div class="back"><button class="icon" onclick="showPage('chats')"><svg><use href="#i-back"/></svg></button><div class="heading">الملف الشخصي</div><button class="icon" onclick="shareProfile()"><svg><use href="#i-share"/></svg></button><button class="icon" onclick="showPage('settings')"><svg><use href="#i-settings"/></svg></button></div>
- <div class="card" style="text-align:center;padding:24px"><div class="avatar big" style="margin:auto">م</div><h2 style="margin:10px 0 2px">محسن</h2><div class="muted">@mohsen</div><p class="muted">أهلاً بك في وِصال</p><button class="btn soft" onclick="toast('تعديل الملف الشخصي')">تعديل الملف الشخصي</button><div class="qr"></div><b>@mohsen</b><div class="muted">رمز QR الخاص بي</div></div>
+ <div class="card" style="text-align:center;padding:24px"><div class="avatar big" id="profileAvatar" style="margin:auto;overflow:hidden">و</div><h2 id="profileDisplayName" style="margin:10px 0 2px">حسابي</h2><div class="muted" id="profileUsername">@username</div><p class="muted" id="profileEmail"></p><button class="btn soft" onclick="wisalEditProfile()">تعديل الملف الشخصي</button><button class="btn gray" style="margin-right:6px" onclick="wisalSignOut()">تسجيل الخروج</button><div class="qr"></div><b>@mohsen</b><div class="muted">رمز QR الخاص بي</div></div>
 </div></section>
 <section class="page" id="settings"><div class="content">
  <div class="back"><button class="icon" onclick="showPage('profile')"><svg><use href="#i-back"/></svg></button><div class="heading">الإعدادات</div></div>
