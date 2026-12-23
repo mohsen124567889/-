@@ -92,7 +92,7 @@ window.openWisalChat=function(friendUid,name,avatar,chatId){
 window.sendMessage=async function(){
  const u=me(),d=db(),input=document.getElementById('message'),text=input.value.trim();if(!text)return;if(!u||!d||!activeChat)return note('افتح محادثة مع أحد أصدقائك أولاً.');
  input.value='';
- try{const msg={senderUid:u.uid,text:text,type:'text',createdAt:firebase.firestore.FieldValue.serverTimestamp()};await d.collection('wisalChats').doc(activeChat).collection('messages').add(msg);await d.collection('wisalChats').doc(activeChat).update({lastMessage:text,lastMessageAt:firebase.firestore.FieldValue.serverTimestamp()})}
+ try{const chatRef=d.collection('wisalChats').doc(activeChat),msgRef=chatRef.collection('messages').doc(),batch=d.batch();batch.set(msgRef,{senderUid:u.uid,text:text,type:'text',createdAt:firebase.firestore.FieldValue.serverTimestamp()});batch.update(chatRef,{lastMessage:text,lastMessageAt:firebase.firestore.FieldValue.serverTimestamp()});await batch.commit()}
  catch(e){input.value=text;note('تعذر إرسال الرسالة: '+e.message)}
 };
 window.openChat=function(name,avatar){note('للمراسلة الفعلية، افتح قائمة الأصدقاء واختر صديقاً تمت الموافقة على طلبه.')};
