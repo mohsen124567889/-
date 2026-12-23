@@ -4,7 +4,7 @@ const cfg={apiKey:"AIzaSyBOTl7GjYPnYV62WeCcaIiYZwqhJgodq-8",authDomain:"webchat-
 firebase.initializeApp(cfg);
 const auth=firebase.auth(),db=firebase.firestore();
 
-let user=null,signup=false,profileListener=null;
+let user=null,signup=false,profileListener=null,repairingProfile=false,creatingProfile=false;
 const style=document.createElement('style');
 style.textContent='#wisalAuth{min-height:100dvh;background:#f7f7f4;display:flex;align-items:center;justify-content:center;padding:22px}#wisalAuth .box{width:min(440px,100%);background:#fff;border:1px solid #e9e9e4;border-radius:25px;padding:24px;box-shadow:0 16px 45px #1111}#wisalAuth .logo{width:66px;height:66px;border-radius:21px;background:#fffc00;display:grid;place-items:center;font-size:32px;font-weight:950;margin:0 auto 14px}#wisalAuth h1{text-align:center;margin:0 0 5px}#wisalAuth p{text-align:center;color:#777;margin:0 0 18px}#wisalAuth input{width:100%;height:48px;border:1px solid #e8e8e2;border-radius:13px;padding:0 13px;margin:6px 0;background:#fbfbf8;outline:none}#wisalAuth .go{width:100%;height:49px;border-radius:14px;background:#fffc00;font-weight:850;margin-top:12px}#wisalAuth .switch{width:100%;padding:14px;font-weight:700}#wisalAuth .err{display:none;background:#fff0f0;color:#b22;padding:10px;border-radius:10px;margin-top:10px;font-size:12px}#wisalAuth .note{text-align:center;color:#888;font-size:11px;line-height:1.7;margin-top:9px}.wisalAvatarImg{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}';
 document.head.appendChild(style);
@@ -13,6 +13,17 @@ document.body.insertBefore(gate,document.body.firstChild);
 const app=document.querySelector('.app');
 function error(t){const e=document.getElementById('wErr');e.textContent=t;e.style.display='block'}
 function friendly(e){const c=e.code||'';if(c.includes('email-already-in-use'))return'هذا البريد مسجل مسبقاً.';if(c.includes('invalid-email'))return'البريد الإلكتروني غير صحيح.';if(c.includes('user-not-found')||c.includes('wrong-password')||c.includes('invalid-credential'))return'البريد أو كلمة المرور غير صحيحة.';if(c.includes('network-request-failed'))return'تحقق من اتصال الإنترنت.';if(c.includes('operation-not-allowed'))return'فعّل تسجيل الدخول بالبريد وكلمة المرور من Firebase Authentication.';return e.message||'تعذر إكمال العملية.'}
+async function saveWisalProfile(u,data){
+ const username=data.username.toLowerCase(),uname=db.collection('wisalUsernames').doc(username),profile=db.collection('wisalUsers').doc(u.uid);
+ await db.runTransaction(async tx=>{
+  const found=await tx.get(uname);
+  if(found.exists&&found.data().uid!==u.uid)throw new Error('اسم المستخدم مستخدم، اختر اسماً آخر.');
+  if(!found.exists)tx.set(uname,{uid:u.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  tx.set(profile,{uid:u.uid,displayName:data.displayName,displayNameLower:data.displayName.toLowerCase(),username,usernameLower:username,avatarUrl:data.avatarUrl||'',createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+ });
+}
+function pendingProfile(){try{return JSON.parse(localStorage.getItem('wisal_pending_profile')||'null')}catch(e){return null}}
+
 document.getElementById('wReset').onclick=async()=>{const email=document.getElementById('wEmail').value.trim();if(!email)return error('أدخل بريدك الإلكتروني أولاً.');try{await auth.sendPasswordResetEmail(email);error('أرسلنا رابط إعادة تعيين كلمة المرور إلى بريدك.');document.getElementById('wErr').style.background='#eefaf2';document.getElementById('wErr').style.color='#167a45'}catch(e){error(friendly(e))}};
 document.getElementById('wSwitch').onclick=()=>{signup=!signup;document.getElementById('wSignFields').style.display=signup?'block':'none';document.getElementById('wSubmit').textContent=signup?'إنشاء الحساب':'تسجيل الدخول';document.getElementById('wSwitch').textContent=signup?'لديك حساب؟ تسجيل الدخول':'إنشاء حساب جديد';document.getElementById('wErr').style.display='none';document.getElementById('wPass').autocomplete=signup?'new-password':'current-password'};
 document.getElementById('wSubmit').onclick=async()=>{
@@ -26,24 +37,17 @@ document.getElementById('wSubmit').onclick=async()=>{
   if(signup){
    if(name.length<2)throw new Error('اكتب اسماً ظاهراً صحيحاً.');
    if(!/^[a-z0-9._]{3,20}$/.test(username))throw new Error('اسم المستخدم من 3 إلى 20 حرفاً إنجليزياً أو رقماً أو نقطة.');
-   const uname=db.collection('wisalUsernames').doc(username);
-   // أنشئ حساب Auth أولاً حتى لا تتم قراءة اسم المستخدم قبل تسجيل الدخول.
-   const cred=await auth.createUserWithEmailAndPassword(email,pass);
-   const uid=cred.user.uid;
-   try{
-    const check=await uname.get();
-    if(check.exists)throw new Error('اسم المستخدم مستخدم، اختر اسماً آخر.');
-    const batch=db.batch();
-    batch.set(uname,{uid:uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-    batch.set(db.collection('wisalUsers').doc(uid),{uid:uid,displayName:name,username:username,usernameLower:username,avatarUrl:'',createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
-    await batch.commit();
-   }catch(profileError){
-    try{await cred.user.delete()}catch(cleanupError){}
-    throw profileError;
-   }
+   creatingProfile=true;
+   const pending={email,displayName:name,username,avatarUrl:''};
+   try{localStorage.setItem('wisal_pending_profile',JSON.stringify(pending))}catch(e){}
+   // إذا كان حساب Auth موجوداً من محاولة سابقة، أكمل ملفه بدلاً من إنشاء حساب مكرر.
+   let account=auth.currentUser;
+   if(!account||account.email!==email)account=(await auth.createUserWithEmailAndPassword(email,pass)).user;
+   await saveWisalProfile(account,pending);
+   try{localStorage.removeItem('wisal_pending_profile')}catch(e){}
   }else await auth.signInWithEmailAndPassword(email,pass);
  }catch(e){error(friendly(e))}
- finally{b.disabled=false;b.textContent=signup?'إنشاء الحساب':'تسجيل الدخول'}
+ finally{creatingProfile=false;b.disabled=false;b.textContent=signup?'إنشاء الحساب':'تسجيل الدخول'}
 };
 function toastSafe(t){if(typeof window.toast==='function')window.toast(t);else alert(t)}
 function updateProfile(p){
@@ -56,14 +60,30 @@ function updateProfile(p){
 auth.onAuthStateChanged(async u=>{
  user=u;
  if(!u){if(profileListener)profileListener();gate.style.display='flex';if(app)app.style.display='none';return}
- gate.style.display='none';if(app)app.style.display='block';
- const ref=db.collection('wisalUsers').doc(u.uid);
  if(profileListener)profileListener();
- profileListener=ref.onSnapshot(s=>{
-  if(s.exists)updateProfile(s.data());
-  else toastSafe('ملف الحساب غير موجود. سجّل الخروج ثم أنشئ الحساب من جديد أو اطلب إصلاح الملف.');
+ const ref=db.collection('wisalUsers').doc(u.uid);
+ profileListener=ref.onSnapshot(async s=>{
+  if(s.exists){
+   gate.style.display='none';if(app)app.style.display='block';updateProfile(s.data());
+   try{localStorage.removeItem('wisal_pending_profile')}catch(e){}
+   setTimeout(()=>{if(typeof window.renderChats==='function')window.renderChats();if(typeof window.renderFriends==='function')window.renderFriends()},0);
+   return;
+  }
+  if(creatingProfile||repairingProfile)return;
+  const pending=pendingProfile();
+  if(pending&&(pending.email||'').toLowerCase()===(u.email||'').toLowerCase()){
+   repairingProfile=true;
+   try{await saveWisalProfile(u,pending);try{localStorage.removeItem('wisal_pending_profile')}catch(e){}}
+   catch(err){gate.style.display='flex';if(app)app.style.display='none';signup=true;document.getElementById('wSignFields').style.display='block';document.getElementById('wEmail').value=u.email||'';document.getElementById('wSubmit').textContent='إكمال الحساب';error('حسابك محفوظ. أكمل بيانات ملفك الشخصي ثم أعد المحاولة: '+friendly(err))}
+   finally{repairingProfile=false}
+   return;
+  }
+  gate.style.display='flex';if(app)app.style.display='none';signup=true;
+  document.getElementById('wSignFields').style.display='block';
+  document.getElementById('wEmail').value=u.email||'';
+  document.getElementById('wSubmit').textContent='إكمال الحساب';
+  error('حسابك محفوظ، لكن ملفك الشخصي غير مكتمل. أدخل الاسم واسم المستخدم لإكماله.');
  },e=>toastSafe('تعذر تحميل الملف: '+friendly(e)));
- setTimeout(()=>{if(typeof window.renderChats==='function')window.renderChats();if(typeof window.renderFriends==='function')window.renderFriends()},0);
 });
 window.wisalSignOut=async()=>{if(confirm('هل تريد تسجيل الخروج؟'))await auth.signOut()};
 window.wisalEditProfile=async()=>{
