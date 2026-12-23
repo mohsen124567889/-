@@ -132,9 +132,21 @@ window.wisalSocialContext=()=>({user:user,db:db,auth:auth});
 })();
 window.renderMoreProfile=async function(){
  const c=window.wisalSocialContext&&window.wisalSocialContext();if(!c||!c.user||!c.db)return;
- try{const snap=await c.db.collection('wisalUsers').doc(c.user.uid).get(),p=snap.data()||{},name=p.displayName||c.user.displayName||'Chat User',username=p.username||'ChatUser';
- const n=document.getElementById('moreDisplayName'),u=document.getElementById('moreUsername'),h=document.getElementById('headerAvatar');
- if(n)n.textContent=name;if(u)u.textContent='@'+username;
- if(h){if(p.avatarUrl)h.innerHTML='<img alt="" src="'+String(p.avatarUrl).replace(/"/g,'&quot;')+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">';else h.textContent=(name||'C').slice(0,1)}
- }catch(e){}
+ try{
+  const uid=c.user.uid;
+  const results=await Promise.all([
+   c.db.collection('wisalUsers').doc(uid).get(),
+   c.db.collection('wisalFriends').doc(uid).collection('items').get(),
+   c.db.collection('wisalGroups').where('memberUids','array-contains',uid).get(),
+   c.db.collection('wisalChats').where('memberUids','array-contains',uid).get()
+  ]);
+  const p=results[0].data()||{},name=p.displayName||c.user.displayName||'Chat User',username=p.username||'ChatUser';
+  const n=document.getElementById('moreDisplayName'),u=document.getElementById('moreUsername'),h=document.getElementById('headerAvatar');
+  if(n)n.textContent=name;if(u)u.textContent='@'+username;
+  const dn=document.getElementById('profileDisplayName'),du=document.getElementById('profileUsername'),em=document.getElementById('profileEmail');
+  if(dn)dn.textContent=name;if(du)du.textContent='@'+username;if(em)em.textContent=c.user.email||'حساب Chat';
+  if(h){if(p.avatarUrl)h.innerHTML='<img alt="" src="'+String(p.avatarUrl).replace(/"/g,'&quot;')+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">';else h.textContent=(name||'C').slice(0,1)}
+  const values={profileChatCount:results[3].size,profileFriendCount:results[1].size,profileGroupCount:results[2].size};
+  Object.keys(values).forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=String(values[id])});
+ }catch(e){['profileChatCount','profileFriendCount','profileGroupCount'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent='—'})}
 };
