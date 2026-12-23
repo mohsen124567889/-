@@ -22,6 +22,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
@@ -31,8 +35,7 @@ jobs:
       - name: Build Wisal APK
         working-directory: android
         run: |
-          chmod +x gradlew
-          ./gradlew --no-daemon :wisal:assembleDebug
+          gradle --no-daemon :wisal:assembleDebug
       - name: Upload Wisal APK
         uses: actions/upload-artifact@v4
         with:
