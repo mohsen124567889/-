@@ -114,7 +114,7 @@ function pickFile(){let i=document.createElement('input');i.type='file';i.accept
 
 function renderSettings(){
  const groups=[['الحساب',['الاسم','اسم المستخدم','تاريخ الميلاد','رقم الجوال','البريد الإلكتروني','كلمة المرور']],['الخصوصية والأمان',['تسجيل الدخول بخطوتين','إدارة الجلسة','رؤية موقعي','المستخدمون المحظورون','أظهرني في البحث عن أصدقاء']],['التنبيهات والتفضيلات',['الإشعارات','اللغة','مظهر التطبيق','معلومات تسجيل الدخول المحفوظة']],['الدعم والتطبيق',['البلاغات الخاصة بي','حالة الحساب','الأذونات','مفاتيح كلمة المرور','مسح ذاكرة التخزين المؤقتة','الخريطة','حذف الحساب']]];
- document.getElementById('settingsList').innerHTML=groups.map(g=>'<div class="section">'+g[0]+'</div>'+g[1].map(n=>'<div class="setting settingrow" data-setting="'+n.toLowerCase()+'" onclick="settingAction(\\''+n+'\\')"><span>'+n+'</span><span class="muted">‹</span></div>').join('')).join('');
+ document.getElementById('settingsList').innerHTML=groups.map(g=>'<div class="section">'+g[0]+'</div>'+g[1].map(n=>'<div class="setting settingrow" data-setting="'+n.toLowerCase()+'" onclick="settingAction(\''+n+'\')"><span>'+n+'</span><span class="muted">‹</span></div>').join('')).join('');
 }
 function filterSettings(v){document.querySelectorAll('.settingrow').forEach(e=>e.style.display=e.dataset.setting.includes(v.toLowerCase())?'flex':'none')}
 function escSetting(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -122,19 +122,19 @@ function getSetting(k,d){try{let v=localStorage.getItem('chat_setting_'+k);retur
 function saveSetting(k,v){try{localStorage.setItem('chat_setting_'+k,String(v));toast('تم حفظ الإعداد')}catch(e){toast('تعذر حفظ الإعداد')}}
 function settingAction(n){
  const title=document.getElementById('settingDetailTitle'),body=document.getElementById('settingDetailBody');title.textContent=n;
- const toggle=(label,key,def)=>'<label class="setting-toggle"><span>'+label+'</span><input type="checkbox" '+(getSetting(key,def||'false')==='true'?'checked':'')+' onchange="saveSetting(\\''+key+'\\',this.checked)"></label>';
+ const toggle=(label,key,def)=>'<label class="setting-toggle"><span>'+label+'</span><input type="checkbox" '+(getSetting(key,def||'false')==='true'?'checked':'')+' onchange="saveSetting(\''+key+'\',this.checked)"></label>';
  const field=(label,key,placeholder,type)=>'<label class="setting-field"><b>'+label+'</b><input id="sf_'+key+'" type="'+(type||'text')+'" value="'+escSetting(getSetting(key,''))+'" placeholder="'+placeholder+'"></label>';
  let h='<div class="setting-page-card">';
  if(['الاسم','اسم المستخدم','تاريخ الميلاد','رقم الجوال','البريد الإلكتروني'].includes(n)){
   const m={'الاسم':['اسم العرض','display_name','اكتب اسمك','text'],'اسم المستخدم':['اسم المستخدم','username','username','text'],'تاريخ الميلاد':['تاريخ الميلاد','birth_date','التاريخ','date'],'رقم الجوال':['رقم الجوال','phone','05xxxxxxxx','tel'],'البريد الإلكتروني':['البريد الإلكتروني','email','name@example.com','email']}[n];
-  h+='<p class="muted">هذه تفضيلات محلية؛ بيانات تسجيل الدخول الأساسية تُدار من مزود الحساب.</p>'+field(m[0],m[1],m[2],m[3])+'<button class="btn" onclick="saveSetting(\\''+m[1]+'\\',document.getElementById(\\'sf_'+m[1]+'\\').value)">حفظ</button>';
- }else if(n==='كلمة المرور'){h+='<p>إرسال رابط إعادة تعيين كلمة المرور إلى بريد الحساب.</p><button class="btn" onclick="window.wisalRequestPasswordReset?wisalRequestPasswordReset():toast(\\'سجّل الدخول بالبريد أولاً\\')">إرسال رابط إعادة التعيين</button>'}
+  h+='<p class="muted">هذه تفضيلات محلية؛ بيانات تسجيل الدخول الأساسية تُدار من مزود الحساب.</p>'+field(m[0],m[1],m[2],m[3])+'<button class="btn" onclick="saveSetting(\''+m[1]+'\',document.getElementById(\'sf_'+m[1]+'\').value)">حفظ</button>';
+ }else if(n==='كلمة المرور'){h+='<p>إرسال رابط إعادة تعيين كلمة المرور إلى بريد الحساب.</p><button class="btn" onclick="window.wisalRequestPasswordReset?wisalRequestPasswordReset():toast(\'سجّل الدخول بالبريد أولاً\')">إرسال رابط إعادة التعيين</button>'}
  else if(n==='الإشعارات'){h+='<p>تفضيلات التنبيهات لهذا الجهاز.</p>'+toggle('إشعارات الرسائل','notify_messages','true')+toggle('طلبات الصداقة','notify_friends','true')+toggle('التحديثات','notify_updates','false')}
  else if(n==='تسجيل الدخول بخطوتين'){h+='<p>هذا تذكير فقط؛ لم يتم تفعيل المصادقة الثنائية من الخادم.</p>'+toggle('تذكيري بتفعيل التحقق بخطوتين','two_step_reminder','false')}
- else if(n==='مظهر التطبيق'){h+='<p>اختر المظهر الذي تفضله.</p><label class="setting-field">المظهر<select id="themeChoice"><option value="dark">داكن</option><option value="light">فاتح</option><option value="system">حسب الجهاز</option></select></label><button class="btn" onclick="saveSetting(\\'theme\\',document.getElementById(\\'themeChoice\\').value)">حفظ المظهر</button>'}
- else if(n==='اللغة'){h+='<p>اللغة الحالية: العربية. الإنجليزية ستضاف عند اكتمال الترجمة.</p><button class="btn" onclick="saveSetting(\\'language\\',\\'ar\\')">اعتماد العربية</button>'}
+ else if(n==='مظهر التطبيق'){h+='<p>اختر المظهر الذي تفضله.</p><label class="setting-field">المظهر<select id="themeChoice"><option value="dark">داكن</option><option value="light">فاتح</option><option value="system">حسب الجهاز</option></select></label><button class="btn" onclick="saveSetting(\'theme\',document.getElementById(\'themeChoice\').value)">حفظ المظهر</button>'}
+ else if(n==='اللغة'){h+='<p>اللغة الحالية: العربية. الإنجليزية ستضاف عند اكتمال الترجمة.</p><button class="btn" onclick="saveSetting(\'language\',\'ar\')">اعتماد العربية</button>'}
  else if(n==='إدارة الجلسة'){h+='<p>إدارة جلسة تسجيل الدخول الحالية.</p><button class="btn red" onclick="wisalSignOut()">تسجيل الخروج من هذا الجهاز</button>'}
- else if(n==='مسح ذاكرة التخزين المؤقتة'){h+='<p>يمسح تفضيلات العرض المحلية فقط، ولا يحذف الحساب أو الرسائل.</p><button class="btn" onclick="Object.keys(localStorage).filter(k=>k.startsWith(\\'chat_setting_\\')).forEach(k=>localStorage.removeItem(k));toast(\\'تم مسح التفضيلات\\')">مسح التفضيلات</button>'}
+ else if(n==='مسح ذاكرة التخزين المؤقتة'){h+='<p>يمسح تفضيلات العرض المحلية فقط، ولا يحذف الحساب أو الرسائل.</p><button class="btn" onclick="Object.keys(localStorage).filter(k=>k.startsWith(\'chat_setting_\')).forEach(k=>localStorage.removeItem(k));toast(\'تم مسح التفضيلات\')">مسح التفضيلات</button>'}
  else if(n==='أظهرني في البحث عن أصدقاء'){h+='<p>تحكم في تفضيل ظهور حسابك في البحث. يتطلب تطبيقه على الخادم في تحديث لاحق.</p>'+toggle('السماح بالعثور عليّ','discoverable','true')}
  else if(['رؤية موقعي','الخريطة','الأذونات'].includes(n)){h+='<p>لن نطلب موقعك أو صلاحيات الجهاز إلا عند استخدام ميزة تحتاجها وبموافقتك.</p>'+toggle('السماح عند توفر الميزة','permission_'+n,'false')}
  else if(n==='المستخدمون المحظورون'){h+='<p>قائمة الحظر غير متاحة بعد؛ لن نعرض بيانات تجريبية على أنها حقيقية.</p>'}
@@ -144,7 +144,7 @@ function settingAction(n){
  else if(n==='معلومات تسجيل الدخول المحفوظة'){h+='<p>لا يخزن Chat كلمة مرورك داخل صفحة الإعدادات.</p>'+toggle('تذكر البريد على هذا الجهاز','remember_email','false')}
  else if(n==='مفاتيح كلمة المرور'){h+='<p>إدارة مفاتيح المرور تعتمد على مزود تسجيل الدخول والجهاز، ولا توجد مفاتيح مسجلة من داخل Chat حالياً.</p>'}
  else{h+='<p>هذه الصفحة مخصصة لإعداد '+n+' وستظهر أدواتها عند تفعيل الخدمة المرتبطة.</p>'}
- h+='</div><div class="detail-actions"><button class="btn soft" onclick="showPage(\\'settings\\')">العودة للإعدادات</button></div>';
+ h+='</div><div class="detail-actions"><button class="btn soft" onclick="showPage(\'settings\')">العودة للإعدادات</button></div>';
  body.innerHTML=h;showPage('settingDetail');
 }
 renderChats();renderFriends();
