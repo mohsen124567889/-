@@ -84,6 +84,9 @@ window.renderChats=function(){
   if(snap.empty){list.innerHTML='<div class="empty">لا توجد محادثات بعد. ابحث عن أصدقاء وأرسل طلب صداقة.</div>';if(empty)empty.style.display='none';return}
   list.innerHTML=snap.docs.map(x=>{const p=x.data(),av=p.avatarUrl?'<img class="wisalAvatarImg" alt="" src="'+esc(p.avatarUrl)+'">':esc((p.displayName||'ص').slice(0,1));return '<div class="card row" data-friend-uid="'+esc(p.friendUid)+'" data-friend-name="'+esc(p.displayName||'صديق')+'" data-friend-chat="'+esc(p.chatId)+'"><div class="avatar">'+av+'</div><div class="usertext"><b>'+esc(p.displayName||'صديق')+'</b><span class="muted">اضغط لفتح المحادثة</span></div><button class="icon"><svg><use href="#i-chat"/></svg></button></div>'}).join('');
   list.querySelectorAll('[data-friend-uid]').forEach(el=>el.addEventListener('click',()=>window.openWisalChat(el.dataset.friendUid,el.dataset.friendName,(el.dataset.friendName||'ص').slice(0,1),el.dataset.friendChat)));
+  const storyBox=document.getElementById('storyFriends');
+  if(storyBox)storyBox.innerHTML=snap.docs.map(x=>{const p=x.data(),av=p.avatarUrl?'<img alt="" src="'+esc(p.avatarUrl)+'">':esc((p.displayName||'ص').slice(0,1));return '<button class="story" data-story-uid="'+esc(p.friendUid)+'"><span class="story-avatar">'+(p.avatarUrl?av:'<b>'+av+'</b>')+'</span><small>'+esc(p.displayName||'صديق')+'</small></button>'}).join('');
+  if(storyBox)storyBox.querySelectorAll('[data-story-uid]').forEach(el=>el.onclick=()=>{const p=snap.docs.find(x=>x.data().friendUid===el.dataset.storyUid)?.data();if(p)window.openWisalChat(p.friendUid,p.displayName||'صديق',(p.displayName||'ص').slice(0,1),p.chatId)});
   if(empty)empty.style.display='none';
  },e=>{list.innerHTML='<div class="empty">تعذر تحميل الدردشات: '+esc(e.message)+'</div>'});
 };
