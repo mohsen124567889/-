@@ -3,7 +3,7 @@
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
-    <application
+    <application\n        android:icon="@drawable/ic_wisal_launcher"\n        android:roundIcon="@drawable/ic_wisal_launcher"
         android:allowBackup="false"
         android:label="وِصال"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
