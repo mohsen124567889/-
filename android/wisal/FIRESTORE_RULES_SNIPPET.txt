@@ -103,6 +103,7 @@ match /wisalChats/{chatId} {
   allow create: if wisalSignedIn()
       && request.resource.data.memberUids is list
       && request.resource.data.memberUids.size() == 2
+      && request.resource.data.keys().hasOnly(['memberUids', 'createdAt', 'lastMessage', 'lastMessageAt'])
       && request.auth.uid in request.resource.data.memberUids
       && wisalAcceptedPair(
         request.resource.data.memberUids[0],
@@ -124,7 +125,11 @@ match /wisalChats/{chatId} {
         && request.resource.data.keys().hasOnly([
           'senderUid', 'text', 'type', 'createdAt'
         ]);
-    allow update, delete: if wisalChatMember(chatId)
+    allow update: if wisalChatMember(chatId)
+        && resource.data.senderUid == request.auth.uid
+        && request.resource.data.senderUid == resource.data.senderUid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text']);
+    allow delete: if wisalChatMember(chatId)
         && resource.data.senderUid == request.auth.uid;
   }
 
