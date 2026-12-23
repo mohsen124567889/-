@@ -40,6 +40,14 @@ jobs:
         run: |
           node --check wisal-firebase.js
           node --check wisal-social.js
+          node --check wisal-groups.js
+          python3 - <<'PY'
+          import re, pathlib
+          html = pathlib.Path('index.html').read_text(encoding='utf-8')
+          scripts = re.findall(r'<script>([\\s\\S]*?)</script>', html)
+          pathlib.Path('/tmp/chat-inline.js').write_text('\\n'.join(scripts), encoding='utf-8')
+          PY
+          node --check /tmp/chat-inline.js
       - name: Build Chat APK
         working-directory: android
         run: |
