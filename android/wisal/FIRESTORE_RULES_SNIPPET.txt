@@ -1,0 +1,141 @@
+// وِصال — أضف هذه الدوال وكتل match داخل service cloud.firestore
+// في Firebase Console. لا تستبدل قواعد التطبيقات الأخرى في مشروع webchat-e4b06.
+
+function wisalSignedIn() {
+  return request.auth != null;
+}
+
+function wisalIsMe(uid) {
+  return wisalSignedIn() && request.auth.uid == uid;
+}
+
+function wisalAcceptedPair(a, b) {
+  let first = /databases/$(database)/documents/wisalFriendRequests/$(a + '_' + b);
+  let second = /databases/$(database)/documents/wisalFriendRequests/$(b + '_' + a);
+  return (existsAfter(first) && getAfter(first).data.status == 'accepted')
+      || (existsAfter(second) && getAfter(second).data.status == 'accepted');
+}
+
+function wisalChatMember(chatId) {
+  let chatPath = /databases/$(database)/documents/wisalChats/$(chatId);
+  return wisalSignedIn()
+      && exists(chatPath)
+      && request.auth.uid in get(chatPath).data.memberUids;
+}
+
+match /wisalUsers/{uid} {
+  // ملفات المستخدمين لا تحتوي البريد أو كلمة المرور؛ يلزم تسجيل الدخول للبحث.
+  allow read: if wisalSignedIn();
+  allow create: if wisalIsMe(uid)
+      && request.resource.data.uid == uid
+      && request.resource.data.username is string
+      && request.resource.data.usernameLower == request.resource.data.username
+      && request.resource.data.displayName is string
+      && request.resource.data.keys().hasOnly([
+        'uid', 'displayName', 'username', 'usernameLower',
+        'avatarUrl', 'createdAt', 'updatedAt'
+      ]);
+  allow update: if wisalIsMe(uid)
+      && request.resource.data.uid == resource.data.uid
+      && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['displayName', 'updatedAt'])
+      && request.resource.data.displayName is string;
+  allow delete: if false;
+}
+
+match /wisalUsernames/{username} {
+  // قراءة وثيقة اسم مستخدم محددة فقط؛ لا تسمح بعرض القائمة كاملة.
+  allow get: if wisalSignedIn();
+  allow list: if false;
+  allow create: if wisalSignedIn()
+      && request.resource.data.uid == request.auth.uid
+      && request.resource.data.keys().hasOnly(['uid', 'createdAt']);
+  allow update: if false;
+  allow delete: if wisalSignedIn() && resource.data.uid == request.auth.uid;
+}
+
+match /wisalFriendRequests/{requestId} {
+  allow get: if wisalSignedIn()
+      && (resource == null
+          || resource.data.fromUid == request.auth.uid
+          || resource.data.toUid == request.auth.uid);
+  allow list: if wisalSignedIn()
+      && (resource.data.fromUid == request.auth.uid
+          || resource.data.toUid == request.auth.uid);
+  allow create: if wisalSignedIn()
+      && request.resource.data.fromUid == request.auth.uid
+      && request.resource.data.toUid is string
+      && request.resource.data.toUid != request.auth.uid
+      && request.resource.data.status == 'pending'
+      && request.resource.data.keys().hasOnly([
+        'fromUid', 'toUid', 'status', 'createdAt'
+      ]);
+  allow update: if wisalSignedIn()
+      && request.resource.data.fromUid == resource.data.fromUid
+      && request.resource.data.toUid == resource.data.toUid
+      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+      && (
+        (resource.data.toUid == request.auth.uid
+          && resource.data.status == 'pending'
+          && request.resource.data.status in ['accepted', 'rejected'])
+        ||
+        (resource.data.fromUid == request.auth.uid
+          && resource.data.status == 'rejected'
+          && request.resource.data.status == 'pending')
+      );
+  allow delete: if false;
+}
+
+match /wisalFriends/{uid}/items/{friendUid} {
+  allow read: if wisalIsMe(uid);
+  // عند قبول الطلب يكتب التطبيق سجل الصداقة للطرفين في batch واحد.
+  allow create: if wisalSignedIn()
+      && (request.auth.uid == uid || request.auth.uid == friendUid)
+      && request.resource.data.uid == uid
+      && request.resource.data.friendUid == friendUid
+      && wisalAcceptedPair(uid, friendUid);
+  allow update: if false;
+  allow delete: if wisalIsMe(uid);
+}
+
+match /wisalChats/{chatId} {
+  allow read: if wisalChatMember(chatId);
+  allow create: if wisalSignedIn()
+      && request.resource.data.memberUids is list
+      && request.resource.data.memberUids.size() == 2
+      && request.auth.uid in request.resource.data.memberUids
+      && wisalAcceptedPair(
+        request.resource.data.memberUids[0],
+        request.resource.data.memberUids[1]
+      );
+  allow update: if wisalChatMember(chatId)
+      && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['lastMessage', 'lastMessageAt']);
+  allow delete: if false;
+
+  match /messages/{messageId} {
+    allow read: if wisalChatMember(chatId);
+    allow create: if wisalChatMember(chatId)
+        && request.resource.data.senderUid == request.auth.uid
+        && request.resource.data.type == 'text'
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 10000
+        && request.resource.data.keys().hasOnly([
+          'senderUid', 'text', 'type', 'createdAt'
+        ]);
+    allow update, delete: if wisalChatMember(chatId)
+        && resource.data.senderUid == request.auth.uid;
+  }
+
+  match /typing/{uid} {
+    allow read: if wisalChatMember(chatId);
+    allow create, update, delete: if wisalIsMe(uid)
+        && wisalChatMember(chatId);
+  }
+
+  match /calls/{callId} {
+    allow read, create, update: if wisalChatMember(chatId);
+    allow delete: if false;
+  }
+}
