@@ -51,11 +51,11 @@ document.getElementById('wSubmit').onclick=async()=>{
 };
 function toastSafe(t){if(typeof window.toast==='function')window.toast(t);else alert(t)}
 function updateProfile(p){
- const avatar=(()=>{try{return localStorage.getItem('wisal_avatar_'+(user&&user.uid||''))||''}catch(e){return''}})();
+ const avatar=p.avatarUrl||'';
  const name=document.getElementById('profileDisplayName'),handle=document.getElementById('profileUsername'),mail=document.getElementById('profileEmail');
  if(name)name.textContent=p.displayName||'مستخدم وِصال';if(handle)handle.textContent='@'+(p.username||'');if(mail)mail.textContent=user&&user.email||'';
- const av=document.getElementById('profileAvatar');if(av){if(avatar)av.innerHTML='<img class="wisalAvatarImg" alt="الصورة الشخصية" src="'+avatar+'">';else av.textContent=(p.displayName||'و').slice(0,1)}
- const header=document.querySelector('.header .avatar');if(header){if(avatar)header.innerHTML='<img class="wisalAvatarImg" alt="" src="'+avatar+'">';else header.textContent=(p.displayName||'و').slice(0,1)}
+ const av=document.getElementById('profileAvatar');if(av){if(avatar)av.innerHTML='<img class="wisalAvatarImg" alt="الصورة الشخصية" src="'+escapeHtml(avatar)+'">';else av.textContent=(p.displayName||'و').slice(0,1)}
+ const header=document.querySelector('.header .avatar');if(header){if(avatar)header.innerHTML='<img class="wisalAvatarImg" alt="" src="'+escapeHtml(avatar)+'">';else header.textContent=(p.displayName||'و').slice(0,1)}
 }
 auth.onAuthStateChanged(async u=>{
  user=u;
@@ -65,6 +65,7 @@ auth.onAuthStateChanged(async u=>{
  profileListener=ref.onSnapshot(async s=>{
   if(s.exists){
    gate.style.display='none';if(app)app.style.display='block';updateProfile(s.data());
+   if(!s.data().displayNameLower&&s.data().displayName){ref.update({displayNameLower:s.data().displayName.toLowerCase(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{})}
    try{localStorage.removeItem('wisal_pending_profile')}catch(e){}
    setTimeout(()=>{if(typeof window.renderChats==='function')window.renderChats();if(typeof window.renderFriends==='function')window.renderFriends()},0);
    return;
@@ -96,12 +97,14 @@ window.wisalUploadAvatar=async file=>{
  if(!file||!user)return;
  if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>1500*1024)return toastSafe('اختر صورة JPG أو PNG أو WEBP أقل من 1.5 ميجابايت.');
  try{
-  const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('تعذرت قراءة الصورة.'));reader.readAsDataURL(file)});
-  localStorage.setItem('wisal_avatar_'+user.uid,dataUrl);
-  const snap=await db.collection('wisalUsers').doc(user.uid).get();
-  updateProfile(snap.exists?snap.data():{});
-  toastSafe('تم حفظ الصورة على هذا الجهاز فقط');
- }catch(e){toastSafe('تعذر حفظ الصورة محلياً: '+friendly(e))}
+  toastSafe('جارٍ رفع الصورة وحفظها في حسابك…');
+  const form=new FormData();form.append('file',file);form.append('upload_preset','wisal_upload');
+  const response=await fetch('https://api.cloudinary.com/v1_1/xhbsoupf/image/upload',{method:'POST',body:form});
+  const result=await response.json();
+  if(!response.ok||!result.secure_url)throw new Error(result.error&&result.error.message||'تعذر رفع الصورة إلى التخزين.');
+  await db.collection('wisalUsers').doc(user.uid).update({avatarUrl:result.secure_url,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  toastSafe('تم حفظ الصورة في حسابك وستظهر على أجهزتك الأخرى.');
+ }catch(e){toastSafe('تعذر حفظ الصورة: '+friendly(e))}
 };
 window.wisalSearchUser=async value=>{
  const username=value.trim().toLowerCase().replace(/^@/,'');if(username.length<3)return toastSafe('اكتب اسم مستخدم من 3 أحرف على الأقل.');
