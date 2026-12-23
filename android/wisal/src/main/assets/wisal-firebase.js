@@ -55,7 +55,7 @@ function updateProfile(p){
  const name=document.getElementById('profileDisplayName'),handle=document.getElementById('profileUsername'),mail=document.getElementById('profileEmail');
  if(name)name.textContent=p.displayName||'مستخدم وِصال';if(handle)handle.textContent='@'+(p.username||'');if(mail)mail.textContent=user&&user.email||'';
  const av=document.getElementById('profileAvatar');if(av){if(avatar)av.innerHTML='<img class="wisalAvatarImg" alt="الصورة الشخصية" src="'+escapeHtml(avatar)+'">';else av.textContent=(p.displayName||'و').slice(0,1)}
- const header=document.querySelector('.header .avatar');if(header){if(avatar)header.innerHTML='<img class="wisalAvatarImg" alt="" src="'+escapeHtml(avatar)+'">';else header.textContent=(p.displayName||'و').slice(0,1)}
+ const header=document.querySelector('#mainHeader .avatar');if(header){if(avatar)header.innerHTML='<img class="wisalAvatarImg" alt="" src="'+escapeHtml(avatar)+'">';else header.textContent=(p.displayName||'و').slice(0,1)}
 }
 auth.onAuthStateChanged(async u=>{
  user=u;
