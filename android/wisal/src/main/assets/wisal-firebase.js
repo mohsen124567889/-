@@ -66,7 +66,7 @@ window.wisalSearchUser=async value=>{
  const username=value.trim().toLowerCase().replace(/^@/,'');if(username.length<3)return toastSafe('اكتب اسم مستخدم من 3 أحرف على الأقل.');
  try{const s=await db.collection('wisalUsers').where('usernameLower','==',username).limit(1).get(),box=document.getElementById('friendList');if(s.empty){box.innerHTML='<div class="empty">لم يتم العثور على مستخدم بهذا الاسم.</div>';return}
  const p=s.docs[0].data();if(p.uid===user.uid){box.innerHTML='<div class="empty">هذا حسابك.</div>';return}
- box.innerHTML='<div class="card row"><div class="avatar">'+(p.displayName||'و').slice(0,1)+'</div><div class="usertext"><b>'+escapeHtml(p.displayName||'مستخدم')+'</b><span class="muted">@'+escapeHtml(p.username)+'</span></div><button class="btn" onclick="wisalSendFriendRequest(\\''+p.uid+'\\')">إضافة</button></div>';
+ box.innerHTML='<div class="card row"><div class="avatar">'+(p.displayName||'و').slice(0,1)+'</div><div class="usertext"><b>'+escapeHtml(p.displayName||'مستخدم')+'</b><span class="muted">@'+escapeHtml(p.username)+'</span></div><button class="btn" onclick="wisalSendFriendRequest(\''+p.uid+'\')">إضافة</button></div>';
  }catch(e){toastSafe('تعذر البحث: '+friendly(e))}
 };
 window.wisalSendFriendRequest=async uid=>{
