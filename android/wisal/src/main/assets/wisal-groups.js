@@ -58,7 +58,7 @@ window.sendGroupMessage=async function(){
  input.value='';
  try{
   const ref=d.collection('wisalGroups').doc(activeGroupId),batch=d.batch(),msg=ref.collection('messages').doc();
-  batch.set(msg,{senderUid:u.uid,senderName:u.displayName||u.email||'مستخدم',text,type:'text',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  batch.set(msg,{senderUid:u.uid,senderName:u.displayName||'مستخدم',text,type:'text',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
   batch.update(ref,{lastMessage:text,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
   await batch.commit();
  }catch(e){input.value=text;say('تعذر إرسال الرسالة: '+e.message)}
