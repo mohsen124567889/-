@@ -1,0 +1,2 @@
+Wisal Android build marker
+Build the latest Snapchat-inspired icon and yellow/black UI update from the current branch.
