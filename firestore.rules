@@ -82,6 +82,7 @@ service cloud.firestore {
     match /wisalUsernames/{username} {
       allow read: if signedIn();
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+        && !exists(/databases/$(database)/documents/wisalUsernames/$(username))
         && request.resource.data.keys().hasOnly(['uid','createdAt']);
       allow update, delete: if false;
     }
