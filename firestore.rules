@@ -188,3 +188,46 @@ service cloud.firestore {
     }
   }
 }
+    // Chat group conversations. A signed-in user can create a group they belong to.
+    match /wisalGroups/{groupId} {
+      allow create: if signedIn()
+          && request.resource.data.createdBy == request.auth.uid
+          && request.resource.data.memberUids is list
+          && request.resource.data.memberUids.size() >= 1
+          && request.resource.data.memberUids.size() <= 100
+          && request.auth.uid in request.resource.data.memberUids
+          && request.resource.data.name is string
+          && request.resource.data.name.size() >= 2
+          && request.resource.data.name.size() <= 40
+          && request.resource.data.keys().hasOnly([
+            'name','createdBy','memberUids','createdAt','updatedAt','lastMessage'
+          ]);
+      allow read: if signedIn() && request.auth.uid in resource.data.memberUids;
+      allow update: if signedIn()
+          && request.auth.uid in resource.data.memberUids
+          && request.resource.data.createdBy == resource.data.createdBy
+          && request.resource.data.memberUids == resource.data.memberUids
+          && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['lastMessage','updatedAt']);
+      allow delete: if signedIn() && resource.data.createdBy == request.auth.uid;
+
+      match /messages/{messageId} {
+        function groupMember() {
+          let parent = /databases/$(database)/documents/wisalGroups/$(groupId);
+          return signedIn() && exists(parent)
+              && request.auth.uid in get(parent).data.memberUids;
+        }
+        allow read: if groupMember();
+        allow create: if groupMember()
+            && request.resource.data.senderUid == request.auth.uid
+            && request.resource.data.type == 'text'
+            && request.resource.data.text is string
+            && request.resource.data.text.size() > 0
+            && request.resource.data.text.size() <= 10000
+            && request.resource.data.keys().hasOnly([
+              'senderUid','senderName','text','type','createdAt'
+            ]);
+        allow update, delete: if false;
+      }
+    }
+
