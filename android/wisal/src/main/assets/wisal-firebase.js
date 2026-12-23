@@ -90,6 +90,7 @@ auth.onAuthStateChanged(async u=>{
   error('حسابك محفوظ، لكن ملفك الشخصي غير مكتمل. أدخل الاسم واسم المستخدم لإكماله.');
  },e=>toastSafe('تعذر تحميل الملف: '+friendly(e)));
 });
+window.wisalRequestPasswordReset=async()=>{try{const email=(auth.currentUser&&auth.currentUser.email)||document.getElementById('wEmail')?.value?.trim();if(!email)throw new Error('لا يوجد بريد إلكتروني مرتبط بالحساب.');await auth.sendPasswordResetEmail(email);toastSafe('تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك.')}catch(e){toastSafe('تعذر إرسال الرابط: '+friendly(e))}};
 window.wisalSignOut=async()=>{if(confirm('هل تريد تسجيل الخروج؟'))await auth.signOut()};
 window.wisalEditProfile=async()=>{
  if(!user)return;const ref=db.collection('wisalUsers').doc(user.uid),snap=await ref.get(),p=snap.data()||{};
