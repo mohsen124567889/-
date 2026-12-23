@@ -74,7 +74,7 @@ window.wisalEditProfile=async()=>{
 };
 window.wisalUploadAvatar=async file=>{
  if(!file||!user)return;
- if(!/^image\\/(jpeg|png|webp)$/.test(file.type)||file.size>1500*1024)return toastSafe('اختر صورة JPG أو PNG أو WEBP أقل من 1.5 ميجابايت.');
+ if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>1500*1024)return toastSafe('اختر صورة JPG أو PNG أو WEBP أقل من 1.5 ميجابايت.');
  try{
   const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('تعذرت قراءة الصورة.'));reader.readAsDataURL(file)});
   localStorage.setItem('wisal_avatar_'+user.uid,dataUrl);
