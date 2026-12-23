@@ -49,7 +49,9 @@ window.wisalAddFriend=async target=>{
   if(inc.exists&&inc.data().status==='pending'){await window.wisalAcceptRequest(incoming.id);return}
   const id=u.uid+'_'+target,ref=d.collection('wisalFriendRequests').doc(id),old=await ref.get();
   if(old.exists&&old.data().status==='pending')return note('طلب الصداقة مرسل مسبقاً.');
-  await ref.set({fromUid:u.uid,toUid:target,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  if(old.exists&&old.data().status==='accepted')return note('أنتم أصدقاء بالفعل.');
+  if(old.exists&&old.data().status==='rejected')await ref.update({status:'pending'});
+  else await ref.set({fromUid:u.uid,toUid:target,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
   note('تم إرسال طلب الصداقة');
  }catch(e){note('تعذر إرسال الطلب: '+e.message)}
 };
