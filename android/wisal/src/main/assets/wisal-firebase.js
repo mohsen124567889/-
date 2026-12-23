@@ -130,3 +130,11 @@ window.renderChats=function(){const list=document.getElementById('chatList'),emp
 document.addEventListener('DOMContentLoaded',()=>{const input=document.querySelector('#friends .search input');if(input){input.placeholder='اسم المستخدم الدقيق';input.onkeydown=e=>{if(e.key==='Enter')window.wisalSearchUser(input.value)}}});
 window.wisalSocialContext=()=>({user:user,db:db,auth:auth});
 })();
+window.renderMoreProfile=async function(){
+ const c=window.wisalSocialContext&&window.wisalSocialContext();if(!c||!c.user||!c.db)return;
+ try{const snap=await c.db.collection('wisalUsers').doc(c.user.uid).get(),p=snap.data()||{},name=p.displayName||c.user.displayName||'Chat User',username=p.username||'ChatUser';
+ const n=document.getElementById('moreDisplayName'),u=document.getElementById('moreUsername'),h=document.getElementById('headerAvatar');
+ if(n)n.textContent=name;if(u)u.textContent='@'+username;
+ if(h){if(p.avatarUrl)h.innerHTML='<img alt="" src="'+String(p.avatarUrl).replace(/"/g,'&quot;')+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">';else h.textContent=(name||'C').slice(0,1)}
+ }catch(e){}
+};
