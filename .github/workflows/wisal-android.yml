@@ -32,6 +32,11 @@ jobs:
           packages: platform-tools
       - name: Install Android platform
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Validate Wisal JavaScript
+        working-directory: android/wisal/src/main/assets
+        run: |
+          node --check wisal-firebase.js
+          node --check wisal-social.js
       - name: Build Wisal APK
         working-directory: android
         run: |
