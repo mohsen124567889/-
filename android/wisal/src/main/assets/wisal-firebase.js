@@ -79,4 +79,5 @@ window.renderFriends=function(){
 };
 window.renderChats=function(){const list=document.getElementById('chatList'),empty=document.getElementById('chatEmpty');if(list)list.innerHTML='<div class="empty">لا توجد محادثات بعد. أضف صديقاً لبدء التواصل.</div>';if(empty)empty.style.display='none'};
 document.addEventListener('DOMContentLoaded',()=>{const input=document.querySelector('#friends .search input');if(input){input.placeholder='اسم المستخدم الدقيق';input.onkeydown=e=>{if(e.key==='Enter')window.wisalSearchUser(input.value)}}});
+window.wisalSocialContext=()=>({user:user,db:db,auth:auth});
 })();
