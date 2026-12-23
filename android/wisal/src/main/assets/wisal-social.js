@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-let ctx=()=>window.wisalSocialContext&&window.wisalSocialContext(),friendsUnsub=null,requestsUnsub=null,messagesUnsub=null,activeChat=null,chatListUnsub=null;
+let ctx=()=>window.wisalSocialContext&&window.wisalSocialContext(),friendsUnsub=null,requestsUnsub=null,messagesUnsub=null,activeChat=null,chatListUnsub=null,searchTimer=null;
 function me(){const c=ctx();return c&&c.user}
 function db(){const c=ctx();return c&&c.db}
 function note(t){if(window.toast)window.toast(t);else alert(t)}
@@ -9,7 +9,7 @@ function chatKey(a,b){return [a,b].sort().join('_')}
 function ensureFriendLayout(){
  const box=document.getElementById('friendList');if(!box)return;
  box.innerHTML='<div class="section">طلبات الصداقة</div><div id="wisalIncoming"><div class="empty">لا توجد طلبات جديدة.</div></div><div class="section">نتائج البحث</div><div id="wisalSearchResults" class="muted">ابحث باسم المستخدم لإضافته.</div><div class="section">أصدقائي</div><div id="wisalFriendsList"><div class="empty">لم تضف أصدقاء بعد.</div></div>';
- const input=document.querySelector('#friends .search input');if(input){input.placeholder='ابحث باسم المستخدم';input.oninput=()=>{};input.onkeydown=e=>{if(e.key==='Enter')window.wisalSearchUser(input.value)}}
+ const input=document.querySelector('#friends .search input');if(input){input.placeholder='ابحث باسم المستخدم أو الاسم';input.oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>window.wisalSearchUser(input.value),350)};input.onkeydown=e=>{if(e.key==='Enter'){clearTimeout(searchTimer);window.wisalSearchUser(input.value)}}}
 }
 window.renderFriends=function(){
  const u=me(),d=db();if(!u||!d)return;
@@ -33,9 +33,21 @@ window.wisalSearchUser=async value=>{
  const username=value.trim().toLowerCase().replace(/^@/,'');if(username.length<3)return note('اكتب اسم مستخدم من 3 أحرف على الأقل.');
  const box=document.getElementById('wisalSearchResults');if(box)box.textContent='جارٍ البحث…';
  try{
-  const s=await d.collection('wisalUsers').where('usernameLower','==',username).limit(1).get();
-  if(s.empty){if(box)box.innerHTML='<div class="empty">لم يتم العثور على مستخدم بهذا الاسم.</div>';return}
-  const p=s.docs[0].data();if(p.uid===u.uid){if(box)box.innerHTML='<div class="empty">هذا حسابك.</div>';return}
+  const [byUser,byName]=await Promise.all([
+   d.collection('wisalUsers').where('usernameLower','==',username).limit(10).get(),
+   d.collection('wisalUsers').where('displayNameLower','==',username).limit(10).get()
+  ]);
+  const found=new Map();byUser.docs.concat(byName.docs).forEach(doc=>found.set(doc.id,doc.data()));
+  const profiles=Array.from(found.values()).filter(p=>p.uid!==u.uid);
+  if(!profiles.length){if(box)box.innerHTML='<div class="empty">لم يتم العثور على مستخدم بهذا الاسم.</div>';return}
+  const cards=await Promise.all(profiles.map(async p=>{
+   const outgoing=await d.collection('wisalFriendRequests').doc(u.uid+'_'+p.uid).get();
+   const incoming=await d.collection('wisalFriendRequests').doc(p.uid+'_'+u.uid).get();
+   let label='إضافة';if(outgoing.exists&&outgoing.data().status==='pending')label='تم الإرسال';if(incoming.exists&&incoming.data().status==='pending')label='قبول الطلب';if(outgoing.exists&&outgoing.data().status==='accepted')label='صديق';
+   const avatar=p.avatarUrl?'<img class="wisalAvatarImg" alt="" src="'+esc(p.avatarUrl)+'">':esc((p.displayName||'و').slice(0,1));
+   return '<div class="card row"><div class="avatar">'+avatar+'</div><div class="usertext"><b>'+esc(p.displayName||'مستخدم')+'</b><span class="muted">@'+esc(p.username||'')+'</span></div><button class="btn" '+(label==='صديق'||label==='تم الإرسال'?'disabled':'')+' onclick="wisalAddFriend(\''+p.uid+'\')">'+label+'</button></div>';
+  }));
+  if(box)box.innerHTML=cards.join('');
   const outgoing=await d.collection('wisalFriendRequests').doc(u.uid+'_'+p.uid).get();
   const incoming=await d.collection('wisalFriendRequests').doc(p.uid+'_'+u.uid).get();
   let label='إضافة';if(outgoing.exists&&outgoing.data().status==='pending')label='تم الإرسال';if(incoming.exists&&incoming.data().status==='pending')label='قبول الطلب';if(outgoing.exists&&outgoing.data().status==='accepted')label='صديق';
@@ -101,18 +113,23 @@ window.renderSearch=function(){
  const best=document.getElementById('bestFriends'),recent=document.getElementById('recentList'),input=document.getElementById('searchInput');
  if(best)best.innerHTML='';
  if(recent)recent.innerHTML='<div class="empty">ابحث باسم المستخدم للعثور على حساب حقيقي.</div>';
- if(input){input.placeholder='اسم المستخدم';input.oninput=()=>{};input.onkeydown=e=>{if(e.key==='Enter')window.wisalSearchFromSearch(input.value)}}
+ if(input){input.placeholder='اسم المستخدم أو الاسم الظاهر';input.oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>window.wisalSearchFromSearch(input.value),350)};input.onkeydown=e=>{if(e.key==='Enter'){clearTimeout(searchTimer);window.wisalSearchFromSearch(input.value)}}}
 };
 window.filterSearch=function(){};
 window.wisalSearchFromSearch=async value=>{
  const u=me(),d=db(),box=document.getElementById('recentList'),username=value.trim().toLowerCase().replace(/^@/,'');
  if(!u||!d||!box)return;if(username.length<3){box.innerHTML='<div class="empty">اكتب 3 أحرف على الأقل.</div>';return}
  box.innerHTML='<div class="empty">جارٍ البحث…</div>';
- try{const snap=await d.collection('wisalUsers').where('usernameLower','==',username).limit(1).get();
- if(snap.empty){box.innerHTML='<div class="empty">لا يوجد مستخدم بهذا الاسم.</div>';return}
- const p=snap.docs[0].data();if(p.uid===u.uid){box.innerHTML='<div class="empty">هذا حسابك.</div>';return}
- box.innerHTML='<div class="card row"><div class="avatar">'+esc((p.displayName||'و').slice(0,1))+'</div><div class="usertext"><b>'+esc(p.displayName||'مستخدم')+'</b><span class="muted">@'+esc(p.username||'')+'</span></div><button class="btn" id="wisalSearchAdd">إضافة</button></div>';
- const addButton=document.getElementById('wisalSearchAdd');if(addButton)addButton.onclick=()=>window.wisalAddFriend(p.uid);
+ try{
+ const [byUser,byName]=await Promise.all([
+  d.collection('wisalUsers').where('usernameLower','==',username).limit(10).get(),
+  d.collection('wisalUsers').where('displayNameLower','==',username).limit(10).get()
+ ]);
+ const found=new Map();byUser.docs.concat(byName.docs).forEach(doc=>found.set(doc.id,doc.data()));
+ const profiles=Array.from(found.values()).filter(p=>p.uid!==u.uid);
+ if(!profiles.length){box.innerHTML='<div class="empty">لا يوجد مستخدم بهذا الاسم.</div>';return}
+ box.innerHTML=profiles.map((p,i)=>'<div class="card row"><div class="avatar">'+(p.avatarUrl?'<img class="wisalAvatarImg" alt="" src="'+esc(p.avatarUrl)+'">':esc((p.displayName||'و').slice(0,1)))+'</div><div class="usertext"><b>'+esc(p.displayName||'مستخدم')+'</b><span class="muted">@'+esc(p.username||'')+'</span></div><button class="btn" data-uid="'+esc(p.uid)+'">إضافة</button></div>').join('');
+ box.querySelectorAll('button[data-uid]').forEach(b=>b.onclick=()=>window.wisalAddFriend(b.dataset.uid));
  }catch(e){box.innerHTML='<div class="empty">تعذر البحث: '+esc(e.message)+'</div>'}
 };
 window.openChat=function(){note('اختر صديقاً من قائمة الأصدقاء لبدء محادثة حقيقية.')};
