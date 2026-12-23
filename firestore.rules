@@ -186,8 +186,7 @@ service cloud.firestore {
         allow delete: if false;
       }
     }
-  }
-}
+
     // Chat group conversations. A signed-in user can create a group they belong to.
     match /wisalGroups/{groupId} {
       allow create: if signedIn()
@@ -230,4 +229,5 @@ service cloud.firestore {
         allow update, delete: if false;
       }
     }
-
+  }
+}
