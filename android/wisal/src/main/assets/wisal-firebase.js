@@ -71,7 +71,7 @@ auth.onAuthStateChanged(async u=>{
    gate.style.display='none';if(app)app.style.display='block';updateProfile(s.data());
    if(!s.data().displayNameLower&&s.data().displayName){ref.update({displayNameLower:s.data().displayName.toLowerCase(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{})}
    try{localStorage.removeItem('wisal_pending_profile')}catch(e){}
-   setTimeout(()=>{if(typeof window.renderChats==='function')window.renderChats();if(typeof window.renderFriends==='function')window.renderFriends()},0);
+   setTimeout(()=>{if(typeof window.renderChats==='function')window.renderChats();if(typeof window.renderFriends==='function')window.renderFriends();if(typeof window.renderMoreProfile==='function')window.renderMoreProfile()},0);
    return;
   }
   if(creatingProfile||repairingProfile)return;
