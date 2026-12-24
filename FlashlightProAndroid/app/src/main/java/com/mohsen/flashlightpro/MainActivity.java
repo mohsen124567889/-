@@ -18,12 +18,12 @@ import java.util.*;
 public class MainActivity extends Activity {
   private static final int BG=Color.rgb(5,7,14), CARD=Color.rgb(20,22,31), GOLD=Color.rgb(255,211,42), PALE=Color.rgb(255,229,91), MUTED=Color.rgb(164,166,178);
   private CameraManager camera; private String cameraId; private boolean torch=false, pattern=false, vibration=true, sounds=true;
-  private int strength=1; private boolean english=false; private Handler handler=new Handler(Looper.getMainLooper()); private Runnable patternTask,timerTask;
+  private int strength=1; private boolean english=false; private String languageCode="ar"; private Handler handler=new Handler(Looper.getMainLooper()); private Runnable patternTask,timerTask;
   private android.content.SharedPreferences prefs; private TextView status,battery; private HeroView hero; private LinearLayout root,body;
   private CameraManager.TorchCallback torchCallback;
 
   @Override public void onCreate(Bundle b){super.onCreate(b); getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);getWindow().getDecorView().setSystemUiVisibility(0);
-    prefs=getSharedPreferences("flashlight_pro",MODE_PRIVATE);vibration=prefs.getBoolean("vibration",true);sounds=prefs.getBoolean("sounds",true);english=prefs.getBoolean("english",false);
+    prefs=getSharedPreferences("flashlight_pro",MODE_PRIVATE);vibration=prefs.getBoolean("vibration",true);sounds=prefs.getBoolean("sounds",true);english=prefs.getBoolean("english",false);languageCode=prefs.getString("languageCode",english?"en":"ar");
     camera=(CameraManager)getSystemService(CAMERA_SERVICE); discoverFlash(); torchCallback=new CameraManager.TorchCallback(){@Override public void onTorchModeChanged(String id,boolean enabled){if(id.equals(cameraId)){torch=enabled;refreshTorchUi();}}@Override public void onTorchModeUnavailable(String id){if(id.equals(cameraId)){torch=false;refreshTorchUi();}}};camera.registerTorchCallback(torchCallback,handler);
     buildHome();
   }
@@ -90,11 +90,14 @@ public class MainActivity extends Activity {
     ScrollView scroll=new ScrollView(this);scroll.setFillViewport(false);scroll.setVerticalScrollBarEnabled(false);page.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
     LinearLayout content=col();scroll.addView(content);
     addLanguageSection(content,english?"IMPORTANT LANGUAGES":"أهم اللغات",true);
-    addLanguageRow(content,"العربية","Arabic",false);
-    addLanguageRow(content,"English","English",true);
+    addLanguageRow(content,"العربية","Arabic","ar");
+    addLanguageRow(content,"English","English","en");
     addLanguageSection(content,english?"WORLD LANGUAGES":"اللغات العالمية",false);
-    String[][] langs={{"中文","Chinese"},{"हिन्दी","Hindi"},{"Español","Spanish"},{"Français","French"},{"বাংলা","Bengali"},{"Português","Portuguese"},{"Русский","Russian"},{"اردو","Urdu"},{"日本語","Japanese"},{"Deutsch","German"},{"한국어","Korean"},{"Türkçe","Turkish"},{"فارسی","Persian"},{"Italiano","Italian"},{"Bahasa Indonesia","Indonesian"},{"اردو","Urdu"},{"ไทย","Thai"},{"Tiếng Việt","Vietnamese"},{"Polski","Polish"},{"Українська","Ukrainian"},{"Nederlands","Dutch"},{"Ελληνικά","Greek"},{"עברית","Hebrew"},{"Svenska","Swedish"},{"Norsk","Norwegian"},{"Dansk","Danish"},{"Suomi","Finnish"},{"Kiswahili","Swahili"},{"മലയാളം","Malayalam"},{"தமிழ்","Tamil"},{"తెలుగు","Telugu"},{"ગુજરાતી","Gujarati"},{"मराठी","Marathi"},{"नेपाली","Nepali"},{"ភាសាខ្មែរ","Khmer"},{"မြန်မာ","Burmese"},{"Filipino","Filipino"},{"Română","Romanian"},{"Magyar","Hungarian"},{"Čeština","Czech"},{"עברית","Hebrew"}};
-    for(String[] l:langs)addLanguageRow(content,l[0],l[1],false);
+    String[][] langs={
+      {"中文","Chinese","zh"},{"हिन्दी","Hindi","hi"},{"Español","Spanish","es"},{"Français","French","fr"},{"বাংলা","Bengali","bn"},{"Português","Portuguese","pt"},{"Русский","Russian","ru"},{"اردو","Urdu","ur"},{"日本語","Japanese","ja"},{"Deutsch","German","de"},{"한국어","Korean","ko"},{"Türkçe","Turkish","tr"},{"فارسی","Persian","fa"},{"Italiano","Italian","it"},{"Bahasa Indonesia","Indonesian","id"},{"ไทย","Thai","th"},{"Tiếng Việt","Vietnamese","vi"},{"Polski","Polish","pl"},{"Українська","Ukrainian","uk"},{"Nederlands","Dutch","nl"},{"Ελληνικά","Greek","el"},{"עברית","Hebrew","he"},{"Svenska","Swedish","sv"},{"Norsk","Norwegian","no"},{"Dansk","Danish","da"},{"Suomi","Finnish","fi"},{"Kiswahili","Swahili","sw"},{"മലയാളം","Malayalam","ml"},{"தமிழ்","Tamil","ta"},{"తెలుగు","Telugu","te"},{"ગુજરાતી","Gujarati","gu"},{"मराठी","Marathi","mr"},{"नेपाली","Nepali","ne"},{"ភាសាខ្មែរ","Khmer","km"},{"မြန်မာ","Burmese","my"},{"Filipino","Filipino","fil"},{"Română","Romanian","ro"},{"Magyar","Hungarian","hu"},{"Čeština","Czech","cs"},{"Български","Bulgarian","bg"},{"Српски","Serbian","sr"},{"Hrvatski","Croatian","hr"},{"Slovenčina","Slovak","sk"},{"বাংলা","Bengali","bn"},{"Azərbaycan","Azerbaijani","az"},{"ქართული","Georgian","ka"},{"қазақша","Kazakh","kk"},{"ئۇيغۇرچە","Uyghur","ug"},{"O‘zbek","Uzbek","uz"},{"پښتو","Pashto","ps"},{"አማርኛ","Amharic","am"},{"မြန်မာ","Burmese","my"},{"Català","Catalan","ca"},{"Euskara","Basque","eu"},{"Galego","Galician","gl"},{"Íslenska","Icelandic","is"},{"Latviešu","Latvian","lv"},{"Lietuvių","Lithuanian","lt"},{"Shqip","Albanian","sq"},{"Македонски","Macedonian","mk"},{"Bosanski","Bosnian","bs"},{"Հայերեն","Armenian","hy"},{"မြန်မာ","Burmese","my"},{"Afrikaans","Afrikaans","af"},{"Zulu","Zulu","zu"},{"Yorùbá","Yoruba","yo"},{"Hausa","Hausa","ha"},{"فارسی","Dari","prs"}
+    };
+    java.util.HashSet<String> seen=new java.util.HashSet<>();
+    for(String[] l:langs)if(seen.add(l[2]))addLanguageRow(content,l[0],l[1],l[2]);
     setContentView(page);
   }
   private void addLanguageSection(LinearLayout parent,String title,boolean important){
@@ -103,15 +106,14 @@ public class MainActivity extends Activity {
     if(important){TextView tag=txt(english?"PRIORITY":"مهمة",10,Color.WHITE,true);tag.setPadding(dp(9),dp(4),dp(9),dp(4));tag.setBackground(bg(0xff35313a,0xff62502a,12));section.addView(tag);}
     LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,dp(48));p.topMargin=dp(10);parent.addView(section,p);
   }
-  private void addLanguageRow(LinearLayout parent,String nativeName,String englishName,boolean englishChoice){
-    boolean selected=english==englishChoice;
+  private void addLanguageRow(LinearLayout parent,String nativeName,String englishName,String code){
+    boolean selected=languageCode.equals(code);
     LinearLayout item=row();item.setGravity(Gravity.CENTER_VERTICAL);item.setPadding(dp(14),dp(5),dp(14),dp(5));item.setBackground(bg(CARD,selected?0xff80651d:0xff303442,16));item.setElevation(dp(3));
     TextView name=txt(nativeName,17,Color.WHITE,true);name.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);item.addView(name,new LinearLayout.LayoutParams(0,dp(48),1));
     TextView sub=txt(englishName,12,MUTED,false);sub.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);item.addView(sub,new LinearLayout.LayoutParams(dp(94),dp(48)));
     TextView check=txt(selected?"✓":"",19,Color.WHITE,true);check.setBackground(bg(selected?0xff19b94a:0xff303440,selected?0xff35e66a:0xff555967,50));item.addView(check,new LinearLayout.LayoutParams(dp(27),dp(27)));
     LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,dp(60));p.topMargin=dp(7);parent.addView(item,p);
-    item.setOnClickListener(v->{if(!englishChoice){Toast.makeText(this,english?"This language will be added in a future update":"هذه اللغة ستضاف في تحديث لاحق",Toast.LENGTH_SHORT).show();return;}english=englishChoice;prefs.edit().putBoolean("english",english).apply();showLanguages();});
-    if(englishChoice==false&&nativeName.equals("العربية"))item.setOnClickListener(v->{english=false;prefs.edit().putBoolean("english",false).apply();showLanguages();});
+    item.setOnClickListener(v->{languageCode=code;english="en".equals(code);prefs.edit().putString("languageCode",code).putBoolean("english",english).apply();showLanguages();});
   }
   private void showPreferencePage(int which){
     String title=which==0?(english?"General settings":"الإعدادات العامة"):which==1?(english?"Vibration":"الاهتزاز"):which==2?(english?"Sounds":"الأصوات"):(english?"Appearance":"المظهر");
@@ -160,11 +162,9 @@ public class MainActivity extends Activity {
       if(torch){
         p.setShader(new RadialGradient(0,dp(34),dp(175),new int[]{0xbfffffff,0x66e8f3ff,0x22c7d8ff,0x00ffffff},null,Shader.TileMode.CLAMP));
         canvas.drawCircle(0,dp(32),dp(175),p);p.setShader(null);
-        for(int i=-5;i<=5;i++){
-          Path ray=new Path();float spread=dp(16+Math.abs(i)*8);
-          ray.moveTo(-spread,dp(77));ray.lineTo(dp(i*29-10),dp(-5));ray.lineTo(dp(i*29+10),dp(-5));ray.close();
-          p.setShader(new LinearGradient(0,dp(10),0,dp(105),0x55ffffff,0x00ffffff,Shader.TileMode.CLAMP));canvas.drawPath(ray,p);p.setShader(null);
-        }
+        // Soft continuous beam bloom: avoid hard-edged rays/striping over the lens.
+        p.setShader(new RadialGradient(0,dp(36),dp(158),new int[]{0x99ffffff,0x44e9f4ff,0x18cbdcff,0x00ffffff},null,Shader.TileMode.CLAMP));
+        canvas.drawOval(-dp(125),dp(-8),dp(125),dp(150),p);p.setShader(null);
       }
       // Main flashlight barrel: layered black titanium with polished bevels.
       RectF barrel=new RectF(-dp(76),dp(76),dp(76),dp(294));
