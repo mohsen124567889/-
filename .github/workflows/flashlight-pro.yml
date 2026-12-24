@@ -5,7 +5,7 @@ on:
     branches:
       - feature/flashlight-pro-apk-dec2026
     paths:
-      - 'flashlight-pro/**'
+      - 'FlashlightProAndroid/**'
       - '.github/workflows/flashlight-pro.yml'
 permissions:
   contents: read
@@ -13,24 +13,22 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout source
-        uses: actions/checkout@v4
-      - name: Set up Java 17
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Build APK
-        working-directory: flashlight-pro
-        run: gradle --no-daemon :app:assembleDebug
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+      - name: Build debug APK
+        working-directory: FlashlightProAndroid
+        run: gradle --no-daemon assembleDebug
+      - name: Verify APK
+        run: test -s FlashlightProAndroid/app/build/outputs/apk/debug/app-debug.apk
+      - uses: actions/upload-artifact@v4
         with:
-          name: FLASHLIGHT-PRO-APK
-          path: flashlight-pro/app/build/outputs/apk/debug/app-debug.apk
+          name: FLASHLIGHT-PRO-debug-apk
+          path: FlashlightProAndroid/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
