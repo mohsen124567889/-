@@ -163,7 +163,7 @@ class MainActivity : Activity() {
    super.onDraw(c);val w=width.toFloat();val h=height.toFloat();val x=w/2f;val top=h*.34f;val y=h*.70f
    p.shader=RadialGradient(x,h*.38f,w*.55f,intArrayOf(Color.argb(100,175,190,255),Color.argb(18,100,120,200),Color.TRANSPARENT),null,Shader.TileMode.CLAMP);c.drawRect(0f,0f,w,h,p);p.shader=null
    val beam=Path().apply{moveTo(x-w*.17f,top+dp(45));lineTo(w*.01f,h);lineTo(w*.99f,h);lineTo(x+w*.17f,top+dp(45));close()}
-   p.shader=LinearGradient(x,top,x,h,intArrayOf(Color.argb(55,255,194,52),Color.argb(2,255,194,52)),Shader.TileMode.CLAMP);c.drawPath(beam,p);p.shader=null
+   p.shader=LinearGradient(x,top,x,h,intArrayOf(Color.argb(55,255,194,52),Color.argb(2,255,194,52)),null,Shader.TileMode.CLAMP);c.drawPath(beam,p);p.shader=null
    val body=RectF(x-w*.20f,top,x+w*.20f,y)
    p.shader=LinearGradient(body.left,top,body.right,y,intArrayOf(Color.rgb(7,9,16),Color.rgb(50,52,62),Color.rgb(5,7,13)),null,Shader.TileMode.CLAMP);c.drawRoundRect(body,dp(25).toFloat(),dp(25).toFloat(),p);p.shader=null
    p.color=gold;p.style=Paint.Style.STROKE;p.strokeWidth=dp(4).toFloat();c.drawLine(body.left+dp(4),top+dp(52),body.right-dp(4),top+dp(52),p)
