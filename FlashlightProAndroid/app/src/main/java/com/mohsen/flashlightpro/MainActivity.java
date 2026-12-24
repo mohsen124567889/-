@@ -37,7 +37,7 @@ public class MainActivity extends Activity {
     LinearLayout top=row();IconView settings=new IconView(this,0,GOLD);settings.setBackground(bg(CARD,0xff303442,18));top.addView(settings,new LinearLayout.LayoutParams(dp(52),dp(52)));settings.setOnClickListener(v->showSettings());
     LinearLayout brand=col();TextView title=txt("FLASHLIGHT PRO",22,Color.WHITE,true);title.setTypeface(android.graphics.Typeface.create("sans-serif-black",3));TextView sub=txt("—  YOUR POCKET LIGHT  —",10,MUTED,true);brand.addView(title);brand.addView(sub);top.addView(brand,new LinearLayout.LayoutParams(0,dp(56),1));
     IconView language=new IconView(this,7,Color.WHITE);language.setBackground(bg(CARD,0xff303442,18));top.addView(language,new LinearLayout.LayoutParams(dp(52),dp(52)));language.setOnClickListener(v->new AlertDialog.Builder(this).setTitle("اللغة").setItems(new String[]{"العربية","English"},(d,w)->Toast.makeText(this,w==0?"العربية":"English",Toast.LENGTH_SHORT).show()).show());body.addView(top);
-    int screenH=getResources().getDisplayMetrics().heightPixels;int heroH=Math.max(255,Math.min(330,(int)(screenH/getResources().getDisplayMetrics().density*.35f)));
+    int screenH=getResources().getDisplayMetrics().heightPixels;int heroH=Math.max(250,Math.min(300,(int)(screenH/getResources().getDisplayMetrics().density*.30f)));
     hero=new HeroView(this);LinearLayout.LayoutParams hp=new LinearLayout.LayoutParams(-1,dp(heroH));hp.topMargin=dp(2);body.addView(hero,hp);hero.setOnClickListener(v->toggleTorch());
     status=txt(torch?"المصباح يعمل":"المصباح مطفأ",24,GOLD,true);body.addView(status);TextView hint=txt("اضغط لتشغيل أو إطفاء المصباح",16,MUTED,false);body.addView(hint);
     View gap=new View(this);body.addView(gap,new LinearLayout.LayoutParams(1,dp(12)));
@@ -68,8 +68,8 @@ public class MainActivity extends Activity {
     void line(Canvas c,float x,float y,float x2,float y2){c.drawLine(x,y,x2,y2,p);}
     protected void onDraw(Canvas c){super.onDraw(c);float cx=getWidth()/2f,cy=getHeight()/2f,s=Math.min(getWidth(),getHeight())*.34f;p.setColor(color);p.setStrokeWidth(dp(2.5f));p.setStrokeCap(Paint.Cap.ROUND);p.setStrokeJoin(Paint.Join.ROUND);p.setStyle(Paint.Style.STROKE);
       if(type==0){c.drawCircle(cx,cy,s*.65f,p);for(int i=0;i<8;i++){double a=i*Math.PI/4;line(c,cx+(float)Math.cos(a)*s*.82f,cy+(float)Math.sin(a)*s*.82f,cx+(float)Math.cos(a)*s*1.08f,cy+(float)Math.sin(a)*s*1.08f);}}
-      else if(type==1){p.setStyle(Paint.Style.FILL);Path q=new Path();q.moveTo(cx-s*.1f,cy-s);q.lineTo(cx-s*.65f,cy+s*.05f);q.lineTo(cx-s*.05f,cy+s*.05f);q.lineTo(cx-s*.25f,cy+s);q.lineTo(cx+s*.65f,cy-s*.18f);q.lineTo(cx+s*.05f,cy-s*.18f);q.close();c.drawPath(q,p);}
-      else if(type==2){p.setStyle(Paint.Style.FILL);c.drawRoundRect(cx-s*.7f,cy-s*.6f,cx+s*.7f,cy+s*.6f,dp(7),dp(7),p);p.setColor(Color.WHITE);c.drawCircle(cx,cy,dp(3),p);}
+      else if(type==1){p.setStyle(Paint.Style.FILL);c.drawRoundRect(cx-s*.7f,cy-s*.6f,cx+s*.7f,cy+s*.6f,dp(7),dp(7),p);p.setColor(Color.WHITE);c.drawCircle(cx,cy,dp(3),p);}
+      else if(type==2){p.setStyle(Paint.Style.FILL);Path q=new Path();q.moveTo(cx-s*.1f,cy-s);q.lineTo(cx-s*.65f,cy+s*.05f);q.lineTo(cx-s*.05f,cy+s*.05f);q.lineTo(cx-s*.25f,cy+s);q.lineTo(cx+s*.65f,cy-s*.18f);q.lineTo(cx+s*.05f,cy-s*.18f);q.close();c.drawPath(q,p);}
       else if(type==3){Path q=new Path();q.moveTo(cx-s,cy);q.cubicTo(cx-s*.5f,cy-s*.8f,cx-s*.2f,cy+s*.8f,cx,cy);q.cubicTo(cx+s*.3f,cy-s*.8f,cx+s*.5f,cy+s*.8f,cx+s,cy);c.drawPath(q,p);}
       else if(type==4){c.drawCircle(cx,cy,s*.72f,p);line(c,cx,cy-s*.4f,cx,cy);line(c,cx,cy,cx+s*.36f,cy);}
       else if(type==5){c.drawCircle(cx,cy,s*.42f,p);for(int i=0;i<8;i++){double a=i*Math.PI/4;line(c,cx+(float)Math.cos(a)*s*.65f,cy+(float)Math.sin(a)*s*.65f,cx+(float)Math.cos(a)*s,cy+(float)Math.sin(a)*s);}}
@@ -83,7 +83,7 @@ public class MainActivity extends Activity {
   }
   private class HeroView extends View{
     Paint p=new Paint(3);HeroView(Context c){super(c);setLayerType(View.LAYER_TYPE_SOFTWARE,null);}
-    protected void onDraw(Canvas canvas){super.onDraw(canvas);float w=getWidth(),cx=w/2f,h=getHeight(),unit=Math.min(w/390f,1.15f);canvas.save();canvas.scale(unit,unit,cx,h*.5f);float top=h/unit*.06f;
+    protected void onDraw(Canvas canvas){super.onDraw(canvas);float w=getWidth(),cx=w/2f,h=getHeight(),unit=Math.min(w/390f,1.15f);canvas.save();float verticalScale=Math.min(1f,(h/unit)/370f);canvas.scale(unit,unit*verticalScale,cx,h*.5f);float top=h/unit*.06f;
       // Atmospheric halo and light rays above the flashlight.
       p.setShader(new RadialGradient(cx,top+dp(88),dp(torch?220:180),new int[]{torch?0x99fff4ca:0x445d647c,0x183b4257,0x0005070e},null,Shader.TileMode.CLAMP));canvas.drawRect(0,0,w,h/unit,p);p.setShader(null);
       if(torch){p.setShader(new RadialGradient(cx,top+dp(72),dp(210),new int[]{0xefffffff,0x77e9f2ff,0x22dce8ff,0x0005070e},null,Shader.TileMode.CLAMP));canvas.drawCircle(cx,top+dp(65),dp(205),p);p.setShader(null);Path beam=new Path();beam.moveTo(cx-dp(27),top+dp(70));beam.lineTo(cx-dp(170),top-dp(12));beam.lineTo(cx+dp(170),top-dp(12));beam.lineTo(cx+dp(27),top+dp(70));beam.close();p.setShader(new LinearGradient(0,top,0,top+dp(100),0x66ffffff,0x00ffffff,Shader.TileMode.CLAMP));canvas.drawPath(beam,p);p.setShader(null);}
