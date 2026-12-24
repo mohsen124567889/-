@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - feature/flashlight-pro-apk-dec2026
+      - main
     paths:
       - 'flashlight-pro/**'
       - '.github/workflows/flashlight-pro.yml'
