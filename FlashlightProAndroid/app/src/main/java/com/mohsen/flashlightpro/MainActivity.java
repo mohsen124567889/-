@@ -6,6 +6,9 @@ import android.content.*;
 import android.content.pm.PackageManager;
 import android.graphics.*;
 import android.graphics.drawable.GradientDrawable;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.hardware.camera2.*;
 import android.os.*;
 import android.view.*;
@@ -35,9 +38,9 @@ public class MainActivity extends Activity {
     ScrollView scroll=new ScrollView(this);scroll.setFillViewport(false);scroll.setClipToPadding(false);scroll.setVerticalScrollBarEnabled(false);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
     body=col();body.setPadding(dp(14),dp(10),dp(14),dp(8));scroll.addView(body);
     LinearLayout top=row();IconView settings=new IconView(this,0,GOLD);settings.setBackground(bg(CARD,0xff303442,18));top.addView(settings,new LinearLayout.LayoutParams(dp(52),dp(52)));settings.setOnClickListener(v->showSettings());
-    LinearLayout brand=col();TextView title=txt("FLASHLIGHT PRO",22,Color.WHITE,true);title.setTypeface(android.graphics.Typeface.create("sans-serif-black",3));TextView sub=txt("—  YOUR POCKET LIGHT  —",10,MUTED,true);brand.addView(title);brand.addView(sub);top.addView(brand,new LinearLayout.LayoutParams(0,dp(56),1));
+    LinearLayout brand=col();SpannableString logo=new SpannableString("FLASHLIGHT PRO");logo.setSpan(new ForegroundColorSpan(GOLD),11,14,Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);TextView title=txt(logo.toString(),22,Color.WHITE,true);title.setText(logo);title.setTypeface(android.graphics.Typeface.create("sans-serif-black",3));TextView sub=txt("—  YOUR POCKET LIGHT  —",10,MUTED,true);brand.addView(title);brand.addView(sub);top.addView(brand,new LinearLayout.LayoutParams(0,dp(56),1));
     IconView language=new IconView(this,7,Color.WHITE);language.setBackground(bg(CARD,0xff303442,18));top.addView(language,new LinearLayout.LayoutParams(dp(52),dp(52)));language.setOnClickListener(v->new AlertDialog.Builder(this).setTitle("اللغة").setItems(new String[]{"العربية","English"},(d,w)->Toast.makeText(this,w==0?"العربية":"English",Toast.LENGTH_SHORT).show()).show());body.addView(top);
-    int screenH=getResources().getDisplayMetrics().heightPixels;int heroH=Math.max(250,Math.min(300,(int)(screenH/getResources().getDisplayMetrics().density*.30f)));
+    int screenH=getResources().getDisplayMetrics().heightPixels;int heroH=Math.max(270,Math.min(330,(int)(screenH/getResources().getDisplayMetrics().density*.36f)));
     hero=new HeroView(this);LinearLayout.LayoutParams hp=new LinearLayout.LayoutParams(-1,dp(heroH));hp.topMargin=dp(2);body.addView(hero,hp);hero.setOnClickListener(v->toggleTorch());
     status=txt(torch?"المصباح يعمل":"المصباح مطفأ",24,GOLD,true);body.addView(status);TextView hint=txt("اضغط لتشغيل أو إطفاء المصباح",16,MUTED,false);body.addView(hint);
     View gap=new View(this);body.addView(gap,new LinearLayout.LayoutParams(1,dp(12)));
@@ -82,30 +85,65 @@ public class MainActivity extends Activity {
     }
   }
   private class HeroView extends View{
-    Paint p=new Paint(3);HeroView(Context c){super(c);setLayerType(View.LAYER_TYPE_SOFTWARE,null);}
-    protected void onDraw(Canvas canvas){super.onDraw(canvas);float w=getWidth(),cx=w/2f,h=getHeight(),unit=Math.min(w/390f,1.15f);canvas.save();float verticalScale=Math.min(1f,(h/unit)/370f);canvas.scale(unit,unit*verticalScale,cx,h*.5f);float top=h/unit*.06f;
-      // Atmospheric halo and light rays above the flashlight.
-      p.setShader(new RadialGradient(cx,top+dp(88),dp(torch?220:180),new int[]{torch?0x99fff4ca:0x445d647c,0x183b4257,0x0005070e},null,Shader.TileMode.CLAMP));canvas.drawRect(0,0,w,h/unit,p);p.setShader(null);
-      if(torch){p.setShader(new RadialGradient(cx,top+dp(72),dp(210),new int[]{0xefffffff,0x77e9f2ff,0x22dce8ff,0x0005070e},null,Shader.TileMode.CLAMP));canvas.drawCircle(cx,top+dp(65),dp(205),p);p.setShader(null);Path beam=new Path();beam.moveTo(cx-dp(27),top+dp(70));beam.lineTo(cx-dp(170),top-dp(12));beam.lineTo(cx+dp(170),top-dp(12));beam.lineTo(cx+dp(27),top+dp(70));beam.close();p.setShader(new LinearGradient(0,top,0,top+dp(100),0x66ffffff,0x00ffffff,Shader.TileMode.CLAMP));canvas.drawPath(beam,p);p.setShader(null);}
-      float bodyTop=top+dp(75), bodyBottom=top+dp(215);
-      // Metal flashlight head.
-      p.setShader(new LinearGradient(cx-dp(95),bodyTop,cx+dp(95),bodyBottom,new int[]{0xff080a11,0xff343844,0xff090b12},null,Shader.TileMode.CLAMP));canvas.drawRoundRect(cx-dp(91),bodyTop,cx+dp(91),bodyBottom,dp(28),dp(28),p);p.setShader(null);
-      p.setColor(0xff272b35);canvas.drawRoundRect(cx-dp(92),bodyTop-dp(15),cx+dp(92),bodyTop+dp(17),dp(15),dp(15),p);
-      p.setColor(0xff080a10);canvas.drawRoundRect(cx-dp(83),bodyTop+dp(25),cx+dp(83),bodyBottom-dp(5),dp(15),dp(15),p);
-      p.setColor(GOLD);p.setStrokeWidth(dp(3));canvas.drawLine(cx-dp(84),bodyTop+dp(48),cx+dp(84),bodyTop+dp(48),p);
-      // Lens ring and white emitter.
-      p.setShader(new LinearGradient(cx-dp(78),0,cx+dp(78),0,new int[]{0xff656b79,0xfff1f3f7,0xff6b7180},null,Shader.TileMode.CLAMP));canvas.drawRoundRect(cx-dp(77),bodyTop-dp(19),cx+dp(77),bodyTop+dp(4),dp(12),dp(12),p);p.setShader(null);
-      p.setColor(torch?Color.WHITE:0xffb7bbc5);canvas.drawOval(cx-dp(45),bodyTop-dp(16),cx+dp(45),bodyTop+dp(1),p);
-      if(torch){p.setShader(new RadialGradient(cx,bodyTop-dp(9),dp(68),new int[]{0xffffffff,0x99fff4c5,0x00ffffff},null,Shader.TileMode.CLAMP));canvas.drawCircle(cx,bodyTop-dp(9),dp(68),p);p.setShader(null);}
-      // Large circular switch housing.
-      float cy=top+dp(230);p.setShader(new RadialGradient(cx,cy,dp(130),new int[]{0xff555968,0xff20232e,0xff090b12},null,Shader.TileMode.CLAMP));canvas.drawCircle(cx,cy,dp(119),p);p.setShader(null);
-      p.setColor(0xff090b12);canvas.drawCircle(cx,cy,dp(104),p);
-      p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(7));p.setColor(GOLD);p.setShadowLayer(dp(torch?22:12),0,0,GOLD);canvas.drawCircle(cx,cy,dp(91),p);p.clearShadowLayer();p.setStyle(Paint.Style.FILL);
-      p.setShader(new RadialGradient(cx,cy,dp(86),new int[]{torch?0xff262a30:0xff171a24,0xff080a10},null,Shader.TileMode.CLAMP));canvas.drawCircle(cx,cy,dp(85),p);p.setShader(null);
-      // Power glyph.
-      p.setColor(GOLD);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(10));p.setStrokeCap(Paint.Cap.ROUND);p.setStrokeJoin(Paint.Join.ROUND);RectF arc=new RectF(cx-dp(30),cy-dp(30),cx+dp(30),cy+dp(31));canvas.drawArc(arc,135,270,false,p);canvas.drawLine(cx,cy-dp(50),cx,cy-dp(10),p);p.setStyle(Paint.Style.FILL);p.setStrokeCap(Paint.Cap.BUTT);
-      p.setColor(Color.WHITE);p.setTextSize(dp(15));p.setTypeface(Typeface.create("sans-serif",Typeface.BOLD));p.setTextAlign(Paint.Align.CENTER);canvas.drawText(torch?"ON":"OFF",cx,cy+dp(85),p);
+    Paint p=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
+    HeroView(Context c){super(c);setLayerType(View.LAYER_TYPE_SOFTWARE,null);}
+    private void fill(Canvas c,int color){p.setShader(null);p.setStyle(Paint.Style.FILL);p.setColor(color);p.clearShadowLayer();}
+    protected void onDraw(Canvas canvas){
+      super.onDraw(canvas);
+      float w=getWidth(),h=getHeight(),cx=w/2f,unit=Math.min(w/dp(360),h/dp(320));
+      canvas.save();canvas.translate(cx,h*.02f);canvas.scale(unit,unit);
+      float H=dp(320),x=0;
+      // Deep atmospheric halo behind the premium metal flashlight.
+      p.setShader(new RadialGradient(0,dp(95),dp(torch?205:170),new int[]{torch?0x88fff4d0:0x443c465f,0x222a3145,0x0005070e},null,Shader.TileMode.CLAMP));
+      canvas.drawCircle(0,dp(105),dp(205),p);p.setShader(null);
+      if(torch){
+        p.setShader(new RadialGradient(0,dp(34),dp(175),new int[]{0xbfffffff,0x66e8f3ff,0x22c7d8ff,0x00ffffff},null,Shader.TileMode.CLAMP));
+        canvas.drawCircle(0,dp(32),dp(175),p);p.setShader(null);
+        for(int i=-5;i<=5;i++){
+          Path ray=new Path();float spread=dp(16+Math.abs(i)*8);
+          ray.moveTo(-spread,dp(77));ray.lineTo(dp(i*29-10),dp(-5));ray.lineTo(dp(i*29+10),dp(-5));ray.close();
+          p.setShader(new LinearGradient(0,dp(10),0,dp(105),0x55ffffff,0x00ffffff,Shader.TileMode.CLAMP));canvas.drawPath(ray,p);p.setShader(null);
+        }
+      }
+      // Main flashlight barrel: layered black titanium with polished bevels.
+      RectF barrel=new RectF(-dp(76),dp(76),dp(76),dp(294));
+      p.setShader(new LinearGradient(-dp(76),0,dp(76),0,new int[]{0xff080a10,0xff343946,0xff11141d,0xff05070c},new float[]{0f,.24f,.7f,1f},Shader.TileMode.CLAMP));
+      canvas.drawRoundRect(barrel,dp(34),dp(34),p);p.setShader(null);
+      fill(canvas,0xff080a10);canvas.drawRoundRect(-dp(82),dp(66),dp(82),dp(145),dp(22),dp(22),p);
+      p.setShader(new LinearGradient(-dp(82),dp(65),dp(82),dp(65),new int[]{0xff070910,0xff697080,0xff171b25,0xff05070b},null,Shader.TileMode.CLAMP));
+      canvas.drawRoundRect(-dp(80),dp(62),dp(80),dp(139),dp(22),dp(22),p);p.setShader(null);
+      // Head ridges and gold accent ring.
+      fill(canvas,0xff05070c);canvas.drawRoundRect(-dp(83),dp(103),dp(83),dp(116),dp(6),dp(6),p);
+      fill(canvas,GOLD);canvas.drawRoundRect(-dp(81),dp(116),dp(81),dp(120),dp(2),dp(2),p);
+      fill(canvas,0xff05070c);canvas.drawRoundRect(-dp(79),dp(126),dp(79),dp(137),dp(5),dp(5),p);
+      fill(canvas,0xff333946);canvas.drawRoundRect(-dp(79),dp(139),dp(79),dp(143),dp(2),dp(2),p);
+      // Reflective lens bezel and emitter.
+      p.setShader(new LinearGradient(-dp(76),0,dp(76),0,new int[]{0xff4c5360,0xffe6eaf1,0xff646b78,0xff171b24},null,Shader.TileMode.CLAMP));
+      canvas.drawRoundRect(-dp(73),dp(56),dp(73),dp(83),dp(15),dp(15),p);p.setShader(null);
+      p.setShader(new RadialGradient(0,dp(70),dp(65),new int[]{torch?Color.WHITE:0xff9ca5b4,torch?0xffd8edff:0xff4b5362,0xff111722},null,Shader.TileMode.CLAMP));
+      canvas.drawOval(-dp(59),dp(61),dp(59),dp(82),p);p.setShader(null);
+      if(torch){p.setShader(new RadialGradient(0,dp(67),dp(73),new int[]{0xccffffff,0x55d9edff,0x00ffffff},null,Shader.TileMode.CLAMP));canvas.drawCircle(0,dp(67),dp(73),p);p.setShader(null);}
+      // Tactical grip below the switch, with metallic end rings.
+      p.setShader(new LinearGradient(-dp(65),0,dp(65),0,new int[]{0xff080a10,0xff353a46,0xff11141c,0xff05070b},null,Shader.TileMode.CLAMP));
+      canvas.drawRoundRect(-dp(62),dp(238),dp(62),dp(300),dp(17),dp(17),p);p.setShader(null);
+      fill(canvas,0xff8e6510);canvas.drawRoundRect(-dp(63),dp(240),dp(63),dp(245),dp(2),dp(2),p);
+      fill(canvas,0xffd7a91c);canvas.drawRoundRect(-dp(63),dp(294),dp(63),dp(299),dp(2),dp(2),p);
+      p.setColor(0xff646a76);p.setStrokeWidth(dp(1));p.setStyle(Paint.Style.STROKE);
+      for(int i=-5;i<=5;i++){canvas.drawLine(dp(i*10-20),dp(251),dp(i*10+4),dp(286),p);canvas.drawLine(dp(i*10+4),dp(251),dp(i*10+28),dp(286),p);}
+      p.setStyle(Paint.Style.FILL);
+      // Oversized circular power switch, concentric gold lens rings.
+      float cy=dp(190);
+      p.setShader(new RadialGradient(0,cy,dp(111),new int[]{0xff525968,0xff242832,0xff090b12},null,Shader.TileMode.CLAMP));canvas.drawCircle(0,cy,dp(105),p);p.setShader(null);
+      fill(canvas,0xff080a10);canvas.drawCircle(0,cy,dp(94),p);
+      p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(8));p.setColor(GOLD);p.setShadowLayer(dp(torch?24:13),0,0,GOLD);canvas.drawCircle(0,cy,dp(85),p);p.clearShadowLayer();
+      p.setStrokeWidth(dp(2));p.setColor(0xfffff0a0);canvas.drawCircle(0,cy,dp(76),p);p.setStyle(Paint.Style.FILL);
+      p.setShader(new RadialGradient(0,cy,dp(77),new int[]{0xff252a34,0xff080a10},null,Shader.TileMode.CLAMP));canvas.drawCircle(0,cy,dp(74),p);p.setShader(null);
+      // Power symbol.
+      p.setColor(GOLD);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(10));p.setStrokeCap(Paint.Cap.ROUND);p.setStrokeJoin(Paint.Join.ROUND);
+      canvas.drawArc(new RectF(-dp(28),cy-dp(30),dp(28),cy+dp(30)),135,270,false,p);canvas.drawLine(0,cy-dp(50),0,cy-dp(10),p);
+      p.setStyle(Paint.Style.FILL);p.setStrokeCap(Paint.Cap.BUTT);
+      p.setColor(Color.WHITE);p.setTextSize(dp(16));p.setTypeface(Typeface.create("sans-serif",Typeface.BOLD));p.setTextAlign(Paint.Align.CENTER);
+      canvas.drawText(torch?"ON":"OFF",0,cy+dp(69),p);
       canvas.restore();
     }
-  }
-}
+  }}
