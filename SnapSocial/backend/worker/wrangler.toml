@@ -1,0 +1,14 @@
+name = "snap-social-api"
+main = "src/index.ts"
+compatibility_date = "2024-12-30"
+workers_dev = true
+
+[vars]
+# Set FIREBASE_PROJECT_ID in the deployment environment.
+# Never place service-account JSON, R2 credentials or database passwords here.
+
+# Bind a provisioned Hyperdrive configuration after creating the managed
+# PostgreSQL database. Keep the Hyperdrive ID in deployment configuration.
+# [[hyperdrive]]
+# binding = "DB"
+# id = "REPLACE_WITH_HYPERDRIVE_ID"
