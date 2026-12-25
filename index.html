@@ -441,6 +441,41 @@ body{
 }
 
 
+
+/* Chat AI premium violet + gold identity refresh */
+:root{--bg:#080611;--p:#100d1d;--p2:#1b1530;--line:#382858;--txt:#fbf8ff;--muted:#aaa0c0;--v:#a46cff;--gold:#edca82;--cyan:#80dff0;--green:#6fe0b2}
+body{background:radial-gradient(ellipse at 50% -15%,#28154b 0,transparent 42%),radial-gradient(ellipse at 100% 48%,#180e31 0,transparent 35%),var(--bg)}
+.side{background:linear-gradient(180deg,#100a20,#0b0914);border-left-color:#34214f}
+.mark{background:linear-gradient(145deg,#f5d58d 0%,#b17aff 55%,#633cba 100%);box-shadow:0 0 26px #9d64ff55;border:1px solid #f7dca366}
+.brand b{background:linear-gradient(90deg,#fff,#eacb8b);background-clip:text;color:transparent}
+.new{background:linear-gradient(105deg,#a66dff,#7445d4 65%,#d0a65d);box-shadow:0 8px 24px #8a50e633}
+.top{background:#0a0715ed;border-bottom-color:#302044}
+.pill{background:#151022;border-color:#493267;box-shadow:inset 0 1px #ffffff0b}
+.dot{box-shadow:0 0 10px #69e5b1}
+.content{max-width:1040px}
+.welcome{padding-top:34px}
+.ai-orb{width:112px;height:112px;border-radius:36px;background:radial-gradient(circle at 50% 40%,#42246d,#171026 68%,#100b1c);border:1px solid #c49aff88;box-shadow:0 0 0 7px #9b65ff0c,0 0 55px #8f52f755,0 14px 36px #0008;position:relative;overflow:visible;animation:aiFloat 4s ease-in-out infinite}
+.ai-orb:after{content:"";position:absolute;inset:-8px;border:1px solid #eacb8b66;border-radius:40px;transform:rotate(-12deg);pointer-events:none}
+.ai-orb svg{width:90px;height:90px;filter:drop-shadow(0 5px 12px #a66cff66)}
+@keyframes aiFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.welcome h1{letter-spacing:-.7px}
+.welcome h1 span{background:linear-gradient(100deg,#f7dc9c 0%,#fff1c9 28%,#b58aff 70%,#e8c47b 100%);background-clip:text;color:transparent}
+.welcome p{max-width:560px;margin:0 auto;color:#b8aecb}
+.cards{max-width:760px;gap:12px;margin-top:30px}
+.card{background:linear-gradient(145deg,#1b1430,#100d1d 75%);border:1px solid #3c2b5b;border-radius:19px;min-height:92px;box-shadow:0 8px 24px #0003,inset 0 1px #ffffff0a;transition:transform .2s,border-color .2s,box-shadow .2s}
+.card:hover{border-color:#b28aff;box-shadow:0 12px 30px #8b4aff22;transform:translateY(-3px)}
+.card i{color:#edca82;font-size:19px}
+.card b{font-size:13px}
+.card small{color:#aaa0c0}
+.template-chip{border-color:#44315f;background:#151023}
+.compose{background:linear-gradient(145deg,#1c1530,#100d1d);border:1px solid #63458a;box-shadow:0 14px 40px #0007,0 0 24px #8c58d51a}
+.compose:focus-within{border-color:#b28aff;box-shadow:0 0 0 3px #a46cff18,0 15px 42px #0007}
+.round-tool.primary-action{background:linear-gradient(145deg,#a96cff,#693bd0);box-shadow:0 5px 20px #8d4eea55;border:1px solid #e7c9ff55}
+.send{background:linear-gradient(145deg,#b17aff,#7040d2);box-shadow:0 5px 20px #8d4eea55}
+.history button:hover,.history button.active{background:#211733}
+.profile{border-top-color:#392751}
+@media(max-width:760px){.welcome{padding-top:22px}.ai-orb{width:96px;height:96px;border-radius:32px}.ai-orb svg{width:78px;height:78px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.card{min-height:88px}.welcome h1{font-size:clamp(25px,7vw,33px)}}
+@media(prefers-reduced-motion:reduce){.ai-orb{animation:none}}
 </style><style id="chat-ai-settings-premium-v2">
 /* Settings home: premium violet + champagne-gold finish */
 .settings-shell{background:radial-gradient(ellipse at 50% -12%,rgba(155,131,255,.13),transparent 48%),var(--bg)}
@@ -492,7 +527,7 @@ body{
 </style></head><body>
 <div class="app"><aside class="side" id="side"><div class="brand"><div class="mark">✧</div><div><b>Chat AI</b><small>ذكاء يصنع الفرق</small></div></div><button class="new" id="new">＋ محادثة جديدة</button><div class="label">المشاريع والمحادثات</div><input id="projectSearch" class="project-search" type="search" placeholder="ابحث عن مشروع أو محادثة..." aria-label="البحث في المشاريع"><div class="history" id="history"></div><div class="profile">◉ مساحة Chat AI<small>مساعدك الذكي الشخصي</small></div></aside><div class="shade" id="shade" style="display:none"></div>
 <main class="main"><header class="top"><div class="topL"><button class="icon menu" id="menu">☰</button><div class="pill"><span class="dot"></span>Chat AI 5.1 · مساعدك الذكي</div></div><div class="topR"><button class="icon" id="fresh" title="محادثة جديدة">＋</button><button class="icon" id="supportOpen" title="الدعم والمساعدة" aria-label="الدعم والمساعدة">ⓘ</button><button class="icon" id="settings" title="الإعدادات">⚙</button></div></header>
-<section class="content"><div class="welcome" id="welcome"><div class="orb">✧</div><h1>مرحباً بك في <span>Chat AI</span></h1><p>مساحتك الذكية للتفكير والإبداع والتعلّم. اكتب ما يدور في ذهنك، ودعنا نبدأ.</p><div class="cards"><button class="card" data-prompt="اشرح لي موضوعاً صعباً بطريقة بسيطة مع أمثلة."><i>✦</i><b>اشرح لي فكرة</b><small>تبسيط المعلومات خطوة بخطوة</small></button><button class="card" data-prompt="ساعدني في كتابة نص احترافي ومنسق عن: "><i>✎</i><b>ساعدني في الكتابة</b><small>رسائل وأفكار وصياغة إبداعية</small></button><button class="card" data-prompt="ساعدني في كتابة كود برمجي واشرحه لي: "><i>⌘</i><b>البرمجة والتقنية</b><small>أكواد وحلول ومراجعة أخطاء</small></button><button class="card" data-prompt="ضع لي خطة عملية ومنظمة لتحقيق الهدف التالي: "><i>◈</i><b>خطط ونظّم أفكارك</b><small>حوّل أهدافك إلى خطوات واضحة</small></button><button class="card" data-prompt="لخّص لي الموضوع التالي في نقاط واضحة، ثم اذكر أهم النتائج: "><i>▤</i><b>تلخيص وتحليل</b><small>استخراج الأفكار المهمة</small></button><button class="card" data-prompt="علّمني هذا الموضوع تدريجياً مع أمثلة واختبار قصير: "><i>◎</i><b>تعلّم وتدرّب</b><small>شرح تدريجي وأسئلة للفهم</small></button></div><div class="template-label">قوالب سريعة للبدء</div><div class="template-strip"><button class="template-chip" data-prompt="اكتب لي رسالة رسمية ومهذبة بخصوص: ">✉ رسالة رسمية</button><button class="template-chip" data-prompt="أنشئ لي خطة دراسة لمدة أسبوع حول: ">▦ خطة دراسة</button><button class="template-chip" data-prompt="حسّن صياغة النص التالي مع الحفاظ على المعنى: ">✎ تحسين نص</button><button class="template-chip" data-prompt="اشرح لي هذا الكود واكتشف الأخطاء: ">⌘ مراجعة كود</button><button class="template-chip" data-prompt="قارن بين الخيارات التالية في جدول: ">⇄ مقارنة</button></div></div><div class="msgs hidden" id="msgs" aria-live="polite"></div>
+<section class="content"><div class="welcome" id="welcome"><div class="orb ai-orb" role="img" aria-label="روبوت Chat AI"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="aiShell" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0c9"/><stop offset=".48" stop-color="#a98aff"/><stop offset="1" stop-color="#5540a9"/></linearGradient><linearGradient id="aiFace" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#17112d"/><stop offset="1" stop-color="#080916"/></linearGradient></defs><path d="M60 8 66 20 79 15 78 29 92 34 83 45 91 57 77 60 74 75 60 68 46 75 43 60 29 57 37 45 28 34 42 29 41 15 54 20Z" fill="#e8c77e" stroke="#fff0c8" stroke-width="2"/><rect x="17" y="34" width="86" height="69" rx="27" fill="url(#aiShell)" stroke="#f6e5ff" stroke-width="2"/><rect x="25" y="42" width="70" height="53" rx="21" fill="url(#aiFace)" stroke="#8d6dff" stroke-width="2"/><path d="M39 65q8-13 16 0M65 65q8-13 16 0" fill="none" stroke="#b68cff" stroke-width="5" stroke-linecap="round"/><circle cx="15" cy="68" r="8" fill="#6f51c8" stroke="#e8c77e" stroke-width="2"/><circle cx="105" cy="68" r="8" fill="#6f51c8" stroke="#e8c77e" stroke-width="2"/></svg></div><h1>مرحباً بك في <span>Chat AI</span></h1><p>مساحتك الذكية للتفكير والإبداع والتعلّم. اكتب ما يدور في ذهنك، ودعنا نبدأ.</p><div class="cards"><button class="card" data-prompt="اشرح لي موضوعاً صعباً بطريقة بسيطة مع أمثلة."><i>✦</i><b>اشرح لي فكرة</b><small>تبسيط المعلومات خطوة بخطوة</small></button><button class="card" data-prompt="ساعدني في كتابة نص احترافي ومنسق عن: "><i>✎</i><b>ساعدني في الكتابة</b><small>رسائل وأفكار وصياغة إبداعية</small></button><button class="card" data-prompt="ساعدني في كتابة كود برمجي واشرحه لي: "><i>⌘</i><b>البرمجة والتقنية</b><small>أكواد وحلول ومراجعة أخطاء</small></button><button class="card" data-prompt="ضع لي خطة عملية ومنظمة لتحقيق الهدف التالي: "><i>◈</i><b>خطط ونظّم أفكارك</b><small>حوّل أهدافك إلى خطوات واضحة</small></button><button class="card" data-prompt="لخّص لي الموضوع التالي في نقاط واضحة، ثم اذكر أهم النتائج: "><i>▤</i><b>تلخيص وتحليل</b><small>استخراج الأفكار المهمة</small></button><button class="card" data-prompt="علّمني هذا الموضوع تدريجياً مع أمثلة واختبار قصير: "><i>◎</i><b>تعلّم وتدرّب</b><small>شرح تدريجي وأسئلة للفهم</small></button></div><div class="template-label">قوالب سريعة للبدء</div><div class="template-strip"><button class="template-chip" data-prompt="اكتب لي رسالة رسمية ومهذبة بخصوص: ">✉ رسالة رسمية</button><button class="template-chip" data-prompt="أنشئ لي خطة دراسة لمدة أسبوع حول: ">▦ خطة دراسة</button><button class="template-chip" data-prompt="حسّن صياغة النص التالي مع الحفاظ على المعنى: ">✎ تحسين نص</button><button class="template-chip" data-prompt="اشرح لي هذا الكود واكتشف الأخطاء: ">⌘ مراجعة كود</button><button class="template-chip" data-prompt="قارن بين الخيارات التالية في جدول: ">⇄ مقارنة</button></div></div><div class="msgs hidden" id="msgs" aria-live="polite"></div>
 <div class="quota-card" id="imageCooldown" aria-live="polite"></div>
 <div class="composeWrap">
   <div class="compose" id="composeBox">
