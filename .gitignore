@@ -4,3 +4,8 @@ local.properties
 .idea/
 *.iml
 .DS_Store
+
+# Local Firebase configuration and signing material
+SnapSocial/app/google-services.json
+**/*.jks
+**/*.keystore
