@@ -37,26 +37,7 @@
     },
     {
       "client_info": {
-        "mobilesdk_app_id": "1:1046507368149:android:db5d3ebaba68fbb0223c5c",
-        "android_client_info": { "package_name": "com.mohsen.mivosocial" }
-      },
-      "oauth_client": [{
-        "client_id": "1046507368149-j8fo7l6u39f1lhuqlg5gv48hk2fcemq5.apps.googleusercontent.com",
-        "client_type": 3
-      }],
-      "api_key": [{ "current_key": "AIzaSyCMWW_Lk_aan_1lfOoKgUVPEs-3x8joBpw" }],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": [{
-            "client_id": "1046507368149-j8fo7l6u39f1lhuqlg5gv48hk2fcemq5.apps.googleusercontent.com",
-            "client_type": 3
-          }]
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:1046507368149:android:da2179173557a28c223c5c",
+        "mobilesdk_app_id": "1:1046507368149:android:2728340116bdc6ab223c5c",
         "android_client_info": { "package_name": "com.mohsen.snapsocial" }
       },
       "oauth_client": [{
