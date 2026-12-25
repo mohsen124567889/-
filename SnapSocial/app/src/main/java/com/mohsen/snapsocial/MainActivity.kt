@@ -268,10 +268,7 @@ private fun MainShell(
                 "الدردشات", "ستظهر هنا محادثاتك بعد ربط خدمة الرسائل الآمنة.",
                 Icons.Default.Forum, padding
             )
-            Destination.CAMERA -> EmptyFeatureScreen(
-                "التقط لحظتك", "واجهة الكاميرا قيد ربط صلاحيات التصوير والعدسات.",
-                Icons.Default.CameraAlt, padding
-            )
+            Destination.CAMERA -> CameraScreen(Modifier.fillMaxSize().padding(padding))
             Destination.STORIES -> EmptyFeatureScreen(
                 "القصص", "انشر لحظاتك وشاهد قصص أصدقائك بعد تفعيل خدمة القصص.",
                 Icons.Default.AutoAwesome, padding
