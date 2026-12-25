@@ -50,6 +50,7 @@ private enum class Destination(val label: String, val icon: ImageVector) {
     CHAT("الدردشات", Icons.Default.ChatBubbleOutline),
     FRIENDS("الأصدقاء", Icons.Default.PeopleAlt),
     GROUPS("المجموعات", Icons.Default.Groups),
+    EXPLORE("استكشاف", Icons.Default.Explore),
     MORE("المزيد", Icons.Default.GridView),
     CAMERA("الكاميرا", Icons.Default.CameraAlt),
     STORIES("القصص", Icons.Default.AutoAwesome),
@@ -209,7 +210,7 @@ private fun MainShell(selected: Destination, displayName: String, email: String,
         },
         bottomBar = {
             NavigationBar(containerColor = Color(0xFF111116), tonalElevation = 0.dp) {
-                listOf(Destination.CHAT, Destination.FRIENDS, Destination.GROUPS, Destination.MORE).forEach { dest ->
+                listOf(Destination.CHAT, Destination.FRIENDS, Destination.EXPLORE, Destination.GROUPS, Destination.MORE).forEach { dest ->
                     NavigationBarItem(
                         selected = selected == dest || (selected == Destination.PROFILE && dest == Destination.MORE) ||
                             (selected == Destination.SETTINGS && dest == Destination.MORE),
@@ -238,6 +239,7 @@ private fun MainShell(selected: Destination, displayName: String, email: String,
             Destination.CHAT -> ChatHome(padding, onCamera = { onSelect(Destination.CAMERA) })
             Destination.FRIENDS -> FriendsPage(padding)
             Destination.GROUPS -> GroupsPage(padding)
+            Destination.EXPLORE -> ExplorePage(padding)
             Destination.MORE -> MorePage(padding, displayName, onSelect, onSignOut)
             Destination.CAMERA -> CameraScreen(Modifier.fillMaxSize().padding(padding))
             Destination.PROFILE -> ProfilePage(padding, displayName, email, onSignOut)
@@ -339,6 +341,162 @@ private fun FriendsPage(padding: PaddingValues) {
 private fun GroupsPage(padding: PaddingValues) {
     Column(Modifier.fillMaxSize().padding(padding).padding(18.dp)) {
         EmptyPanel(Icons.Default.Groups, "مجموعاتك في مكان واحد", "أنشئ مجموعات وتواصل مع أصدقائك بعد تفعيل خدمة المجموعات.", "إنشاء مجموعة — غير متاح بعد", onClick = {})
+    }
+}
+
+private data class ExplorePost(
+    val creator: String,
+    val handle: String,
+    val caption: String,
+    val category: String,
+    val icon: ImageVector
+)
+
+@Composable
+private fun ExplorePage(padding: PaddingValues) {
+    var query by remember { mutableStateOf("") }
+    var category by remember { mutableStateOf("الكل") }
+    val posts = remember {
+        listOf(
+            ExplorePost("يوميات مصور", "@lens.daily", "لحظة هدوء بين الغيوم والجبال ✨", "صور", Icons.Default.Landscape),
+            ExplorePost("عالم التقنية", "@tech.world", "أفكار بسيطة تصنع فرقاً كبيراً في يومك.", "تقنية", Icons.Default.Devices),
+            ExplorePost("مساحة إبداع", "@creative.space", "شارك موهبتك ولا تنتظر الوقت المثالي.", "إبداع", Icons.Default.Brush),
+            ExplorePost("رحّال", "@travel.with.me", "اكتشف أماكن جديدة واصنع ذكريات جميلة.", "سفر", Icons.Default.Explore)
+        )
+    }
+    val categories = listOf("الكل", "صور", "تقنية", "إبداع", "سفر")
+    LazyColumn(
+        Modifier.fillMaxSize().padding(padding).padding(horizontal = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item {
+            Text("اكتشف الجديد", color = White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+            Text("محتوى وأفكار من مجتمع Snap Social", color = Muted, fontSize = 12.sp)
+            Spacer(Modifier.height(12.dp))
+            OutlinedTextField(
+                value = query, onValueChange = { query = it },
+                modifier = Modifier.fillMaxWidth(), singleLine = true,
+                placeholder = { Text("ابحث عن محتوى أو حساب", color = Muted) },
+                leadingIcon = { Icon(Icons.Default.Search, null, tint = Muted) },
+                shape = RoundedCornerShape(18.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = Violet, unfocusedBorderColor = Panel2,
+                    focusedTextColor = White, unfocusedTextColor = White,
+                    cursorColor = SnapYellow
+                )
+            )
+            Spacer(Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                categories.forEach { item ->
+                    FilterChip(
+                        selected = category == item,
+                        onClick = { category = item },
+                        label = { Text(item, fontSize = 11.sp) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = SnapYellow,
+                            selectedLabelColor = Ink,
+                            labelColor = White
+                        )
+                    )
+                }
+            }
+            Text("منشورات مقترحة", color = White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+        }
+        items(posts.filter {
+            (category == "الكل" || it.category == category) &&
+                (query.isBlank() || it.creator.contains(query, true) || it.caption.contains(query, true) || it.handle.contains(query, true))
+        }) { post ->
+            ExplorePostCard(post)
+        }
+        item {
+            Text(
+                "المحتوى الظاهر حالياً أمثلة داخل التطبيق. ستظهر منشورات المجتمع الحقيقية بعد ربط خدمة النشر والاستكشاف.",
+                color = Muted, fontSize = 11.sp, textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun ExplorePostCard(post: ExplorePost) {
+    var liked by remember { mutableStateOf(false) }
+    var following by remember { mutableStateOf(false) }
+    var saved by remember { mutableStateOf(false) }
+    var showComments by remember { mutableStateOf(false) }
+    var draft by remember { mutableStateOf("") }
+    val comments = remember { mutableStateListOf<String>() }
+
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Panel).padding(14.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(42.dp).clip(CircleShape).background(Violet.copy(alpha = .35f)), contentAlignment = Alignment.Center) {
+                Icon(Icons.Default.Person, null, tint = White)
+            }
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text(post.creator, color = White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Text(post.handle, color = Muted, fontSize = 10.sp)
+            }
+            TextButton(onClick = { following = !following }) {
+                Text(if (following) "تتابعه" else "متابعة", color = if (following) SnapYellow else Violet, fontWeight = FontWeight.Bold)
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        Box(
+            Modifier.fillMaxWidth().height(170.dp).clip(RoundedCornerShape(17.dp))
+                .background(Color(0xFF241743)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(post.icon, null, tint = SnapYellow, modifier = Modifier.size(72.dp))
+        }
+        Spacer(Modifier.height(10.dp))
+        Text(post.caption, color = White, fontSize = 13.sp)
+        Spacer(Modifier.height(8.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = { liked = !liked }) {
+                Icon(if (liked) Icons.Default.Favorite else Icons.Default.FavoriteBorder, null,
+                    tint = if (liked) Color(0xFFFF4F75) else Muted)
+                Spacer(Modifier.width(4.dp))
+                Text(if (liked) "أعجبك" else "إعجاب", color = if (liked) Color(0xFFFF4F75) else Muted, fontSize = 11.sp)
+            }
+            TextButton(onClick = { showComments = true }) {
+                Icon(Icons.Default.ModeComment, null, tint = Muted)
+                Spacer(Modifier.width(4.dp))
+                Text("تعليق ${comments.size}", color = Muted, fontSize = 11.sp)
+            }
+            Spacer(Modifier.weight(1f))
+            IconButton(onClick = { saved = !saved }) {
+                Icon(if (saved) Icons.Default.Bookmark else Icons.Default.BookmarkBorder, null,
+                    tint = if (saved) SnapYellow else Muted)
+            }
+            IconButton(onClick = {}) { Icon(Icons.Default.Share, null, tint = Muted) }
+        }
+    }
+
+    if (showComments) {
+        AlertDialog(
+            onDismissRequest = { showComments = false },
+            containerColor = Panel2,
+            title = { Text("التعليقات", color = White) },
+            text = {
+                Column {
+                    if (comments.isEmpty()) Text("لا توجد تعليقات بعد. كن أول من يعلّق.", color = Muted, fontSize = 12.sp)
+                    else comments.forEach { Text(it, color = White, modifier = Modifier.padding(vertical = 4.dp)) }
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = draft, onValueChange = { draft = it },
+                        placeholder = { Text("اكتب تعليقك") }, singleLine = true
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (draft.isNotBlank()) { comments.add(draft.trim()); draft = "" }
+                    showComments = false
+                }) { Text("نشر", color = SnapYellow) }
+            },
+            dismissButton = { TextButton(onClick = { showComments = false }) { Text("إغلاق", color = Muted) } }
+        )
     }
 }
 
