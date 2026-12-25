@@ -335,6 +335,112 @@ button{transition:background .18s,border-color .18s,transform .18s,box-shadow .1
 .profile-simple-edit:active{transform:scale(.97)}
 .light-theme .profile-simple-card{background:linear-gradient(145deg,#fff,#f2effa);border-color:#ddd6ef}.light-theme .profile-simple-name{color:#211d31}.light-theme .profile-simple-edit{background:#eee9fb!important;color:#44366e!important}
 @media(max-width:420px){.profile-simple-card{min-height:215px;padding:28px 16px}.profile-simple-card #chooseAvatar{width:94px;height:94px;min-width:94px;min-height:94px}}
+/* Chat AI premium neon conversation skin — UI-only layer */
+:root{
+ --bg:#07030f;--p:#10091f;--p2:#1a1030;--line:#4b2674;
+ --txt:#fbf7ff;--muted:#b4a4c9;--v:#a000ff;--gold:#f3cf67;
+ --cyan:#8be6ff;--green:#67e2b5;
+}
+html,body{background:#07030f}
+body{
+ background:
+  radial-gradient(ellipse at 8% 14%,#42107155 0,transparent 33%),
+  radial-gradient(ellipse at 94% 56%,#310b6855 0,transparent 36%),
+  radial-gradient(ellipse at 50% 100%,#21074766 0,transparent 42%),
+  #07030f;
+}
+.app{background:transparent}
+.main{background:transparent}
+.top{
+ height:78px;padding-inline:clamp(12px,3vw,30px);
+ background:linear-gradient(180deg,#10051df5,#090411eF);
+ border-bottom:1px solid #8a39d755;
+ box-shadow:0 10px 35px #0008;
+}
+.brand,.brand b{color:#fff}
+.mark{
+ border:1px solid #f3cf67;border-radius:50%;
+ background:radial-gradient(circle at 35% 25%,#fff0c4,#a35cff 48%,#26064b 80%);
+ color:#17051f;box-shadow:0 0 22px #a000ff66,0 0 9px #f3cf6755;
+}
+.pill,.icon{border:1px solid #67339a;background:#180b2a;color:#f7eaff;border-radius:999px}
+.icon{width:42px;height:42px}
+.content{width:min(920px,100%);padding:clamp(12px,3vw,26px) clamp(12px,4vw,30px) 8px}
+.welcome{padding-top:30px}
+.orb{
+ width:82px;height:82px;border-radius:28px;
+ background:radial-gradient(circle at 35% 25%,#4d2778,#170a2c 70%);
+ border:1px solid #b76cff;box-shadow:0 0 36px #9b20ff55, inset 0 0 24px #7d24c833;
+ color:var(--gold)
+}
+.welcome h1 span{background:linear-gradient(90deg,#ffe59b,#d3a4ff,#9d38ff);background-clip:text;color:transparent}
+.cards{gap:12px}
+.card{
+ border:1px solid #542b80;border-radius:19px;
+ background:linear-gradient(145deg,#1b1030eF,#0e081beF);
+ box-shadow:0 9px 28px #0005,inset 0 1px #ffffff0b;
+}
+.card:hover{border-color:#c27bff;box-shadow:0 0 25px #9d20ff22}
+.msgs{gap:23px;padding-top:15px}
+.msg{gap:10px}
+.ava{
+ width:40px;height:40px;border-radius:50%;
+ border:1px solid #e4bd5e;background:radial-gradient(circle at 35% 25%,#ffe6a5,#8e43c7 55%,#170626);
+ color:#16091e;box-shadow:0 0 17px #a000ff44;
+}
+.msg.user .ava{border-color:#a64cff;background:linear-gradient(145deg,#6420a0,#210b3b);color:#f3d6ff}
+.who{color:#c0a7dc;font-size:10px}
+.bubble{
+ font-size:15px;line-height:1.95;padding:13px 17px;
+ border:1px solid #65359a;border-radius:23px 7px 23px 23px;
+ background:linear-gradient(145deg,#1b102e,#11091f);
+ box-shadow:0 9px 24px #0004,inset 0 1px #ffffff0b;
+}
+.msg.user .bubble{
+ border:1px solid #b23cff;border-radius:23px 7px 23px 23px;
+ background:linear-gradient(120deg,#8d00e9,#4b0a9c 70%,#30076d);
+ box-shadow:0 0 22px #9500ff35,inset 0 1px #ffffff30;
+}
+.msg:not(.user) .bubble{border-radius:7px 23px 23px 23px}
+.actions button{color:#d1b7ed}
+.composeWrap{background:linear-gradient(0deg,#07030f 76%,transparent);padding-top:13px}
+.compose{
+ border:1px solid #713ca5;border-radius:25px;
+ background:linear-gradient(145deg,#1c1030,#10091e);
+ box-shadow:0 0 28px #7600d522,0 15px 35px #0007;
+ padding:12px 13px;
+}
+.compose:focus-within{border-color:#c05cff;box-shadow:0 0 0 2px #a000ff22,0 0 30px #8c00ff33}
+.compose textarea{font-size:15px;color:#fff}
+.compose textarea::placeholder{color:#b9a7cc}
+.tool{
+ border:1px solid #522a7b;border-radius:15px;
+ background:linear-gradient(145deg,#1c1030,#10091d);
+ color:#e9d8ff;padding:9px 12px;
+}
+.tool:hover,.tool.modeOn{border-color:#b14bff;background:#32104d;color:#fff}
+.send{
+ width:44px;height:44px;border-radius:50%;
+ background:linear-gradient(145deg,#c33cff,#7100d5);
+ border:1px solid #e2a2ff;box-shadow:0 0 18px #a000ff66;
+}
+.hint,.foot{color:#a28eb7}
+.side{background:#0d0619;border-left:1px solid #54277b}
+.new{background:linear-gradient(110deg,#b32aff,#6d18c5);box-shadow:0 7px 22px #9000d933}
+.history button:hover,.history button.active{background:#241238}
+.profile{border-color:#45215f}
+.filechip{background:#241238;border-color:#713ca5;color:#e3c5ff}
+.toast{background:#241238;border-color:#75429e}
+@media(max-width:760px){
+ .top{height:70px;padding-inline:12px}
+ .content{padding:12px 12px 7px}
+ .msgs{gap:19px}
+ .bubble{font-size:14px;padding:11px 14px}
+ .tools{gap:5px}
+ .tool{padding:8px 9px}
+}
+
+
 </style></head><body>
 <div class="app"><aside class="side" id="side"><div class="brand"><div class="mark">✧</div><div><b>Chat AI</b><small>ذكاء يصنع الفرق</small></div></div><button class="new" id="new">＋ محادثة جديدة</button><div class="label">المشاريع والمحادثات</div><input id="projectSearch" class="project-search" type="search" placeholder="ابحث عن مشروع أو محادثة..." aria-label="البحث في المشاريع"><div class="history" id="history"></div><div class="profile">◉ مساحة Chat AI<small>مساعدك الذكي الشخصي</small></div></aside><div class="shade" id="shade" style="display:none"></div>
 <main class="main"><header class="top"><div class="topL"><button class="icon menu" id="menu">☰</button><div class="pill"><span class="dot"></span>Chat AI 5.1 · مساعدك الذكي</div></div><div class="topR"><button class="icon" id="fresh" title="محادثة جديدة">＋</button><button class="icon" id="supportOpen" title="الدعم والمساعدة" aria-label="الدعم والمساعدة">ⓘ</button><button class="icon" id="settings" title="الإعدادات">⚙</button></div></header>
@@ -676,111 +782,6 @@ async function handleDeleteCommand(value){const type=deleteCommandType(value);if
 function escapeHtml(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function safe(t){return escapeHtml(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code class="inline-code">$1</code>').replace(/\n/g,'<br>')}
 function openCodePreview(code){let layer=document.getElementById('codePreviewLayer');if(!layer){layer=document.createElement('div');layer.id='codePreviewLayer';layer.className='code-preview-layer';layer.innerHTML='<div class="code-preview-shell"><header><div><b>معاينة الموقع</b><small>تشغيل آمن داخل Chat AI</small></div><button type="button" id="closeCodePreview">×</button></header><iframe id="codePreviewFrame" title="معاينة الموقع" sandbox="allow-scripts allow-forms allow-modals"></iframe></div>';document.body.append(layer);layer.querySelector('#closeCodePreview').onclick=()=>{layer.classList.remove('open');layer.querySelector('iframe').srcdoc=''};layer.addEventListener('click',e=>{if(e.target===layer){layer.classList.remove('open');layer.querySelector('iframe').srcdoc=''}})}const frame=layer.querySelector('iframe');frame.srcdoc='<!doctype html><html lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:system-ui;margin:0;padding:16px;color:#202030}img,video{max-width:100%}
-/* Chat AI premium neon conversation skin — UI-only layer */
-:root{
- --bg:#07030f;--p:#10091f;--p2:#1a1030;--line:#4b2674;
- --txt:#fbf7ff;--muted:#b4a4c9;--v:#a000ff;--gold:#f3cf67;
- --cyan:#8be6ff;--green:#67e2b5;
-}
-html,body{background:#07030f}
-body{
- background:
-  radial-gradient(ellipse at 8% 14%,#42107155 0,transparent 33%),
-  radial-gradient(ellipse at 94% 56%,#310b6855 0,transparent 36%),
-  radial-gradient(ellipse at 50% 100%,#21074766 0,transparent 42%),
-  #07030f;
-}
-.app{background:transparent}
-.main{background:transparent}
-.top{
- height:78px;padding-inline:clamp(12px,3vw,30px);
- background:linear-gradient(180deg,#10051df5,#090411eF);
- border-bottom:1px solid #8a39d755;
- box-shadow:0 10px 35px #0008;
-}
-.brand,.brand b{color:#fff}
-.mark{
- border:1px solid #f3cf67;border-radius:50%;
- background:radial-gradient(circle at 35% 25%,#fff0c4,#a35cff 48%,#26064b 80%);
- color:#17051f;box-shadow:0 0 22px #a000ff66,0 0 9px #f3cf6755;
-}
-.pill,.icon{border:1px solid #67339a;background:#180b2a;color:#f7eaff;border-radius:999px}
-.icon{width:42px;height:42px}
-.content{width:min(920px,100%);padding:clamp(12px,3vw,26px) clamp(12px,4vw,30px) 8px}
-.welcome{padding-top:30px}
-.orb{
- width:82px;height:82px;border-radius:28px;
- background:radial-gradient(circle at 35% 25%,#4d2778,#170a2c 70%);
- border:1px solid #b76cff;box-shadow:0 0 36px #9b20ff55, inset 0 0 24px #7d24c833;
- color:var(--gold)
-}
-.welcome h1 span{background:linear-gradient(90deg,#ffe59b,#d3a4ff,#9d38ff);background-clip:text;color:transparent}
-.cards{gap:12px}
-.card{
- border:1px solid #542b80;border-radius:19px;
- background:linear-gradient(145deg,#1b1030eF,#0e081beF);
- box-shadow:0 9px 28px #0005,inset 0 1px #ffffff0b;
-}
-.card:hover{border-color:#c27bff;box-shadow:0 0 25px #9d20ff22}
-.msgs{gap:23px;padding-top:15px}
-.msg{gap:10px}
-.ava{
- width:40px;height:40px;border-radius:50%;
- border:1px solid #e4bd5e;background:radial-gradient(circle at 35% 25%,#ffe6a5,#8e43c7 55%,#170626);
- color:#16091e;box-shadow:0 0 17px #a000ff44;
-}
-.msg.user .ava{border-color:#a64cff;background:linear-gradient(145deg,#6420a0,#210b3b);color:#f3d6ff}
-.who{color:#c0a7dc;font-size:10px}
-.bubble{
- font-size:15px;line-height:1.95;padding:13px 17px;
- border:1px solid #65359a;border-radius:23px 7px 23px 23px;
- background:linear-gradient(145deg,#1b102e,#11091f);
- box-shadow:0 9px 24px #0004,inset 0 1px #ffffff0b;
-}
-.msg.user .bubble{
- border:1px solid #b23cff;border-radius:23px 7px 23px 23px;
- background:linear-gradient(120deg,#8d00e9,#4b0a9c 70%,#30076d);
- box-shadow:0 0 22px #9500ff35,inset 0 1px #ffffff30;
-}
-.msg:not(.user) .bubble{border-radius:7px 23px 23px 23px}
-.actions button{color:#d1b7ed}
-.composeWrap{background:linear-gradient(0deg,#07030f 76%,transparent);padding-top:13px}
-.compose{
- border:1px solid #713ca5;border-radius:25px;
- background:linear-gradient(145deg,#1c1030,#10091e);
- box-shadow:0 0 28px #7600d522,0 15px 35px #0007;
- padding:12px 13px;
-}
-.compose:focus-within{border-color:#c05cff;box-shadow:0 0 0 2px #a000ff22,0 0 30px #8c00ff33}
-.compose textarea{font-size:15px;color:#fff}
-.compose textarea::placeholder{color:#b9a7cc}
-.tool{
- border:1px solid #522a7b;border-radius:15px;
- background:linear-gradient(145deg,#1c1030,#10091d);
- color:#e9d8ff;padding:9px 12px;
-}
-.tool:hover,.tool.modeOn{border-color:#b14bff;background:#32104d;color:#fff}
-.send{
- width:44px;height:44px;border-radius:50%;
- background:linear-gradient(145deg,#c33cff,#7100d5);
- border:1px solid #e2a2ff;box-shadow:0 0 18px #a000ff66;
-}
-.hint,.foot{color:#a28eb7}
-.side{background:#0d0619;border-left:1px solid #54277b}
-.new{background:linear-gradient(110deg,#b32aff,#6d18c5);box-shadow:0 7px 22px #9000d933}
-.history button:hover,.history button.active{background:#241238}
-.profile{border-color:#45215f}
-.filechip{background:#241238;border-color:#713ca5;color:#e3c5ff}
-.toast{background:#241238;border-color:#75429e}
-@media(max-width:760px){
- .top{height:70px;padding-inline:12px}
- .content{padding:12px 12px 7px}
- .msgs{gap:19px}
- .bubble{font-size:14px;padding:11px 14px}
- .tools{gap:5px}
- .tool{padding:8px 9px}
-}
-
 </style></head><body>'+String(code||'')+'</body></html>';layer.classList.add('open')}
 function renderRich(el,text){const source=String(text||''),re=new RegExp('```([a-zA-Z0-9_+#.-]*)[ \t]*\\n?([\\s\\S]*?)```','g');let pos=0,match,html='',blocks=[];while((match=re.exec(source))!==null){html+=formatMarkdown(source.slice(pos,match.index));const lang=escapeHtml(match[1]||'code'),raw=match[2].replace(/\n$/,''),code=escapeHtml(raw),idx=blocks.push(raw)-1,isHtml=/^(html|htm|xhtml)$/i.test(match[1]||'')||/<(!doctype\s+html|html|body|head)[\s>]/i.test(raw);html+='<section class="code-card"><div class="code-head"><span>'+lang+'</span><div class="code-head-actions">'+(isHtml?'<button type="button" class="preview-code" data-code-index="'+idx+'">معاينة الموقع</button>':'')+'<button type="button" class="copy-code">نسخ الكود</button></div></div><pre><code>'+code+'</code></pre></section>';pos=re.lastIndex}html+=formatMarkdown(source.slice(pos));el.innerHTML=html;el.querySelectorAll('.copy-code').forEach((button,index)=>{button.onclick=()=>copyText(blocks[index]||'')});el.querySelectorAll('.preview-code').forEach(button=>{button.onclick=()=>openCodePreview(blocks[Number(button.dataset.codeIndex)]||'')})}
 function formatMarkdown(source){let t=escapeHtml(String(source||''));t=t.replace(/^### (.+)$/gm,'<h3>$1</h3>').replace(/^## (.+)$/gm,'<h2>$1</h2>').replace(/^# (.+)$/gm,'<h1>$1</h1>');t=t.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/__(.+?)__/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>').replace(/~~(.+?)~~/g,'<del>$1</del>').replace(/`([^`]+)`/g,'<code class="inline-code">$1</code>');t=t.replace(/^&gt;\s?(.*)$/gm,'<blockquote>$1</blockquote>').replace(/^\s*[-*+]\s+(.+)$/gm,'<li>$1</li>').replace(/(<li>.*<\/li>\n?)+/g,'<ul>$&</ul>').replace(/^\s*\d+[.)]\s+(.+)$/gm,'<li>$1</li>');t=t.replace(/\n{2,}/g,'</p><p>').replace(/\n/g,'<br>');return '<p>'+t+'</p>'}
