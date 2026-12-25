@@ -89,7 +89,7 @@ private fun SnapSocialApp() {
                                     com.google.firebase.auth.UserProfileChangeRequest.Builder()
                                         .setDisplayName(name.trim()).build()
                                 )?.addOnCompleteListener {
-                                    current.sendEmailVerification()
+                                    current?.sendEmailVerification()
                                     auth.signOut()
                                     notice = "أرسلنا رابط التحقق إلى بريدك. افتحه ثم سجّل الدخول."
                                 }
