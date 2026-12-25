@@ -9,9 +9,7 @@
     {
       "client_info": {
         "mobilesdk_app_id": "1:1046507368149:android:9b6d3755604442f7223c5c",
-        "android_client_info": {
-          "package_name": "com.mohsen.chatai"
-        }
+        "android_client_info": { "package_name": "com.mohsen.chatai" }
       },
       "oauth_client": [
         {
@@ -27,105 +25,70 @@
           "client_type": 3
         }
       ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyCMWW_Lk_aan_1lfOoKgUVPEs-3x8joBpw"
-        }
-      ],
+      "api_key": [{ "current_key": "AIzaSyCMWW_Lk_aan_1lfOoKgUVPEs-3x8joBpw" }],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "1046507368149-j8fo7l6u39f1lhuqlg5gv48hk2fcemq5.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
+          "other_platform_oauth_client": [{
+            "client_id": "1046507368149-j8fo7l6u39f1lhuqlg5gv48hk2fcemq5.apps.googleusercontent.com",
+            "client_type": 3
+          }]
         }
       }
     },
     {
       "client_info": {
         "mobilesdk_app_id": "1:1046507368149:android:db5d3ebaba68fbb0223c5c",
-        "android_client_info": {
-          "package_name": "com.mohsen.mivosocial"
-        }
+        "android_client_info": { "package_name": "com.mohsen.mivosocial" }
       },
-      "oauth_client": [
-        {
-          "client_id": "1046507368149-j8fo7l6u39f1lhuqlg5gv48hk2fcemq5.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyCMWW_Lk_aan_1lfOoKgUVPEs-3x8joBpw"
-        }
-      ],
+      "oauth_client": [{
+        "client_id": "1046507368149-j8fo7l6u39f1lhuqlg5gv48hk2fcemq5.apps.googleusercontent.com",
+        "client_type": 3
+      }],
+      "api_key": [{ "current_key": "AIzaSyCMWW_Lk_aan_1lfOoKgUVPEs-3x8joBpw" }],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "1046507368149-j8fo7l6u39f1lhuqlg5gv48hk2fcemq5.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
+          "other_platform_oauth_client": [{
+            "client_id": "1046507368149-j8fo7l6u39f1lhuqlg5gv48hk2fcemq5.apps.googleusercontent.com",
+            "client_type": 3
+          }]
         }
       }
     },
     {
       "client_info": {
         "mobilesdk_app_id": "1:1046507368149:android:da2179173557a28c223c5c",
-        "android_client_info": {
-          "package_name": "com.mohsen.snapsocial"
-        }
+        "android_client_info": { "package_name": "com.mohsen.snapsocial" }
       },
-      "oauth_client": [
-        {
-          "client_id": "1046507368149-j8fo7l6u39f1lhuqlg5gv48hk2fcemq5.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyCMWW_Lk_aan_1lfOoKgUVPEs-3x8joBpw"
-        }
-      ],
+      "oauth_client": [{
+        "client_id": "1046507368149-j8fo7l6u39f1lhuqlg5gv48hk2fcemq5.apps.googleusercontent.com",
+        "client_type": 3
+      }],
+      "api_key": [{ "current_key": "AIzaSyCMWW_Lk_aan_1lfOoKgUVPEs-3x8joBpw" }],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "1046507368149-j8fo7l6u39f1lhuqlg5gv48hk2fcemq5.apps.googleusercontent.com",
+          "other_platform_oauth_client": [{
+            "client_id": "1046507368149-j8fo7l6u39f1lhuqlg5gv48hk2fcemq5.apps.googleusercontent.com",
             "client_type": 3
-          }
+          }]
         }
       }
     },
     {
       "client_info": {
         "mobilesdk_app_id": "1:1046507368149:android:3dd23e776987107a223c5c",
-        "android_client_info": {
-          "package_name": "com.mohsen.snaptik"
-        }
+        "android_client_info": { "package_name": "com.mohsen.snaptik" }
       },
-      "oauth_client": [
-        {
-          "client_id": "1046507368149-j8fo7l6u39f1lhuqlg5gv48hk2fcemq5.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyCMWW_Lk_aan_1lfOoKgUVPEs-3x8joBpw"
-        }
-      ],
+      "oauth_client": [{
+        "client_id": "1046507368149-j8fo7l6u39f1lhuqlg5gv48hk2fcemq5.apps.googleusercontent.com",
+        "client_type": 3
+      }],
+      "api_key": [{ "current_key": "AIzaSyCMWW_Lk_aan_1lfOoKgUVPEs-3x8joBpw" }],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "1046507368149-j8fo7l6u39f1lhuqlg5gv48hk2fcemq5.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
+          "other_platform_oauth_client": [{
+            "client_id": "1046507368149-j8fo7l6u39f1lhuqlg5gv48hk2fcemq5.apps.googleusercontent.com",
+            "client_type": 3
+          }]
         }
       }
     }
