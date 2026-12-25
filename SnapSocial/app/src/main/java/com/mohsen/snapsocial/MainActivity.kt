@@ -52,6 +52,7 @@ private enum class Destination(val label: String, val icon: ImageVector) {
     GROUPS("المجموعات", Icons.Default.Groups),
     MORE("المزيد", Icons.Default.GridView),
     CAMERA("الكاميرا", Icons.Default.CameraAlt),
+    STORIES("القصص", Icons.Default.AutoAwesome),
     PROFILE("ملفي", Icons.Default.Person),
     SETTINGS("الإعدادات", Icons.Default.Settings)
 }
