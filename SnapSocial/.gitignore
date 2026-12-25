@@ -1,0 +1,13 @@
+**/build/
+.gradle/
+.idea/
+local.properties
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+google-services.json
+node_modules/
+coverage/
+.wrangler/
