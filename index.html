@@ -865,65 +865,7 @@ async function handleDeleteCommand(value){const type=deleteCommandType(value);if
 function escapeHtml(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function safe(t){return escapeHtml(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code class="inline-code">$1</code>').replace(/\n/g,'<br>')}
 function openCodePreview(code){let layer=document.getElementById('codePreviewLayer');if(!layer){layer=document.createElement('div');layer.id='codePreviewLayer';layer.className='code-preview-layer';layer.innerHTML='<div class="code-preview-shell"><header><div><b>معاينة الموقع</b><small>تشغيل آمن داخل Chat AI</small></div><button type="button" id="closeCodePreview">×</button></header><iframe id="codePreviewFrame" title="معاينة الموقع" sandbox="allow-scripts allow-forms allow-modals"></iframe></div>';document.body.append(layer);layer.querySelector('#closeCodePreview').onclick=()=>{layer.classList.remove('open');layer.querySelector('iframe').srcdoc=''};layer.addEventListener('click',e=>{if(e.target===layer){layer.classList.remove('open');layer.querySelector('iframe').srcdoc=''}})}const frame=layer.querySelector('iframe');frame.srcdoc='<!doctype html><html lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:system-ui;margin:0;padding:16px;color:#202030}img,video{max-width:100%}\n</style></head><body>'+String(code||'')+'
-<style id="chat-ai-luxe-icons">
-/* Unified premium violet-and-gold icon language */
-.luxe-icon{width:22px;height:22px;display:block;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-.card .luxe-icon{width:27px;height:27px;stroke-width:1.8}
-.card i{width:44px;height:44px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,#a48aff20,#e7c78b12);border:1px solid #a48aff32;color:#c4b4ff;box-shadow:inset 0 1px #ffffff12,0 5px 18px #0003;margin-bottom:10px}
-.card:nth-child(2n) i{color:#e7c78b;border-color:#e7c78b35;background:linear-gradient(145deg,#e7c78b18,#a48aff10)}
-.icon{display:grid;place-items:center;border:1px solid transparent;transition:background .2s,border-color .2s,color .2s}
-.icon .luxe-icon{width:20px;height:20px}
-.icon:hover{border-color:#a48aff35}
-.settings-row-icon{display:grid!important;place-items:center;width:38px;height:38px;border-radius:13px;background:linear-gradient(145deg,#a48aff20,#e7c78b10);border:1px solid #a48aff2b;color:#c7b7ff;font-size:0!important;flex:none}
-.settings-row-icon .luxe-icon{width:19px;height:19px}
-.settings-row-icon.gear,.settings-row-icon.sun,.settings-row-icon.book{color:#e7c78b;border-color:#e7c78b35;background:#e7c78b12}
-.settings-overview-row{gap:12px}
-.settings-edit-profile{display:inline-flex;align-items:center;gap:7px}
-.settings-edit-profile .luxe-icon{width:16px;height:16px}
-.template-chip{display:inline-flex;align-items:center;gap:8px}
-.template-chip .luxe-icon{width:16px;height:16px;color:#c5b5ff}
-#fresh .luxe-icon{width:21px;height:21px}
-#supportOpen .luxe-icon{width:21px;height:21px}
-#settings .luxe-icon{width:20px;height:20px}
-.light-theme .card i{background:#f1edff;border-color:#ddd3ff;box-shadow:0 4px 13px #33205a0d}
-.light-theme .settings-row-icon{background:#f3efff;border-color:#e3dcf6}
-</style>
-<script id="chat-ai-luxe-icon-system">
-(()=> {
- const paths={
-  idea:'<path d="M9 18h6M10 22h4"/><path d="M8.2 14.5A6.5 6.5 0 1 1 15.8 14.5c-.9.7-1.3 1.5-1.5 2.5h-4.6c-.2-1-.6-1.8-1.5-2.5Z"/><path d="m12 3 0 2M4.9 5.9l1.4 1.4M19.1 5.9l-1.4 1.4"',
-  write:'<path d="m14 5 5 5"/><path d="M4 20l4.2-.9L19 8.3a2.1 2.1 0 0 0-3-3L5.2 16.1 4 20Z"/><path d="M12 20h8"/>',
-  code:'<path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 4l-4 16"/>',
-  plan:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h5M8 17h3"/><path d="m15 16 2 2 4-5"/>',
-  summary:'<path d="M6 4h12a2 2 0 0 1 2 2v14H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M8 9h8M8 13h8M8 17h5"/>',
-  learn:'<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4V8Z"/>',
-  user:'<circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>',
-  gear:'<path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1 1.1 1.9-1.8 3.1-2.2-.5-.2.1-1.3 1.3h-3.6l-.8-2-.2-.1-2.1-.5-1.9 1.1-3.1-1.8.5-2.2-.1-.2-1.3-1.3v-3.6l2-.8.1-.2.5-2.1-1.1-1.9 1.8-3.1 2.2.5.2-.1 1.3-1.3h3.6l.8 2 .2.1 2.1.5 1.9-1.1 3.1 1.8-.5 2.2.1.2 1.3 1.3v3.6l-2 .8-.1.2-.5 2.1Z"/>',
-  shield:'<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/>',
-  key:'<circle cx="8" cy="15" r="4"/><path d="m11 12 8-8 2 2-2 2 2 2-3 3-2-2-2 2"/>',
-  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
-  book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5Z"/><path d="M4 6v12M8 7h8M8 11h8"/>',
-  help:'<path d="M4 13v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="12" width="4" height="7" rx="2"/><rect x="17" y="12" width="4" height="7" rx="2"/><path d="M17 19a5 5 0 0 1-5 3"/>',
-  plus:'<path d="M12 5v14M5 12h14"/>',
-  menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
-  new:'<rect x="4" y="4" width="15" height="16" rx="3"/><path d="m9 15 7-7 2 2-7 7-3 1z"/>',
-  search:'<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/>',
-  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>',
-  calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
-  sparkle:'<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/>'
- };
- const icon=(name)=>'<svg class="luxe-icon" viewBox="0 0 24 24" aria-hidden="true">'+(paths[name]||paths.sparkle)+'</svg>';
- const set=(el,name)=>{if(el)el.innerHTML=icon(name)};
- const cardIcons=['idea','write','code','plan','summary','learn'];
- document.querySelectorAll('.card').forEach((el,i)=>set(el.querySelector('i'),cardIcons[i]||'sparkle'));
- set(document.getElementById('menu'),'menu');set(document.getElementById('fresh'),'new');set(document.getElementById('supportOpen'),'help');set(document.getElementById('settings'),'gear');
- const settingsMap={user:'user',gear:'gear',shield:'shield',keys:'key',sun:'sun',book:'book',help:'help'};
- document.querySelectorAll('.settings-row-icon').forEach(el=>{const key=Object.keys(settingsMap).find(k=>el.classList.contains(k));set(el,settingsMap[key]||'sparkle')});
- const edit=document.querySelector('.settings-edit-profile');if(edit){edit.innerHTML=icon('write')+'<span>تعديل</span>'}
- document.querySelectorAll('.template-chip').forEach((el,i)=>{const names=['mail','calendar','write','code','idea'];const label=el.textContent.trim();el.replaceChildren();el.insertAdjacentHTML('beforeend',icon(names[i]||'sparkle'));el.append(document.createTextNode(label.replace(/^[✉▦✎⌘✦◎◈▤]\s*/,'').trim()))});
- const login=document.querySelector('.settings-login-glow');if(login){login.innerHTML=icon('user')+'<span>تسجيل الدخول</span>'}
-})();
-</script>
+
 
 </body></html>';layer.classList.add('open')}
 function renderRich(el,text){const source=String(text||''),re=new RegExp('```([a-zA-Z0-9_+#.-]*)[ \t]*\\n?([\\s\\S]*?)```','g');let pos=0,match,html='',blocks=[];while((match=re.exec(source))!==null){html+=formatMarkdown(source.slice(pos,match.index));const lang=escapeHtml(match[1]||'code'),raw=match[2].replace(/\n$/,''),code=escapeHtml(raw),idx=blocks.push(raw)-1,isHtml=/^(html|htm|xhtml)$/i.test(match[1]||'')||/<(!doctype\s+html|html|body|head)[\s>]/i.test(raw);html+='<section class="code-card"><div class="code-head"><span>'+lang+'</span><div class="code-head-actions">'+(isHtml?'<button type="button" class="preview-code" data-code-index="'+idx+'">معاينة الموقع</button>':'')+'<button type="button" class="copy-code">نسخ الكود</button></div></div><pre><code>'+code+'</code></pre></section>';pos=re.lastIndex}html+=formatMarkdown(source.slice(pos));el.innerHTML=html;el.querySelectorAll('.copy-code').forEach((button,index)=>{button.onclick=()=>copyText(blocks[index]||'')});el.querySelectorAll('.preview-code').forEach(button=>{button.onclick=()=>openCodePreview(blocks[Number(button.dataset.codeIndex)]||'')})}
@@ -1098,4 +1040,63 @@ load();fresh();updateProfileView();initFirebase();localStorage.removeItem('chat_
  if(tabSupport)tabSupport.innerHTML=svg('<path d="M4 13v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="12" width="4" height="7" rx="2"/><rect x="17" y="12" width="4" height="7" rx="2"/><path d="M17 19a5 5 0 0 1-5 3"/>')+'<span>الدعم والمساعدة</span>';
 })();
 </script><!-- Chat AI account/profile redesign build -->
+<style id="chat-ai-luxe-icons">
+/* Unified premium violet-and-gold icon language */
+.luxe-icon{width:22px;height:22px;display:block;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.card .luxe-icon{width:27px;height:27px;stroke-width:1.8}
+.card i{width:44px;height:44px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,#a48aff20,#e7c78b12);border:1px solid #a48aff32;color:#c4b4ff;box-shadow:inset 0 1px #ffffff12,0 5px 18px #0003;margin-bottom:10px}
+.card:nth-child(2n) i{color:#e7c78b;border-color:#e7c78b35;background:linear-gradient(145deg,#e7c78b18,#a48aff10)}
+.icon{display:grid;place-items:center;border:1px solid transparent;transition:background .2s,border-color .2s,color .2s}
+.icon .luxe-icon{width:20px;height:20px}
+.icon:hover{border-color:#a48aff35}
+.settings-row-icon{display:grid!important;place-items:center;width:38px;height:38px;border-radius:13px;background:linear-gradient(145deg,#a48aff20,#e7c78b10);border:1px solid #a48aff2b;color:#c7b7ff;font-size:0!important;flex:none}
+.settings-row-icon .luxe-icon{width:19px;height:19px}
+.settings-row-icon.gear,.settings-row-icon.sun,.settings-row-icon.book{color:#e7c78b;border-color:#e7c78b35;background:#e7c78b12}
+.settings-overview-row{gap:12px}
+.settings-edit-profile{display:inline-flex;align-items:center;gap:7px}
+.settings-edit-profile .luxe-icon{width:16px;height:16px}
+.template-chip{display:inline-flex;align-items:center;gap:8px}
+.template-chip .luxe-icon{width:16px;height:16px;color:#c5b5ff}
+#fresh .luxe-icon{width:21px;height:21px}
+#supportOpen .luxe-icon{width:21px;height:21px}
+#settings .luxe-icon{width:20px;height:20px}
+.light-theme .card i{background:#f1edff;border-color:#ddd3ff;box-shadow:0 4px 13px #33205a0d}
+.light-theme .settings-row-icon{background:#f3efff;border-color:#e3dcf6}
+</style>
+<script id="chat-ai-luxe-icon-system">
+(()=> {
+ const paths={
+  idea:'<path d="M9 18h6M10 22h4"/><path d="M8.2 14.5A6.5 6.5 0 1 1 15.8 14.5c-.9.7-1.3 1.5-1.5 2.5h-4.6c-.2-1-.6-1.8-1.5-2.5Z"/><path d="m12 3 0 2M4.9 5.9l1.4 1.4M19.1 5.9l-1.4 1.4"',
+  write:'<path d="m14 5 5 5"/><path d="M4 20l4.2-.9L19 8.3a2.1 2.1 0 0 0-3-3L5.2 16.1 4 20Z"/><path d="M12 20h8"/>',
+  code:'<path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 4l-4 16"/>',
+  plan:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h5M8 17h3"/><path d="m15 16 2 2 4-5"/>',
+  summary:'<path d="M6 4h12a2 2 0 0 1 2 2v14H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M8 9h8M8 13h8M8 17h5"/>',
+  learn:'<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4V8Z"/>',
+  user:'<circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>',
+  gear:'<path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1 1.1 1.9-1.8 3.1-2.2-.5-.2.1-1.3 1.3h-3.6l-.8-2-.2-.1-2.1-.5-1.9 1.1-3.1-1.8.5-2.2-.1-.2-1.3-1.3v-3.6l2-.8.1-.2.5-2.1-1.1-1.9 1.8-3.1 2.2.5.2-.1 1.3-1.3h3.6l.8 2 .2.1 2.1.5 1.9-1.1 3.1 1.8-.5 2.2.1.2 1.3 1.3v3.6l-2 .8-.1.2-.5 2.1Z"/>',
+  shield:'<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/>',
+  key:'<circle cx="8" cy="15" r="4"/><path d="m11 12 8-8 2 2-2 2 2 2-3 3-2-2-2 2"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5Z"/><path d="M4 6v12M8 7h8M8 11h8"/>',
+  help:'<path d="M4 13v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="12" width="4" height="7" rx="2"/><rect x="17" y="12" width="4" height="7" rx="2"/><path d="M17 19a5 5 0 0 1-5 3"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+  new:'<rect x="4" y="4" width="15" height="16" rx="3"/><path d="m9 15 7-7 2 2-7 7-3 1z"/>',
+  search:'<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>',
+  calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+  sparkle:'<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/>'
+ };
+ const icon=(name)=>'<svg class="luxe-icon" viewBox="0 0 24 24" aria-hidden="true">'+(paths[name]||paths.sparkle)+'</svg>';
+ const set=(el,name)=>{if(el)el.innerHTML=icon(name)};
+ const cardIcons=['idea','write','code','plan','summary','learn'];
+ document.querySelectorAll('.card').forEach((el,i)=>set(el.querySelector('i'),cardIcons[i]||'sparkle'));
+ set(document.getElementById('menu'),'menu');set(document.getElementById('fresh'),'new');set(document.getElementById('supportOpen'),'help');set(document.getElementById('settings'),'gear');
+ const settingsMap={user:'user',gear:'gear',shield:'shield',keys:'key',sun:'sun',book:'book',help:'help'};
+ document.querySelectorAll('.settings-row-icon').forEach(el=>{const key=Object.keys(settingsMap).find(k=>el.classList.contains(k));set(el,settingsMap[key]||'sparkle')});
+ const edit=document.querySelector('.settings-edit-profile');if(edit){edit.innerHTML=icon('write')+'<span>تعديل</span>'}
+ document.querySelectorAll('.template-chip').forEach((el,i)=>{const names=['mail','calendar','write','code','idea'];const label=el.textContent.trim();el.replaceChildren();el.insertAdjacentHTML('beforeend',icon(names[i]||'sparkle'));el.append(document.createTextNode(label.replace(/^[✉▦✎⌘✦◎◈▤]\s*/,'').trim()))});
+ const login=document.querySelector('.settings-login-glow');if(login){login.innerHTML=icon('user')+'<span>تسجيل الدخول</span>'}
+})();
+</script>
 </body></html>
