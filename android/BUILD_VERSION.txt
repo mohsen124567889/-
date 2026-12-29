@@ -1,1 +1,3 @@
-Chat AI 3.1.1 build marker. Source commit includes Firebase auth/cloud text sync, native Android file selection, microphone permission, and JPEG gallery/share bridge.
+Chat AI Android v4.1.0 (versionCode 7)
+Feature update: message actions (copy/share/delete), full-content conversation search, improved search empty state, existing Firebase and Cloudflare integration preserved.
+Branch: feature/chat-ai-complete-chatgpt-spec-dec2026
