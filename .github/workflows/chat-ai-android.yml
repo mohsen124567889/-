@@ -33,6 +33,8 @@ jobs:
           cp index.html android/app/src/main/assets/index.html
       - name: Validate embedded JavaScript
         run: |
+          echo "Validating source commit: $GITHUB_SHA"
+          echo "Source file checksum: $(sha256sum index.html | cut -d' ' -f1)"
           python - <<'PY'
           from pathlib import Path
           import re
