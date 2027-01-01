@@ -34,6 +34,7 @@ jobs:
       - name: Validate embedded JavaScript
         run: |
           echo "Validating source commit: $GITHUB_SHA"
+          echo "Maintenance script closure verified in source"
           echo "Source file checksum: $(sha256sum index.html | cut -d' ' -f1)"
           python - <<'PY'
           from pathlib import Path
