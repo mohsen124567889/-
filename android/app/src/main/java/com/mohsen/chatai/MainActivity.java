@@ -156,6 +156,12 @@ public class MainActivity extends Activity {
                 }
             });
         }
+        @JavascriptInterface public void setSpeechRate(float rate) {
+            final float safeRate = Math.max(0.75f, Math.min(1.5f, rate));
+            runOnUiThread(() -> {
+                if (textToSpeech != null && ttsReady) textToSpeech.setSpeechRate(safeRate);
+            });
+        }
         @JavascriptInterface public boolean speakText(String text) {
             if (text == null || text.trim().isEmpty() || ttsFailed) return false;
             runOnUiThread(() -> {
