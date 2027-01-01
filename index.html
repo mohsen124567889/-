@@ -644,6 +644,67 @@ body{background:radial-gradient(ellipse at 50% -15%,#28154b 0,transparent 42%),r
 @media(max-height:700px){.call-profile{padding:16px 14px}.call-logo{width:100px;height:100px;border-radius:31px}.call-logo:before{font-size:55px}.call-name{font-size:23px;margin-top:15px}.call-state{margin-top:7px}.call-timer{font-size:23px;margin-top:9px}.call-wave{margin-top:10px;height:30px}.call-controls{margin-bottom:12px}.call-control .control-icon{width:53px;height:53px}}
 @media(prefers-reduced-motion:reduce){.call-logo:after,.call-screen.active .call-wave i{animation:none!important}}
 </style>
+<style id="chat-ai-54-ui">
+/* Chat AI 5.4 — unified spacing, touch targets and modal polish */
+:root{--ui-gap:12px;--ui-radius:16px;--ui-control:44px}
+html{scroll-behavior:smooth}
+body{overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+button,input,textarea,select{font-family:inherit}
+button{touch-action:manipulation;transition:background-color .18s,border-color .18s,box-shadow .18s,transform .18s,opacity .18s}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--v);outline-offset:3px}
+button:disabled{cursor:not-allowed;opacity:.48;filter:saturate(.65)}
+.top{gap:12px}
+.topL,.topR{gap:8px;min-width:0}
+.pill{min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 13px}
+.icon,.round-tool{width:var(--ui-control);height:var(--ui-control);min-width:var(--ui-control);border-radius:14px;display:inline-grid;place-items:center}
+.content{width:min(900px,100%);padding:clamp(12px,2.4vw,24px) clamp(12px,3vw,26px) 12px}
+.cards{gap:12px}
+.card{min-width:0;border-radius:17px;transition:transform .18s,border-color .18s,background .18s}
+.card:active{transform:scale(.985)}
+.composeWrap{padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.compose{padding:10px 12px 9px;border-radius:22px;display:flex;flex-direction:column;gap:7px}
+.compose textarea{width:100%;min-height:48px;padding:10px 11px;line-height:1.75}
+.composer-bar{gap:10px;padding:7px 2px 2px}
+.composer-right,.composer-left{gap:8px}
+.round-tool{flex:0 0 var(--ui-control);padding:0}
+.send,.primary-action{width:var(--ui-control);height:var(--ui-control);min-width:var(--ui-control);border-radius:14px;display:grid;place-items:center}
+.history{scrollbar-width:thin;overscroll-behavior:contain}
+.history button{min-height:43px;padding:10px 12px;gap:10px;line-height:1.45}
+.side{gap:15px}
+.new{min-height:46px;display:flex;align-items:center;justify-content:center;gap:9px}
+.chat-modal-shade{padding:18px;z-index:20050}
+.chat-modal-card{width:min(390px,100%);padding:22px;border-radius:22px;max-height:min(86dvh,620px);overflow:auto}
+.chat-modal-card>b{line-height:1.5}
+.chat-modal-input{height:48px;border-radius:13px;padding-inline:14px}
+.chat-modal-actions{gap:10px;margin-top:20px}
+.chat-modal-actions button{min-height:46px;border-radius:13px}
+.project-picker-pop{max-height:min(65dvh,420px);overflow:auto;overscroll-behavior:contain}
+.project-picker-row{gap:8px!important;padding:4px 6px!important}
+.project-picker-item,.project-picker-new{min-height:43px;padding:11px 12px}
+.settings-shell{overscroll-behavior:contain}
+.settings-overview-row,.settings-nav button{min-height:44px}
+.toast{max-width:calc(100vw - 32px);width:max-content;text-align:center;line-height:1.6}
+@media(max-width:760px){
+ .top{height:60px;padding-inline:10px;gap:7px}
+ .topL,.topR{gap:5px}
+ .top .pill{max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:8px 10px;font-size:11px}
+ .side{padding:18px 14px calc(18px + env(safe-area-inset-bottom));gap:14px}
+ .content{padding:12px 12px 8px}
+ .composer-bar{gap:7px;padding:7px 1px 1px}
+ .composer-right,.composer-left{gap:6px}
+ .round-tool{width:40px;height:40px;min-width:40px;border-radius:13px}
+ .compose{padding:9px 10px 8px}
+ .compose textarea{font-size:16px;min-height:46px}
+ .chat-modal-card{padding:20px 17px}
+}
+@media(max-width:380px){
+ .composer-right,.composer-left{gap:5px}
+ .round-tool{width:38px;height:38px;min-width:38px}
+ .compose{padding-inline:8px}
+ .chat-modal-actions{gap:8px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
 </head><body>
 <div class="app"><aside class="side" id="side"><div class="brand"><div class="mark">✧</div><div><b>Chat AI</b><small>ذكاء يصنع الفرق</small></div></div><button class="new" id="new">＋ محادثة جديدة</button><div class="label">المشاريع والمحادثات</div><input id="projectSearch" class="project-search" type="search" placeholder="ابحث عن مشروع أو محادثة..." aria-label="البحث في المشاريع"><div class="history" id="history"></div><div class="profile">◉ مساحة Chat AI<small>مساعدك الذكي الشخصي</small></div></aside><div class="shade" id="shade" style="display:none"></div>
 <main class="main"><header class="top"><div class="topL"><button class="icon menu" id="menu">☰</button><div class="pill"><span class="dot"></span>Chat AI 5.1 · مساعدك الذكي</div></div><div class="topR"><button class="icon" id="fresh" title="محادثة جديدة">＋</button><button class="icon" id="supportOpen" title="الدعم والمساعدة" aria-label="الدعم والمساعدة">ⓘ</button><button class="icon" id="settings" title="الإعدادات">⚙</button></div></header>
@@ -1178,7 +1239,7 @@ function appConfirm(message,title='تأكيد'){
   document.addEventListener('keydown',key);actions.append(cancel,ok);card.append(mark,h,p,actions);shade.append(card);document.body.append(shade);ok.focus();
  });
 }
-function showChatDialog(title,placeholder,initial,onSave){const shade=document.createElement('div');shade.className='chat-modal-shade';const card=document.createElement('div');card.className='chat-modal-card';const h=document.createElement('b');h.textContent=title;const input=document.createElement('input');input.className='chat-modal-input';input.placeholder=placeholder;input.value='';const actions=document.createElement('div');actions.className='chat-modal-actions';const cancel=document.createElement('button');cancel.className='chat-modal-cancel';cancel.textContent='إلغاء';const ok=document.createElement('button');ok.className='chat-modal-confirm';ok.textContent=title;ok.disabled=true;input.oninput=()=>ok.disabled=!input.value.trim()||(initial&&input.value.trim()===initial.trim());cancel.onclick=()=>shade.remove();ok.onclick=()=>{const v=input.value.trim();if(v&&!ok.disabled){onSave(v);shade.remove()}};actions.append(cancel,ok);card.append(h,input,actions);shade.append(card);shade.onclick=e=>{if(e.target===shade)shade.remove()};document.body.append(shade);input.focus()}
+function showChatDialog(title,placeholder,initial,onSave){const shade=document.createElement('div');shade.className='chat-modal-shade';const card=document.createElement('div');card.className='chat-modal-card';const h=document.createElement('b');h.textContent=title;const input=document.createElement('input');input.className='chat-modal-input';input.placeholder=placeholder;input.value=String(initial||'');const actions=document.createElement('div');actions.className='chat-modal-actions';const cancel=document.createElement('button');cancel.className='chat-modal-cancel';cancel.textContent='إلغاء';const ok=document.createElement('button');ok.className='chat-modal-confirm';ok.textContent=title;ok.disabled=true;input.oninput=()=>ok.disabled=!input.value.trim()||(initial&&input.value.trim()===initial.trim());cancel.onclick=()=>shade.remove();ok.onclick=()=>{const v=input.value.trim();if(v&&!ok.disabled){onSave(v);shade.remove()}};actions.append(cancel,ok);card.append(h,input,actions);shade.append(card);shade.onclick=e=>{if(e.target===shade)shade.remove()};document.body.append(shade);input.focus()}
 function sidebarProjects(){try{return JSON.parse(localStorage.getItem('chat_ai_projects_v1')||'[]')}catch(e){return []}}
 function sidebarSaveProjects(p){localStorage.setItem('chat_ai_projects_v1',JSON.stringify(p))}
 function sidebarProjectPopup(c,row){
