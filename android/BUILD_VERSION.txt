@@ -1,4 +1,4 @@
-Chat AI Android v5.4.0 (versionCode 9)
-Feature update: Complete visual redesign with refined Arabic RTL layout, spacing, cards, navigation, controls and dialogs; new Arabic text-to-speech player with pause/resume, stop, voice selection and playback speed; existing conversations, projects, Firebase login/sync, media, code preview and voice-call integrations preserved.
+Chat AI Android v5.4.1 (versionCode 10)
+Feature update: Added floating Arabic technical maintenance notice with dismiss and reopen controls.
 Package: com.mohsen.chatai
 Branch: feature/chat-ai-complete-chatgpt-spec-dec2026
