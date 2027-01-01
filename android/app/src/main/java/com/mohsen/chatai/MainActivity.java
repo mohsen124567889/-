@@ -314,7 +314,7 @@ public class MainActivity extends Activity {
             }
             if (languageStatus < TextToSpeech.LANG_AVAILABLE) {
                 ttsFailed = true;
-                notifyNativeSpeechError("الصوت العربي غير مثبت. ثبّت بيانات تحويل النص إلى كلام من إعدادات الهاتف");
+                notifyNativeSpeechError("محرك الصوت لا يحتوي على بيانات عربية. افتح إعدادات تحويل النص إلى كلام وثبّت الصوت العربي، ثم أعد فتح التطبيق.");
                 return;
             }
             textToSpeech.setAudioAttributes(new AudioAttributes.Builder()
