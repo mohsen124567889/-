@@ -81,3 +81,5 @@ jobs:
           files: android/app/build/outputs/apk/debug/app-debug.apk
 
 # Rebuild for Chat AI 5.1 settings overview refresh
+
+# Rebuild after maintenance notice JavaScript placement fix.
