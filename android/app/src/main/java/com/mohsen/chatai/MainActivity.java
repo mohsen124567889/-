@@ -407,9 +407,18 @@ public class MainActivity extends Activity {
                 if (token == null || token.isEmpty()) sendAuthResult("google", null, "لم يصل رمز Google؛ راجع إعداد OAuth وبصمة SHA-1");
                 else sendAuthResult("google", token, null);
             } catch (ApiException e) {
-                sendAuthResult("google", null, "تعذر تسجيل Google (رمز " + e.getStatusCode() + ")");
+                int status = e.getStatusCode();
+                String message;
+                if (status == 10) {
+                    message = "إعداد Google OAuth غير صحيح. أضف بصمة SHA-1 الخاصة بهذا الإصدار في إعدادات تطبيق Android داخل Firebase، ثم نزّل google-services.json من جديد.";
+                } else if (status == 12501) {
+                    message = "تم إلغاء تسجيل الدخول باستخدام Google.";
+                } else {
+                    message = "تعذر تسجيل Google (رمز " + status + "). تحقق من اتصال الإنترنت وإعداد OAuth.";
+                }
+                sendAuthResult("google", null, message);
             } catch (Exception e) {
-                sendAuthResult("google", null, e.getMessage());
+                sendAuthResult("google", null, e.getMessage() == null ? "حدث خطأ أثناء تسجيل Google." : e.getMessage());
             }
             return;
         }
