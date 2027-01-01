@@ -1712,6 +1712,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   };
   try{speechSynthesis.speak(u)}catch(e){setStatus('تعذّر تشغيل القراءة الصوتية');state.active=false;pause.disabled=true}
  }
+ function playNativeChunk(){
+  if(!state.active||state.paused)return;
+  if(state.index>=state.chunks.length){finish();return}
+  let ok=false;try{AndroidBridge.setSpeechRate?.(getRate());ok=AndroidBridge.speakText(state.chunks[state.index])===true}catch(e){}
+  if(!ok){state.active=false;state.native=false;pause.disabled=true;pause.textContent='▶';setStatus('تعذر تشغيل صوت الجهاز');return}
+  setProgress(state.chunks.slice(0,state.index).reduce((n,x)=>n+x.length,0)/(state.totalChars||1)*100,(state.index+1)+' / '+state.chunks.length);
+  setStatus('يقرأ النص بصوت Android العربي');
+ }
  function readText(raw){
   stopReading(true);
   const text=plainText(raw);
@@ -1723,15 +1731,32 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
    try{speechSynthesis.cancel();playChunk();return}catch(e){}
   }
   if(nativeBridge()){
-   let ok=false;try{ok=AndroidBridge.speakText(text)===true}catch(e){}
-   if(ok){state.native=true;pause.disabled=true;setStatus('يقرأ النص عبر صوت الجهاز — الإيقاف متاح');setProgress(0,'جارٍ التشغيل');return}
+   state.native=true;pause.disabled=false;pause.textContent='Ⅱ';
+   playNativeChunk();
+   if(state.active)return;
+   state.native=false;
   }
   state.active=false;dock.classList.remove('open');if(window.toast)toast('القراءة الصوتية غير متاحة على هذا الجهاز. فعّل محرك تحويل النص إلى كلام من إعدادات Android.');
  }
  window.speak=readText;
  window.stopChatAIReading=()=>stopReading(false);
+ const previousNativeDone=window.onNativeSpeechDone;
+ const previousNativeError=window.onNativeSpeechError;
+ window.onNativeSpeechDone=function(){
+  if(state.native){if(!state.active||state.paused)return;state.index++;updateProgress(0);playNativeChunk();return}
+  if(typeof previousNativeDone==='function')previousNativeDone();
+ };
+ window.onNativeSpeechError=function(message){
+  if(state.native){state.active=false;state.paused=false;state.native=false;pause.textContent='▶';pause.disabled=true;setStatus(message||'تعذر تشغيل الصوت العربي');return}
+  if(typeof previousNativeError==='function')previousNativeError(message);
+ };
  pause.addEventListener('click',()=>{
-  if(state.native||pause.disabled)return;
+  if(pause.disabled)return;
+  if(state.native){
+   if(state.paused){state.paused=false;pause.textContent='Ⅱ';playNativeChunk()}
+   else{state.paused=true;try{AndroidBridge.stopSpeech()}catch(e){}pause.textContent='▶';setStatus('القراءة متوقفة مؤقتاً — متابعة القراءة تعيد الجملة الحالية')}
+   return;
+  }
   if(state.paused){speechSynthesis.resume();state.paused=false;pause.textContent='Ⅱ';setStatus('جارٍ استكمال القراءة')}
   else{speechSynthesis.pause();state.paused=true;pause.textContent='▶';setStatus('القراءة متوقفة مؤقتاً')}
  });
@@ -1739,7 +1764,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  speed.value=String(localStorage.getItem('chat_ai_speech_rate')||$('speechRate')?.value||'.95');
  speed.addEventListener('change',()=>{
   localStorage.setItem('chat_ai_speech_rate',speed.value);if($('speechRate'))$('speechRate').value=speed.value;
-  if(state.active&&!state.native){const remain=state.chunks.slice(state.index).join(' ');readText(remain);setStatus('تم تطبيق سرعة القراءة الجديدة')}
+  if(state.native){try{AndroidBridge.setSpeechRate?.(Number(speed.value))}catch(e){}}
+  else if(state.active){const remain=state.chunks.slice(state.index).join(' ');readText(remain);setStatus('تم تطبيق سرعة القراءة الجديدة')}
  });
  voice.addEventListener('change',()=>{if(state.active&&!state.native){const remain=state.chunks.slice(state.index).join(' ');readText(remain)}});
  if('speechSynthesis'in window){voicesReady();speechSynthesis.addEventListener?.('voiceschanged',voicesReady)}
