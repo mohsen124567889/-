@@ -1707,7 +1707,7 @@ body.light-theme{background:radial-gradient(ellipse at 52% -12%,#e8defa 0,transp
   u.onend=()=>{if(!state.active)return;state.index++;updateProgress(0);playChunk()};
   u.onerror=e=>{
    if(!state.active||e.error==='canceled'||e.error==='interrupted')return;
-   if(nativeBridge()){let ok=false;try{ok=AndroidBridge.speakText(state.chunks.slice(state.index).join(' '))===true}catch(err){}if(ok){state.native=true;pause.disabled=true;setStatus('يقرأ النص بصوت الجهاز — الإيقاف متاح');setProgress(0,'جارٍ التشغيل');return}}
+   if(nativeBridge()){state.native=true;pause.disabled=false;try{AndroidBridge.setSpeechRate?.(getRate())}catch(err){}playNativeChunk();if(state.active)return}
    setStatus('تعذّر تشغيل هذا الجزء من النص');state.active=false;pause.textContent='▶';pause.disabled=true;
   };
   try{speechSynthesis.speak(u)}catch(e){setStatus('تعذّر تشغيل القراءة الصوتية');state.active=false;pause.disabled=true}
