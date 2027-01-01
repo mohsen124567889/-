@@ -1647,7 +1647,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 (()=>{
  const $=id=>document.getElementById(id);
  const host=$('composeBox')?.parentElement;
- if(!host||$('speechDock'))return;
+ if(!host||document.getElementById('speechDock'))return;
  const dock=document.createElement('section');
  dock.id='speechDock';dock.className='speech-dock';dock.setAttribute('aria-live','polite');
  dock.innerHTML='<div class="speech-head"><div><div class="speech-title">الاستماع إلى النص</div><div class="speech-state" id="speechState">جاهز للتشغيل</div></div><div class="speech-controls"><button type="button" id="speechPause" class="primary" aria-label="إيقاف مؤقت أو متابعة">Ⅱ</button><button type="button" id="speechStop" aria-label="إيقاف القراءة">■</button></div></div><div class="speech-meta"><div class="speech-progress"><i id="speechProgress"></i></div><span class="speech-count" id="speechCount">0 / 0</span></div><div class="speech-options"><label>السرعة <select id="speechSpeed"><option value="0.8">هادئة</option><option value="0.95">طبيعية</option><option value="1.1">سريعة</option><option value="1.25">سريعة جداً</option></select></label><label id="speechVoiceWrap">الصوت <select id="speechVoice"><option value="">تلقائي</option></select></label></div>';
