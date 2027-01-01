@@ -707,13 +707,13 @@ button:disabled{cursor:not-allowed;opacity:.48;filter:saturate(.65)}
 </style>
 </head><body>
 <div class="app"><aside class="side" id="side"><div class="brand"><div class="mark">✧</div><div><b>Chat AI</b><small>ذكاء يصنع الفرق</small></div></div><button class="new" id="new">＋ محادثة جديدة</button><div class="label">المشاريع والمحادثات</div><input id="projectSearch" class="project-search" type="search" placeholder="ابحث عن مشروع أو محادثة..." aria-label="البحث في المشاريع"><div class="history" id="history"></div><div class="profile">◉ مساحة Chat AI<small>مساعدك الذكي الشخصي</small></div></aside><div class="shade" id="shade" style="display:none"></div>
-<main class="main"><header class="top"><div class="topL"><button class="icon menu" id="menu">☰</button><div class="pill"><span class="dot"></span>Chat AI 5.1 · مساعدك الذكي</div></div><div class="topR"><button class="icon" id="fresh" title="محادثة جديدة">＋</button><button class="icon" id="supportOpen" title="الدعم والمساعدة" aria-label="الدعم والمساعدة">ⓘ</button><button class="icon" id="settings" title="الإعدادات">⚙</button></div></header>
-<section class="content"><div class="welcome" id="welcome"><div class="orb ai-orb" role="img" aria-label="روبوت Chat AI"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="aiShell" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0c9"/><stop offset=".48" stop-color="#a98aff"/><stop offset="1" stop-color="#5540a9"/></linearGradient><linearGradient id="aiFace" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#17112d"/><stop offset="1" stop-color="#080916"/></linearGradient></defs><path d="M60 8 66 20 79 15 78 29 92 34 83 45 91 57 77 60 74 75 60 68 46 75 43 60 29 57 37 45 28 34 42 29 41 15 54 20Z" fill="#e8c77e" stroke="#fff0c8" stroke-width="2"/><rect x="17" y="34" width="86" height="69" rx="27" fill="url(#aiShell)" stroke="#f6e5ff" stroke-width="2"/><rect x="25" y="42" width="70" height="53" rx="21" fill="url(#aiFace)" stroke="#8d6dff" stroke-width="2"/><path d="M39 65q8-13 16 0M65 65q8-13 16 0" fill="none" stroke="#b68cff" stroke-width="5" stroke-linecap="round"/><circle cx="15" cy="68" r="8" fill="#6f51c8" stroke="#e8c77e" stroke-width="2"/><circle cx="105" cy="68" r="8" fill="#6f51c8" stroke="#e8c77e" stroke-width="2"/></svg></div><h1>مرحباً بك في <span>Chat AI</span></h1><p>مساحتك الذكية للتفكير والإبداع والتعلّم. اكتب ما يدور في ذهنك، ودعنا نبدأ.</p><div class="cards"><button class="card" data-prompt="اشرح لي موضوعاً صعباً بطريقة بسيطة مع أمثلة."><i>✦</i><b>اشرح لي فكرة</b><small>تبسيط المعلومات خطوة بخطوة</small></button><button class="card" data-prompt="ساعدني في كتابة نص احترافي ومنسق عن: "><i>✎</i><b>ساعدني في الكتابة</b><small>رسائل وأفكار وصياغة إبداعية</small></button><button class="card" data-prompt="ساعدني في كتابة كود برمجي واشرحه لي: "><i>⌘</i><b>البرمجة والتقنية</b><small>أكواد وحلول ومراجعة أخطاء</small></button><button class="card" data-prompt="ضع لي خطة عملية ومنظمة لتحقيق الهدف التالي: "><i>◈</i><b>خطط ونظّم أفكارك</b><small>حوّل أهدافك إلى خطوات واضحة</small></button><button class="card" data-prompt="لخّص لي الموضوع التالي في نقاط واضحة، ثم اذكر أهم النتائج: "><i>▤</i><b>تلخيص وتحليل</b><small>استخراج الأفكار المهمة</small></button><button class="card" data-prompt="علّمني هذا الموضوع تدريجياً مع أمثلة واختبار قصير: "><i>◎</i><b>تعلّم وتدرّب</b><small>شرح تدريجي وأسئلة للفهم</small></button></div><div class="template-label">قوالب سريعة للبدء</div><div class="template-strip"><button class="template-chip" data-prompt="اكتب لي رسالة رسمية ومهذبة بخصوص: ">✉ رسالة رسمية</button><button class="template-chip" data-prompt="أنشئ لي خطة دراسة لمدة أسبوع حول: ">▦ خطة دراسة</button><button class="template-chip" data-prompt="حسّن صياغة النص التالي مع الحفاظ على المعنى: ">✎ تحسين نص</button><button class="template-chip" data-prompt="اشرح لي هذا الكود واكتشف الأخطاء: ">⌘ مراجعة كود</button><button class="template-chip" data-prompt="قارن بين الخيارات التالية في جدول: ">⇄ مقارنة</button></div></div><div class="msgs hidden" id="msgs" aria-live="polite"></div>
+<main class="main"><header class="top"><div class="topL"><button class="icon menu" id="menu">☰</button><div class="pill"><span class="dot"></span>Chat AI 5.4 · مساعدك الذكي</div></div><div class="topR"><button class="icon" id="fresh" title="محادثة جديدة">＋</button><button class="icon" id="supportOpen" title="الدعم والمساعدة" aria-label="الدعم والمساعدة">ⓘ</button><button class="icon" id="settings" title="الإعدادات">⚙</button></div></header>
+<section class="content"><div class="welcome" id="welcome"><div class="orb ai-orb" role="img" aria-label="روبوت Chat AI"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="aiShell" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0c9"/><stop offset=".48" stop-color="#a98aff"/><stop offset="1" stop-color="#5540a9"/></linearGradient><linearGradient id="aiFace" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#17112d"/><stop offset="1" stop-color="#080916"/></linearGradient></defs><path d="M60 8 66 20 79 15 78 29 92 34 83 45 91 57 77 60 74 75 60 68 46 75 43 60 29 57 37 45 28 34 42 29 41 15 54 20Z" fill="#e8c77e" stroke="#fff0c8" stroke-width="2"/><rect x="17" y="34" width="86" height="69" rx="27" fill="url(#aiShell)" stroke="#f6e5ff" stroke-width="2"/><rect x="25" y="42" width="70" height="53" rx="21" fill="url(#aiFace)" stroke="#8d6dff" stroke-width="2"/><path d="M39 65q8-13 16 0M65 65q8-13 16 0" fill="none" stroke="#b68cff" stroke-width="5" stroke-linecap="round"/><circle cx="15" cy="68" r="8" fill="#6f51c8" stroke="#e8c77e" stroke-width="2"/><circle cx="105" cy="68" r="8" fill="#6f51c8" stroke="#e8c77e" stroke-width="2"/></svg></div><h1>أهلاً بك في <span>مساحتك الذكية</span></h1><p>اسأل، اكتب، حلّل أو أنشئ. أدواتك الذكية كلها في مكان واحد.</p><div class="cards"><button class="card" data-prompt="اشرح لي موضوعاً صعباً بطريقة بسيطة مع أمثلة."><i>✦</i><b>اشرح لي فكرة</b><small>تبسيط المعلومات خطوة بخطوة</small></button><button class="card" data-prompt="ساعدني في كتابة نص احترافي ومنسق عن: "><i>✎</i><b>ساعدني في الكتابة</b><small>رسائل وأفكار وصياغة إبداعية</small></button><button class="card" data-prompt="ساعدني في كتابة كود برمجي واشرحه لي: "><i>⌘</i><b>البرمجة والتقنية</b><small>أكواد وحلول ومراجعة أخطاء</small></button><button class="card" data-prompt="ضع لي خطة عملية ومنظمة لتحقيق الهدف التالي: "><i>◈</i><b>خطط ونظّم أفكارك</b><small>حوّل أهدافك إلى خطوات واضحة</small></button><button class="card" data-prompt="لخّص لي الموضوع التالي في نقاط واضحة، ثم اذكر أهم النتائج: "><i>▤</i><b>تلخيص وتحليل</b><small>استخراج الأفكار المهمة</small></button><button class="card" data-prompt="علّمني هذا الموضوع تدريجياً مع أمثلة واختبار قصير: "><i>◎</i><b>تعلّم وتدرّب</b><small>شرح تدريجي وأسئلة للفهم</small></button></div><div class="template-label">قوالب سريعة للبدء</div><div class="template-strip"><button class="template-chip" data-prompt="اكتب لي رسالة رسمية ومهذبة بخصوص: ">✉ رسالة رسمية</button><button class="template-chip" data-prompt="أنشئ لي خطة دراسة لمدة أسبوع حول: ">▦ خطة دراسة</button><button class="template-chip" data-prompt="حسّن صياغة النص التالي مع الحفاظ على المعنى: ">✎ تحسين نص</button><button class="template-chip" data-prompt="اشرح لي هذا الكود واكتشف الأخطاء: ">⌘ مراجعة كود</button><button class="template-chip" data-prompt="قارن بين الخيارات التالية في جدول: ">⇄ مقارنة</button></div></div><div class="msgs hidden" id="msgs" aria-live="polite"></div>
 <div class="quota-card" id="imageCooldown" aria-live="polite"></div>
 <div class="composeWrap">
   <div class="compose" id="composeBox">
     <div class="filechips" id="filechips"></div>
-    <textarea id="prompt" rows="1" placeholder="اكتب رسالتك إلى Chat AI..." aria-label="اكتب رسالتك"></textarea>
+    <textarea id="prompt" rows="1" placeholder="اكتب سؤالك أو اشرح ما تحتاج إليه..." aria-label="اكتب رسالتك"></textarea>
     <div class="composer-bar">
       <div class="composer-right">
         <button class="round-tool plus-trigger" id="plusTrigger" aria-label="إضافة محتوى" aria-expanded="false">＋</button>
@@ -1118,7 +1118,7 @@ function formatMarkdown(source){
 function retryAssistant(i){let userIndex=i-1;while(userIndex>=0&&S.messages[userIndex].role!=='user')userIndex--;if(userIndex<0){toast('لا توجد رسالة سابقة لإعادة الرد');return}const original=String(S.messages[userIndex].content||''),promptText=original.split('\n📎 ')[0].trim();if(!promptText){toast('لا يمكن إعادة إرسال هذه الرسالة');return}const hadFiles=original.includes('\n📎 ');S.messages=S.messages.slice(0,userIndex);persist();draw();$('prompt').value=promptText;resize();if(hadFiles)toast('سيعاد إرسال النص فقط؛ أرفق الملفات السابقة مجددًا عند الحاجة');send(promptText)}
 function rateAssistantMessage(index,rating){const message=S.messages[index];if(!message||message.role!=='assistant')return;message.rating=Number(message.rating)===rating?0:rating;persist();draw();toast(message.rating===1?'شكراً، تم تسجيل تقييمك الإيجابي':message.rating===-1?'تم تسجيل ملاحظتك':'تم إلغاء التقييم')}
 function continueAssistant(index){const message=S.messages[index];if(!message||message.role!=='assistant'||S.busy)return;send('تابع إجابتك السابقة من آخر نقطة توقفت عندها. لا تكرر ما سبق، وأكمل التفاصيل أو الخطوات الناقصة بشكل مترابط.')}
-function draw(){let box=$('msgs');box.replaceChildren();$('welcome').classList.toggle('hidden',!!S.messages.length);box.classList.toggle('hidden',!S.messages.length);S.messages.forEach((m,i)=>{let a=document.createElement('article');a.className='msg '+(m.role==='user'?'user':'assistant');let av=document.createElement('div');av.className='ava';av.textContent=m.role==='user'?'M':'✦';let body=document.createElement('div');body.className='body';let who=document.createElement('div');who.className='who';who.textContent=m.role==='user'?'أنت':'Chat AI';let b=document.createElement('div');b.className='bubble';renderRich(b,m.content);body.append(who,b);(m.images||[]).forEach(im=>{let img=document.createElement('img');img.className='generated';img.alt='صورة من Chat AI — اضغط للعرض الكامل';img.src='data:'+(im.mimeType||'image/jpeg')+';base64,'+im.data;img.onclick=()=>openImageViewer(im);img.tabIndex=0;img.setAttribute('role','button');body.append(img)});let ac=document.createElement('div');ac.className='actions';const action=(label,fn)=>{let x=document.createElement('button');x.type='button';x.textContent=label;x.onclick=fn;ac.append(x)};action('نسخ',()=>copyText(m.content));action('مشاركة',async()=>{try{if(navigator.share)await navigator.share({title:m.role==='assistant'?'رد Chat AI':'رسالة من المستخدم',text:m.content});else{await copyText(m.content);toast('تم نسخ المحتوى لمشاركته')}}catch(e){if(e.name!=='AbortError')toast('تعذرت المشاركة')}});if(m.role==='assistant'){action('استمع',()=>speak(m.content));action('إيقاف القراءة',()=>{if('speechSynthesis'in window)speechSynthesis.cancel();try{if(window.AndroidBridge&&AndroidBridge.stopSpeech)AndroidBridge.stopSpeech()}catch(e){}toast('تم إيقاف القراءة')});action('إعادة الرد',()=>retryAssistant(i));action(m.rating===1?'مفيد ✓':'مفيد',()=>rateAssistantMessage(i,1));action(m.rating===-1?'غير مفيد ✓':'غير مفيد',()=>rateAssistantMessage(i,-1));action('متابعة الإجابة',()=>continueAssistant(i))}else action('تعديل الرسالة',()=>editMessage(i));action('حذف',async()=>{if(!(await appConfirm('سيتم حذف هذه الرسالة من المحادثة. هل تريد المتابعة؟','حذف الرسالة؟')))return;S.messages.splice(i,1);persist();draw();toast('تم حذف الرسالة')});body.append(ac);a.append(av,body);box.append(a)});if(S.busy){let t=document.createElement('div');t.className='msg';t.innerHTML='<div class="ava">✦</div><div class="body"><div class="who">Chat AI</div><div class="typing-label">الرجاء الانتظار</div><div class="typing-dots" aria-label="جارٍ تجهيز الرد"><i></i><i></i><i></i></div></div>';box.append(t)}requestAnimationFrame(()=>window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'}))}
+function draw(){let box=$('msgs');box.replaceChildren();$('welcome').classList.toggle('hidden',!!S.messages.length);box.classList.toggle('hidden',!S.messages.length);S.messages.forEach((m,i)=>{let a=document.createElement('article');a.className='msg '+(m.role==='user'?'user':'assistant');let av=document.createElement('div');av.className='ava';av.textContent=m.role==='user'?'M':'✦';let body=document.createElement('div');body.className='body';let who=document.createElement('div');who.className='who';who.textContent=m.role==='user'?'أنت':'Chat AI';let b=document.createElement('div');b.className='bubble';renderRich(b,m.content);body.append(who,b);(m.images||[]).forEach(im=>{let img=document.createElement('img');img.className='generated';img.alt='صورة من Chat AI — اضغط للعرض الكامل';img.src='data:'+(im.mimeType||'image/jpeg')+';base64,'+im.data;img.onclick=()=>openImageViewer(im);img.tabIndex=0;img.setAttribute('role','button');body.append(img)});let ac=document.createElement('div');ac.className='actions';const action=(label,fn)=>{let x=document.createElement('button');x.type='button';x.textContent=label;x.onclick=fn;ac.append(x)};action('نسخ',()=>copyText(m.content));action('مشاركة',async()=>{try{if(navigator.share)await navigator.share({title:m.role==='assistant'?'رد Chat AI':'رسالة من المستخدم',text:m.content});else{await copyText(m.content);toast('تم نسخ المحتوى لمشاركته')}}catch(e){if(e.name!=='AbortError')toast('تعذرت المشاركة')}});if(m.role==='assistant'){action('استمع للنص',()=>speak(m.content));action('إيقاف القراءة',()=>{if('speechSynthesis'in window)speechSynthesis.cancel();try{if(window.AndroidBridge&&AndroidBridge.stopSpeech)AndroidBridge.stopSpeech()}catch(e){}toast('تم إيقاف القراءة')});action('إعادة الرد',()=>retryAssistant(i));action(m.rating===1?'مفيد ✓':'مفيد',()=>rateAssistantMessage(i,1));action(m.rating===-1?'غير مفيد ✓':'غير مفيد',()=>rateAssistantMessage(i,-1));action('متابعة الإجابة',()=>continueAssistant(i))}else action('تعديل الرسالة',()=>editMessage(i));action('حذف',async()=>{if(!(await appConfirm('سيتم حذف هذه الرسالة من المحادثة. هل تريد المتابعة؟','حذف الرسالة؟')))return;S.messages.splice(i,1);persist();draw();toast('تم حذف الرسالة')});body.append(ac);a.append(av,body);box.append(a)});if(S.busy){let t=document.createElement('div');t.className='msg';t.innerHTML='<div class="ava">✦</div><div class="body"><div class="who">Chat AI</div><div class="typing-label">الرجاء الانتظار</div><div class="typing-dots" aria-label="جارٍ تجهيز الرد"><i></i><i></i><i></i></div></div>';box.append(t)}requestAnimationFrame(()=>window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'}))}
 function extract(d){if(typeof d==='string')return d;if(d&&typeof d==='object'){for(let k of ['reply','response','answer','message','text','output','content']){let v=d[k];if(typeof v==='string'&&v.trim())return v;if(v&&typeof v==='object'){let n=extract(v);if(n)return n}}if(d.choices?.[0])return d.choices[0].message?.content||d.choices[0].text||'';if(d.candidates?.[0])return(d.candidates[0].content?.parts||[]).map(x=>x.text||'').join('\n')}return''}
 async function toBase64(file){return new Promise((resolve,reject)=>{let r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]||'');r.onerror=reject;r.readAsDataURL(file)})}
 function showFiles(){let box=$('filechips');box.replaceChildren();S.files.forEach((f,i)=>{let b=document.createElement('button');b.className='filechip';b.textContent='× '+f.name;b.title='إزالة المرفق';b.onclick=()=>{S.files.splice(i,1);showFiles()};box.append(b)})}
@@ -1172,7 +1172,7 @@ async function callSendTurn(text){if(!callState.active||callState.busy)return;ca
 function toggleCallMic(){callState.micMuted=!callState.micMuted;$('callMic').classList.toggle('active',callState.micMuted);$('callMic').querySelector('span:last-child').textContent=callState.micMuted?'تشغيل المايك':'كتم المايك';if(callState.micMuted){if(window.AndroidBridge&&typeof AndroidBridge.stopListening==='function'){try{AndroidBridge.stopListening()}catch(e){}}if(callState.recognition){try{callState.recognition.onend=null;callState.recognition.stop()}catch(e){}callState.recognition=null}callStatus('الميكروفون مكتوم')}else{callStatus('متصل — تحدث الآن');callListen()}}
 function toggleCallSpeaker(){callState.speakerMuted=!callState.speakerMuted;$('callSpeaker').classList.toggle('active',callState.speakerMuted);$('callSpeaker').querySelector('span:last-child').textContent=callState.speakerMuted?'تشغيل الصوت':'كتم الصوت';if(callState.speakerMuted){if('speechSynthesis'in window)speechSynthesis.cancel();try{if(window.AndroidBridge&&AndroidBridge.stopSpeech)AndroidBridge.stopSpeech()}catch(e){}}callStatus(callState.speakerMuted?'صوت Chat AI مكتوم':'متصل — تحدث الآن')}
 function closeSide(){$('side').classList.remove('open');$('shade').classList.remove('show');$('shade').style.display='none'}
-$('voiceCallBtn').onclick=startCall;$('callEnd').onclick=endCall;$('callMinimize').onclick=endCall;$('callMic').onclick=toggleCallMic;$('callSpeaker').onclick=toggleCallSpeaker;$('callOptions').onclick=()=>{$('callTranscriptToggle').checked=callState.writeTranscript;$('callOptionsSheet').classList.add('open')};$('callTranscriptToggle').onchange=e=>{callState.writeTranscript=e.target.checked};$('callOptionsClose').onclick=()=>$('callOptionsSheet').classList.remove('open');$('callOptionsSheet').onclick=e=>{if(e.target===$('callOptionsSheet'))$('callOptionsSheet').classList.remove('open')};$('new').onclick=fresh;$('fresh').onclick=fresh;$('send').onclick=()=>{if($('prompt').value.trim()||S.files.length)send();else startCall()};$('prompt').oninput=()=>{resize();updatePrimaryAction()};$('prompt').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};$('mic').onclick=mic;$('attach').onclick=()=>$('fileInput').click();$('imageMode').onclick=()=>{S.imageMode=!S.imageMode;$('imageMode').classList.toggle('modeOn',S.imageMode);$('prompt').placeholder=S.imageMode?'اكتب وصف الصورة التي تريد إنشاءها أو تعديلها...':'اكتب رسالتك إلى Chat AI...';toast(S.imageMode?'وضع إنشاء الصور مفعّل':'تم إيقاف وضع الصور')};function handleSelectedFiles(input){let list=Array.from(input.files||[]);for(let f of list){if(S.files.reduce((n,x)=>n+x.size,0)+f.size>14*1024*1024){toast('إجمالي المرفقات تجاوز 14 ميجابايت.');continue}if(S.files.length>=5){toast('الحد الأقصى 5 ملفات في الطلب الواحد');break}if(!f.type||(!f.type.startsWith('image/')&&!f.type.startsWith('video/')&&!f.type.startsWith('audio/')&&f.type!=='application/pdf'&&!/\.(txt|md|csv|json|html|css|js)$/i.test(f.name))){toast('نوع الملف غير مدعوم: '+f.name);continue}S.files.push(f)}showFiles();input.value='';if(S.files.length){toast('تم إرفاق '+S.files.length+' ملف');updatePrimaryAction()}}
+$('voiceCallBtn').onclick=startCall;$('callEnd').onclick=endCall;$('callMinimize').onclick=endCall;$('callMic').onclick=toggleCallMic;$('callSpeaker').onclick=toggleCallSpeaker;$('callOptions').onclick=()=>{$('callTranscriptToggle').checked=callState.writeTranscript;$('callOptionsSheet').classList.add('open')};$('callTranscriptToggle').onchange=e=>{callState.writeTranscript=e.target.checked};$('callOptionsClose').onclick=()=>$('callOptionsSheet').classList.remove('open');$('callOptionsSheet').onclick=e=>{if(e.target===$('callOptionsSheet'))$('callOptionsSheet').classList.remove('open')};$('new').onclick=fresh;$('fresh').onclick=fresh;$('send').onclick=()=>{if($('prompt').value.trim()||S.files.length)send();else startCall()};$('prompt').oninput=()=>{resize();updatePrimaryAction()};$('prompt').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};$('mic').onclick=mic;$('attach').onclick=()=>$('fileInput').click();$('imageMode').onclick=()=>{S.imageMode=!S.imageMode;$('imageMode').classList.toggle('modeOn',S.imageMode);$('prompt').placeholder=S.imageMode?'اكتب وصف الصورة التي تريد إنشاءها أو تعديلها...':'اكتب سؤالك أو اشرح ما تحتاج إليه...';toast(S.imageMode?'وضع إنشاء الصور مفعّل':'تم إيقاف وضع الصور')};function handleSelectedFiles(input){let list=Array.from(input.files||[]);for(let f of list){if(S.files.reduce((n,x)=>n+x.size,0)+f.size>14*1024*1024){toast('إجمالي المرفقات تجاوز 14 ميجابايت.');continue}if(S.files.length>=5){toast('الحد الأقصى 5 ملفات في الطلب الواحد');break}if(!f.type||(!f.type.startsWith('image/')&&!f.type.startsWith('video/')&&!f.type.startsWith('audio/')&&f.type!=='application/pdf'&&!/\.(txt|md|csv|json|html|css|js)$/i.test(f.name))){toast('نوع الملف غير مدعوم: '+f.name);continue}S.files.push(f)}showFiles();input.value='';if(S.files.length){toast('تم إرفاق '+S.files.length+' ملف');updatePrimaryAction()}}
 $('fileInput').onchange=e=>handleSelectedFiles(e.target);$('cameraInput').onchange=e=>handleSelectedFiles(e.target);$('photosInput').onchange=e=>handleSelectedFiles(e.target);document.querySelectorAll('[data-prompt]').forEach(b=>b.onclick=()=>{$('prompt').value=b.dataset.prompt;resize();$('prompt').focus();closeSide()});$('clearPrompt').onclick=()=>{$('prompt').value='';resize();$('prompt').focus()};$('settings').onclick=()=>$('modal').classList.add('open');$('supportOpen').onclick=()=>{$('settings').click();document.querySelector('[data-settings-tab="support"]').click()};$('supportSend').onclick=sendSupportMessage;$('supportInput').onkeydown=e=>{if(e.key==='Enter')sendSupportMessage()};document.querySelectorAll('[data-help]').forEach(b=>b.onclick=()=>sendSupportMessage(b.dataset.help));
 $('savedAccountPrimary').onclick=()=>{const first=getSavedAccounts()[0];if(first)openSavedAccount(first)};
 $('toggleSavedAccounts').onclick=()=>{$('savedAccountList').classList.toggle('open');$('toggleSavedAccounts').innerHTML=$('savedAccountList').classList.contains('open')?'إخفاء الحسابات ⌃':'عرض الحسابات ⌄'};
@@ -1459,3 +1459,291 @@ body{background:radial-gradient(ellipse at 50% -20%,#28154b 0,transparent 42%),#
  .settings-profile-glow{border-radius:22px}
 }
 </style>
+
+<style id="chat-ai-54-total-redesign">
+:root{
+ --bg:#080812;--p:#111221;--p2:#1a1b2e;--line:#2b2b43;--txt:#f7f4ff;--muted:#a09bb6;
+ --v:#a78bfa;--gold:#e8c98c;--cyan:#82dce8;--green:#70d7b3;
+ --surface:rgba(18,19,34,.92);--surface2:rgba(27,27,47,.84);--shadow:0 22px 70px rgba(0,0,0,.34);
+}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 52% -12%,#292044 0,transparent 38%),radial-gradient(ellipse at 100% 75%,#17152d 0,transparent 34%),var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;letter-spacing:0}
+button,input,select,textarea{font-family:inherit}
+button{transition:background .18s,border-color .18s,color .18s,transform .18s,box-shadow .18s}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.app{max-width:1680px;min-height:100dvh}
+.side{width:292px;padding:23px 17px 18px;gap:18px;background:linear-gradient(180deg,rgba(18,17,31,.98),rgba(10,11,20,.98));border-left:1px solid #ffffff12;box-shadow:18px 0 70px #0002}
+.brand{gap:13px;padding:5px 5px 15px}
+.mark{width:48px;height:48px;border-radius:17px;background:linear-gradient(145deg,#f3dba8 0%,#b49aff 53%,#6352bf 100%);box-shadow:0 9px 28px #9279ea45;color:#191528;font-size:26px}
+.brand b{font-size:21px;letter-spacing:-.4px}
+.brand small{font-size:11px;color:#a9a2bf;margin-top:3px}
+.new{min-height:49px;border-radius:15px;background:linear-gradient(115deg,#ad96ff,#8068df 62%,#6955bd);box-shadow:0 10px 27px #8668e438;color:#fff;font-size:13px}
+.new:hover{transform:translateY(-1px);box-shadow:0 14px 32px #8668e44f}
+.side>.label{font-size:11px;letter-spacing:.2px;padding:0 8px;color:#b4abc9}
+.project-search{min-height:43px;border-radius:13px;background:#171729;border-color:#ffffff12;color:#f6f1ff}
+.project-search::placeholder{color:#77758d}
+.history{padding:2px 1px}
+.history button{min-height:43px;margin:2px 0;padding:10px 12px;border-radius:12px;color:#d5d0e2;font-size:12px}
+.history button:hover,.history button.active{background:linear-gradient(100deg,#a78bfa1c,#e8c98c0a);color:#fff;border:1px solid #a78bfa22}
+.profile{border-top:1px solid #ffffff12;padding:16px 9px 4px;color:#e7d9ff;font-weight:700}
+.profile small{color:#8f89a6;font-weight:400;font-size:10px}
+.main{background:linear-gradient(180deg,#0a0b14d9,transparent 32%);min-height:100dvh}
+.top{height:72px;padding:0 clamp(14px,3vw,35px);border-bottom:1px solid #ffffff0d;background:rgba(9,10,19,.78);box-shadow:0 7px 28px #0002}
+.topL,.topR{gap:11px}
+.top .pill{border:1px solid #ffffff16;background:linear-gradient(110deg,#18172a,#121321);border-radius:30px;padding:10px 15px;color:#eee8ff;font-weight:750;font-size:12px;box-shadow:inset 0 1px 0 #ffffff09}
+.dot{background:#72dcb8;box-shadow:0 0 10px #72dcb899}
+.icon{width:41px;height:41px;border:1px solid transparent;border-radius:14px;font-size:19px;color:#bcb5d0}
+.icon:hover{background:#ffffff0c;border-color:#ffffff14;color:#fff}
+.content{width:min(970px,100%);padding:25px clamp(15px,3.3vw,38px) 9px}
+.welcome{padding:35px 0 12px;margin:auto auto 26px}
+.orb{width:88px;height:88px;border-radius:29px;margin-bottom:24px}
+.welcome h1{font-size:clamp(27px,4.1vw,41px);font-weight:850;letter-spacing:-1.1px;margin-bottom:12px}
+.welcome h1 span{background:linear-gradient(100deg,#f1d69c 4%,#d3c2ff 48%,#9b83ff 92%);background-clip:text}
+.welcome p{max-width:510px;margin:0 auto;color:#aaa5bd;font-size:13px;line-height:2}
+.cards{max-width:810px;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:28px auto 0}
+.card{position:relative;overflow:hidden;min-height:112px;padding:17px 16px;border-radius:19px;border:1px solid #ffffff12;background:linear-gradient(145deg,rgba(31,30,51,.92),rgba(17,18,32,.95));box-shadow:0 10px 28px #0002}
+.card:after{content:"";position:absolute;inset:auto -30px -55px auto;width:105px;height:105px;border-radius:50%;background:#9a7df51a;filter:blur(5px);pointer-events:none}
+.card:hover{border-color:#aa92fa80;transform:translateY(-3px);box-shadow:0 15px 32px #0004}
+.card i{display:grid;place-items:center;width:31px;height:31px;border-radius:11px;margin:0 0 10px;background:#a58af91c;color:#e7cd98;font-size:16px}
+.card b{font-size:12px;color:#f7f2ff;font-weight:800}
+.card small{font-size:10px;line-height:1.6;color:#a49db8;margin-top:5px}
+.template-label{margin:23px auto 10px;max-width:810px;color:#b9b1cc;font-size:11px}
+.template-chip{border-radius:30px;padding:10px 14px;background:#171729;border-color:#ffffff12;color:#dcd6eb}
+.template-chip:hover{background:#28233e;border-color:#9f89ec80;color:#fff}
+.msgs{gap:29px;padding:15px 0 26px}
+.msg{gap:12px;align-items:flex-start;max-width:100%}
+.ava{width:37px;height:37px;border-radius:14px;background:linear-gradient(145deg,#4a3c6e,#28223f);border:1px solid #bda9ff29;color:#f0d49a;font-size:14px;box-shadow:0 6px 18px #0002}
+.msg.user .ava{background:linear-gradient(145deg,#35324f,#202137);color:#d9cbff}
+.body{max-width:calc(100% - 49px);min-width:0}
+.who{font-size:11px;font-weight:750;color:#b8afd0;margin:2px 0 8px}
+.bubble{font-size:var(--chat-font,15px);line-height:2;color:#eeeaf6}
+.msg.user .bubble{background:linear-gradient(145deg,#25233b,#1b1b2e);border:1px solid #9c86f22b;border-radius:19px 7px 19px 19px;padding:12px 16px;color:#f7f3ff}
+.actions{border-top:1px solid #ffffff0b;padding-top:8px;margin-top:10px;gap:6px}
+.msg .actions button{min-height:34px;padding:6px 10px;border-radius:10px;border:1px solid #ffffff0e;background:#111321;color:#aaa4bc;font-size:10px}
+.msg .actions button:hover{background:#292540;border-color:#a78bfa66;color:#fff}
+.composeWrap{padding:13px 0 max(18px,env(safe-area-inset-bottom));background:linear-gradient(0deg,#080812 76%,transparent);z-index:8}
+.compose{padding:12px 13px 11px;border-radius:25px;border:1px solid #a78bfa40;background:linear-gradient(145deg,rgba(28,27,47,.98),rgba(16,18,31,.98));box-shadow:0 18px 48px #0005,inset 0 1px 0 #ffffff0b}
+.compose:focus-within{border-color:#b39cff;box-shadow:0 0 0 3px #a78bfa16,0 18px 48px #0005}
+.compose textarea{min-height:49px;max-height:190px;padding:10px 11px;color:#fff;font-size:14px;line-height:1.8}
+.compose textarea::placeholder{color:#918ba4}
+.composer-bar{align-items:center;margin-top:5px}
+.composer-right,.composer-left{gap:7px}
+.round-tool{width:40px;height:40px;border-radius:13px;border:1px solid #ffffff0b;background:#ffffff06;color:#b7b0c9}
+.round-tool:hover{background:#a78bfa1a;border-color:#a78bfa50;color:#fff}
+.primary-action{width:45px;height:45px;border-radius:15px;background:linear-gradient(145deg,#f0d49a,#a88afa 78%);color:#1c172b;box-shadow:0 7px 19px #9d81ec3c}
+.primary-action:hover{transform:translateY(-2px);box-shadow:0 10px 24px #9d81ec50}
+.plus-menu,.component-menu{border:1px solid #4a4267;border-radius:18px;background:#171729;box-shadow:var(--shadow);padding:8px}
+.plus-menu button,.component-menu button{border-radius:12px;padding:11px 12px;color:#f3efff}
+.plus-menu button:hover,.component-menu button:hover{background:#a78bfa18}
+.menu-icon{background:#a78bfa1b;color:#dfcfff;border-radius:10px}
+.filechip{border-radius:30px;padding:7px 11px}
+.hint,.foot{color:#77738c}
+.toast{background:#211e34;border-color:#a78bfa55;border-radius:13px;box-shadow:var(--shadow);color:#fff}
+.modal{backdrop-filter:blur(12px);background:#03030ab8;padding:18px;align-items:center;justify-content:center}
+.modal .box{width:min(460px,100%);max-height:min(86dvh,760px);overflow:auto;border:1px solid #5a4c7a;border-radius:24px;background:linear-gradient(145deg,#201b32,#111321);box-shadow:0 24px 90px #0009;padding:24px}
+.modal .box p{color:#b6afc7}
+.modal .box button{border-radius:12px;font-weight:750}
+.settings-shell{border-inline-start:1px solid #ffffff12}
+.settings-page{line-height:1.75}
+.setting-field,.setting-switch,.permission-row{border-radius:14px}
+.call-screen{background:radial-gradient(ellipse at 50% 20%,#352653 0,#151426 43%,#070810 100%)}
+.call-logo{border-radius:38px}
+.call-control .control-icon{border-radius:20px}
+.call-options-card{border-color:#61527c;background:linear-gradient(145deg,#221c35,#111321)}
+.image-viewer{background:#05050b}
+.light-theme{
+ --bg:#f5f2fa;--p:#fff;--p2:#eee9f6;--line:#ded6e9;--txt:#272137;--muted:#6c657d;
+ --surface:rgba(255,255,255,.94);--surface2:rgba(245,241,250,.96);--shadow:0 18px 55px rgba(43,30,66,.13);
+ color-scheme:light;
+}
+.light-theme body{background:radial-gradient(ellipse at 52% -12%,#e8defa 0,transparent 39%),#f5f2fa;color:#272137}
+.light-theme .side{background:linear-gradient(180deg,#fff,#f0ebf7);border-left-color:#e5ddec}
+.light-theme .brand small,.light-theme .side>.label{color:#766b88}
+.light-theme .profile{border-top-color:#e5ddec;color:#514064}
+.light-theme .profile small{color:#827991}
+.light-theme .project-search{background:#fff;color:#302640;border-color:#e4dceb}
+.light-theme .history button{color:#554b67}
+.light-theme .history button:hover,.light-theme .history button.active{background:#eee8f8;color:#352343}
+.light-theme .top{background:#faf8fdea;border-bottom-color:#e9e1f0}
+.light-theme .top .pill{background:#fff;color:#403450;border-color:#e8dfef}
+.light-theme .icon{color:#685c79}
+.light-theme .card{background:linear-gradient(145deg,#fff,#f2edf9);border-color:#e5dcef;box-shadow:0 8px 25px #38254c0b}
+.light-theme .card b{color:#352b45}
+.light-theme .card small{color:#776d86}
+.light-theme .welcome p,.light-theme .template-label{color:#746b83}
+.light-theme .template-chip{background:#fff;border-color:#e2d9ec;color:#504461}
+.light-theme .bubble{color:#302941}
+.light-theme .who{color:#756987}
+.light-theme .msg.user .bubble{background:#eee9fa;border-color:#ded1f2;color:#30253e}
+.light-theme .msg .actions button{background:#fff;border-color:#e4ddec;color:#766b83}
+.light-theme .composeWrap{background:linear-gradient(0deg,#f5f2fa 76%,transparent)}
+.light-theme .compose{background:linear-gradient(145deg,#fff,#f6f2fb);border-color:#d8c9eb;box-shadow:0 15px 42px #38254c14}
+.light-theme .compose textarea{color:#30263e}
+.light-theme .compose textarea::placeholder{color:#8a8197}
+.light-theme .round-tool{background:#f2edf8;border-color:#e7deef;color:#6f6080}
+.light-theme .round-tool:hover{background:#e7ddf6;color:#4b3568}
+.light-theme .plus-menu,.light-theme .component-menu{background:#fff;border-color:#e0d6ed}
+.light-theme .plus-menu button,.light-theme .component-menu button{color:#352a45}
+.light-theme .modal{background:#21182a66}
+.light-theme .modal .box{background:linear-gradient(145deg,#fff,#f4eff9);border-color:#ded2ea}
+.light-theme .modal .box p{color:#736982}
+.light-theme .toast{background:#fff;color:#342642;border-color:#ded3ec}
+@media(max-width:900px){.side{width:280px}.content{width:100%}}
+@media(max-width:760px){
+ .side{width:min(310px,88vw);padding:19px 15px}
+ .top{height:64px;padding:0 13px}
+ .top .pill{font-size:11px;padding:9px 12px}
+ .content{padding:15px 14px 7px}
+ .welcome{padding-top:20px}
+ .orb{width:76px;height:76px;border-radius:25px}
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:22px}
+ .card{min-height:105px;padding:13px;border-radius:16px}
+ .card i{width:29px;height:29px;margin-bottom:8px}
+ .msg{gap:9px}
+ .ava{width:33px;height:33px;border-radius:12px}
+ .body{max-width:calc(100% - 42px)}
+ .msgs{gap:24px}
+ .compose{border-radius:21px;padding:10px}
+ .compose textarea{min-height:45px;padding:8px}
+ .round-tool{width:38px;height:38px}
+ .primary-action{width:43px;height:43px}
+ .modal{padding:12px}
+ .modal .box{max-height:90dvh;padding:19px}
+}
+@media(max-width:380px){
+ .content{padding-inline:11px}
+ .cards{gap:7px}
+ .card{padding:11px;min-height:100px}
+ .card small{font-size:9px}
+ .composer-right,.composer-left{gap:4px}
+ .round-tool{width:35px;height:35px}
+ .primary-action{width:40px;height:40px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.speech-dock{display:none;position:sticky;bottom:calc(100px + env(safe-area-inset-bottom));z-index:7;margin:0 0 12px;padding:13px 15px;border:1px solid #a88df25c;border-radius:18px;background:linear-gradient(120deg,rgba(35,29,57,.98),rgba(17,19,33,.98));box-shadow:0 14px 38px #0005;backdrop-filter:blur(18px)}
+.speech-dock.open{display:block;animation:up .2s ease}
+.speech-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.speech-title{font-size:12px;font-weight:800;color:#f3eaff}
+.speech-state{font-size:10px;color:#b8afd0;margin-top:3px}
+.speech-controls{display:flex;align-items:center;gap:7px}
+.speech-controls button{min-width:37px;height:37px;border:1px solid #ffffff16;border-radius:11px;background:#ffffff0b;color:#eee7ff;font-size:13px}
+.speech-controls button.primary{background:linear-gradient(145deg,#ecd49e,#a88afa);color:#20172d;border:0;font-weight:900}
+.speech-controls button:disabled{opacity:.35;cursor:not-allowed}
+.speech-meta{display:flex;align-items:center;gap:8px;margin-top:11px}
+.speech-progress{height:5px;flex:1;border-radius:10px;background:#ffffff18;overflow:hidden}
+.speech-progress>i{display:block;width:0;height:100%;border-radius:10px;background:linear-gradient(90deg,#e9ca8d,#a58afa);transition:width .2s}
+.speech-count{font-size:10px;color:#c7bfd8;white-space:nowrap;direction:ltr}
+.speech-options{display:flex;gap:8px;align-items:center;margin-top:9px}
+.speech-options label{display:flex;align-items:center;gap:6px;color:#bcb3cf;font-size:10px}
+.speech-options select{max-width:130px;padding:6px 8px;border-radius:9px;border:1px solid #ffffff1a;background:#111321;color:#f2eaff;font-size:10px}
+.light-theme .speech-dock{background:linear-gradient(120deg,#fff,#f0eafa);border-color:#d7c7eb;box-shadow:0 12px 32px #3c2a4a18}
+.light-theme .speech-title{color:#332544}.light-theme .speech-state,.light-theme .speech-options label,.light-theme .speech-count{color:#756983}
+.light-theme .speech-controls button{background:#f0eaf7;color:#5c4a70;border-color:#e1d5ec}
+.light-theme .speech-controls button.primary{background:linear-gradient(145deg,#e8c986,#a88afa);color:#241a34}
+.light-theme .speech-options select{background:#fff;color:#38294b;border-color:#e1d5ec}
+@media(max-width:430px){.speech-dock{padding:11px 12px;bottom:calc(96px + env(safe-area-inset-bottom))}.speech-options{justify-content:space-between}.speech-options select{max-width:118px}}
+</style>
+<script id="chat-ai-54-speech-engine">
+(()=>{
+ const $=id=>document.getElementById(id);
+ const host=$('composeBox')?.parentElement;
+ if(!host||$('speechDock'))return;
+ const dock=document.createElement('section');
+ dock.id='speechDock';dock.className='speech-dock';dock.setAttribute('aria-live','polite');
+ dock.innerHTML='<div class="speech-head"><div><div class="speech-title">الاستماع إلى النص</div><div class="speech-state" id="speechState">جاهز للتشغيل</div></div><div class="speech-controls"><button type="button" id="speechPause" class="primary" aria-label="إيقاف مؤقت أو متابعة">Ⅱ</button><button type="button" id="speechStop" aria-label="إيقاف القراءة">■</button></div></div><div class="speech-meta"><div class="speech-progress"><i id="speechProgress"></i></div><span class="speech-count" id="speechCount">0 / 0</span></div><div class="speech-options"><label>السرعة <select id="speechSpeed"><option value="0.8">هادئة</option><option value="0.95">طبيعية</option><option value="1.1">سريعة</option><option value="1.25">سريعة جداً</option></select></label><label id="speechVoiceWrap">الصوت <select id="speechVoice"><option value="">تلقائي</option></select></label></div>';
+ host.parentElement.insertBefore(dock,host);
+ const state={chunks:[],index:0,utterance:null,paused:false,active:false,native:false,totalChars:0,voices:[],text:''};
+ const speed=$('speechSpeed'),voice=$('speechVoice'),pause=$('speechPause');
+ const nativeBridge=()=>window.AndroidBridge&&typeof window.AndroidBridge.speakText==='function';
+ function getRate(){return Number(speed.value||localStorage.getItem('chat_ai_speech_rate')||$('speechRate')?.value||'.95')}
+ function setStatus(t){$('speechState').textContent=t}
+ function setProgress(p,count){$('speechProgress').style.width=Math.max(0,Math.min(100,p))+'%';$('speechCount').textContent=count||Math.round(p)+'%'}
+ function plainText(raw){
+  return String(raw||'').replace(/\x60{3}[\s\S]*?\x60{3}/g,m=>m.replace(/\x60{3}[^\n]*\n?/g,'').replace(/\x60{3}/g,' ')).replace(/!\[([^\]]*)\]\([^)]+\)/g,'$1').replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/<[^>]*>/g,' ').replace(/^\s{0,3}#{1,6}\s*/gm,'').replace(/^\s*[-*+]\s+/gm,'').replace(/^\s*\d+[.)]\s+/gm,'').replace(/[*_~\x60]/g,'').replace(/\|/g,' ').replace(/-{3,}/g,' ').replace(/\s+/g,' ').trim();
+ }
+ function splitText(text){
+  const parts=text.match(/[^.!؟?؛\n]+[.!؟?؛\n]*/g)||[text],out=[];
+  for(const part of parts){
+   let p=part.trim();while(p.length>260){let cut=p.lastIndexOf(' ',260);if(cut<100)cut=260;out.push(p.slice(0,cut).trim());p=p.slice(cut).trim()}if(p)out.push(p);
+  }
+  return out.length?out:[text];
+ }
+ function voicesReady(){
+  if(!('speechSynthesis'in window))return;
+  state.voices=speechSynthesis.getVoices()||[];
+  const arabic=state.voices.filter(v=>(v.lang||'').toLowerCase().startsWith('ar'));
+  const keep=voice.value;voice.replaceChildren(new Option('تلقائي',''));
+  arabic.forEach(v=>voice.add(new Option(v.name+' · '+v.lang,String(state.voices.indexOf(v)))));
+  $('speechVoiceWrap').style.display=arabic.length?'flex':'none';
+  if(keep&&[...voice.options].some(o=>o.value===keep))voice.value=keep;
+ }
+ function stopReading(silent=false){
+  if('speechSynthesis'in window){try{speechSynthesis.cancel()}catch(e){}}
+  if(nativeBridge()&&typeof AndroidBridge.stopSpeech==='function'){try{AndroidBridge.stopSpeech()}catch(e){}}
+  state.active=false;state.paused=false;state.native=false;state.utterance=null;state.chunks=[];state.index=0;
+  dock.classList.remove('open');pause.textContent='Ⅱ';pause.disabled=false;setProgress(0,'0 / 0');
+  if(!silent)setStatus('تم إيقاف القراءة');
+ }
+ function finish(){
+  state.active=false;state.paused=false;state.utterance=null;pause.textContent='▶';pause.disabled=true;setProgress(100,'اكتمل');
+  setStatus('اكتمل الاستماع إلى النص');
+ }
+ function updateProgress(charIndex=0){
+  const done=state.chunks.slice(0,state.index).reduce((n,s)=>n+s.length,0);
+  const current=state.chunks[state.index]||'';
+  const total=state.totalChars||1;
+  const amount=Math.min(total,done+Math.min(current.length,charIndex));
+  setProgress(amount/total*100,Math.min(state.index+1,state.chunks.length)+' / '+state.chunks.length);
+ }
+ function playChunk(){
+  if(!state.active||state.index>=state.chunks.length){finish();return}
+  const u=new SpeechSynthesisUtterance(state.chunks[state.index]);
+  state.utterance=u;u.lang='ar-SA';u.rate=getRate();
+  const chosen=voice.value;
+  if(chosen!==''&&state.voices[Number(chosen)])u.voice=state.voices[Number(chosen)];
+  else{const sa=state.voices.find(v=>(v.lang||'').toLowerCase()==='ar-sa');const ar=sa||state.voices.find(v=>(v.lang||'').toLowerCase().startsWith('ar'));if(ar)u.voice=ar}
+  u.onstart=()=>{if(state.active)setStatus('جارٍ قراءة النص بصوت عربي')};
+  u.onboundary=e=>{if(state.active)updateProgress(e.charIndex||0)};
+  u.onend=()=>{if(!state.active)return;state.index++;updateProgress(0);playChunk()};
+  u.onerror=e=>{
+   if(!state.active||e.error==='canceled'||e.error==='interrupted')return;
+   if(nativeBridge()){let ok=false;try{ok=AndroidBridge.speakText(state.chunks.slice(state.index).join(' '))===true}catch(err){}if(ok){state.native=true;pause.disabled=true;setStatus('يقرأ النص بصوت الجهاز — الإيقاف متاح');setProgress(0,'جارٍ التشغيل');return}}
+   setStatus('تعذّر تشغيل هذا الجزء من النص');state.active=false;pause.textContent='▶';pause.disabled=true;
+  };
+  try{speechSynthesis.speak(u)}catch(e){setStatus('تعذّر تشغيل القراءة الصوتية');state.active=false;pause.disabled=true}
+ }
+ function readText(raw){
+  stopReading(true);
+  const text=plainText(raw);
+  if(!text){if(window.toast)toast('لا يوجد نص قابل للاستماع إليه');return}
+  state.text=text;state.chunks=splitText(text);state.index=0;state.totalChars=state.chunks.reduce((n,s)=>n+s.length,0);state.active=true;state.paused=false;state.native=false;
+  dock.classList.add('open');pause.disabled=false;pause.textContent='Ⅱ';setProgress(0,'0 / '+state.chunks.length);
+  if('speechSynthesis'in window&&typeof SpeechSynthesisUtterance!=='undefined'){
+   voicesReady();
+   try{speechSynthesis.cancel();playChunk();return}catch(e){}
+  }
+  if(nativeBridge()){
+   let ok=false;try{ok=AndroidBridge.speakText(text)===true}catch(e){}
+   if(ok){state.native=true;pause.disabled=true;setStatus('يقرأ النص عبر صوت الجهاز — الإيقاف متاح');setProgress(0,'جارٍ التشغيل');return}
+  }
+  state.active=false;dock.classList.remove('open');if(window.toast)toast('القراءة الصوتية غير متاحة على هذا الجهاز. فعّل محرك تحويل النص إلى كلام من إعدادات Android.');
+ }
+ window.speak=readText;
+ window.stopChatAIReading=()=>stopReading(false);
+ pause.addEventListener('click',()=>{
+  if(state.native||pause.disabled)return;
+  if(state.paused){speechSynthesis.resume();state.paused=false;pause.textContent='Ⅱ';setStatus('جارٍ استكمال القراءة')}
+  else{speechSynthesis.pause();state.paused=true;pause.textContent='▶';setStatus('القراءة متوقفة مؤقتاً')}
+ });
+ $('speechStop').addEventListener('click',()=>stopReading(false));
+ speed.value=String(localStorage.getItem('chat_ai_speech_rate')||$('speechRate')?.value||'.95');
+ speed.addEventListener('change',()=>{
+  localStorage.setItem('chat_ai_speech_rate',speed.value);if($('speechRate'))$('speechRate').value=speed.value;
+  if(state.active&&!state.native){const remain=state.chunks.slice(state.index).join(' ');readText(remain);setStatus('تم تطبيق سرعة القراءة الجديدة')}
+ });
+ voice.addEventListener('change',()=>{if(state.active&&!state.native){const remain=state.chunks.slice(state.index).join(' ');readText(remain)}});
+ if('speechSynthesis'in window){voicesReady();speechSynthesis.addEventListener?.('voiceschanged',voicesReady)}
+ $('speechRate')?.addEventListener('change',()=>{speed.value=$('speechRate').value;localStorage.setItem('chat_ai_speech_rate',speed.value)});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.active&&!state.paused&&!state.native){try{speechSynthesis.pause();state.paused=true;pause.textContent='▶';setStatus('متوقف مؤقتاً حتى تعود إلى التطبيق')}catch(e){}}});
+})();
+</script>
