@@ -83,3 +83,5 @@ jobs:
 # Rebuild for Chat AI 5.1 settings overview refresh
 
 # Rebuild after maintenance notice JavaScript placement fix.
+
+# Rebuild after escaping preview template closing script tag.
