@@ -1,3 +1,4 @@
-Chat AI Android v5.3.0 (versionCode 8)
-Feature update: AI response style and custom instructions, local memory controls, project-specific instructions passed to the AI, response ratings and continuation, richer Markdown tables/lists/links, improved settings navigation, existing Firebase and Cloudflare integrations preserved.
+Chat AI Android v5.4.0 (versionCode 9)
+Feature update: Complete visual redesign with refined Arabic RTL layout, spacing, cards, navigation, controls and dialogs; new Arabic text-to-speech player with pause/resume, stop, voice selection and playback speed; existing conversations, projects, Firebase login/sync, media, code preview and voice-call integrations preserved.
+Package: com.mohsen.chatai
 Branch: feature/chat-ai-complete-chatgpt-spec-dec2026
