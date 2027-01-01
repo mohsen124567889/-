@@ -1556,7 +1556,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  --surface:rgba(255,255,255,.94);--surface2:rgba(245,241,250,.96);--shadow:0 18px 55px rgba(43,30,66,.13);
  color-scheme:light;
 }
-.light-theme body{background:radial-gradient(ellipse at 52% -12%,#e8defa 0,transparent 39%),#f5f2fa;color:#272137}
+body.light-theme{background:radial-gradient(ellipse at 52% -12%,#e8defa 0,transparent 39%),#f5f2fa;color:#272137}
 .light-theme .side{background:linear-gradient(180deg,#fff,#f0ebf7);border-left-color:#e5ddec}
 .light-theme .brand small,.light-theme .side>.label{color:#766b88}
 .light-theme .profile{border-top-color:#e5ddec;color:#514064}
@@ -1650,7 +1650,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  if(!host||document.getElementById('speechDock'))return;
  const dock=document.createElement('section');
  dock.id='speechDock';dock.className='speech-dock';dock.setAttribute('aria-live','polite');
- dock.innerHTML='<div class="speech-head"><div><div class="speech-title">الاستماع إلى النص</div><div class="speech-state" id="speechState">جاهز للتشغيل</div></div><div class="speech-controls"><button type="button" id="speechPause" class="primary" aria-label="إيقاف مؤقت أو متابعة">Ⅱ</button><button type="button" id="speechStop" aria-label="إيقاف القراءة">■</button></div></div><div class="speech-meta"><div class="speech-progress"><i id="speechProgress"></i></div><span class="speech-count" id="speechCount">0 / 0</span></div><div class="speech-options"><label>السرعة <select id="speechSpeed"><option value="0.8">هادئة</option><option value="0.95">طبيعية</option><option value="1.1">سريعة</option><option value="1.25">سريعة جداً</option></select></label><label id="speechVoiceWrap">الصوت <select id="speechVoice"><option value="">تلقائي</option></select></label></div>';
+ dock.innerHTML='<div class="speech-head"><div><div class="speech-title">الاستماع إلى النص</div><div class="speech-state" id="speechState">جاهز للتشغيل</div></div><div class="speech-controls"><button type="button" id="speechPause" class="primary" aria-label="إيقاف مؤقت أو متابعة">Ⅱ</button><button type="button" id="speechStop" aria-label="إيقاف القراءة">■</button></div></div><div class="speech-meta"><div class="speech-progress"><i id="speechProgress"></i></div><span class="speech-count" id="speechCount">0 / 0</span></div><div class="speech-options"><label>السرعة <select id="speechSpeed"><option value="0.8">هادئة جداً</option><option value="0.85">هادئة</option><option value="0.95">طبيعية</option><option value="1.1">سريعة</option><option value="1.25">سريعة جداً</option></select></label><label id="speechVoiceWrap">الصوت <select id="speechVoice"><option value="">تلقائي</option></select></label></div>';
  host.parentElement.insertBefore(dock,host);
  const state={chunks:[],index:0,utterance:null,paused:false,active:false,native:false,totalChars:0,voices:[],text:''};
  const speed=$('speechSpeed'),voice=$('speechVoice'),pause=$('speechPause');
@@ -1765,9 +1765,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  speed.addEventListener('change',()=>{
   localStorage.setItem('chat_ai_speech_rate',speed.value);if($('speechRate'))$('speechRate').value=speed.value;
   if(state.native){try{AndroidBridge.setSpeechRate?.(Number(speed.value))}catch(e){}}
-  else if(state.active){const remain=state.chunks.slice(state.index).join(' ');readText(remain);setStatus('تم تطبيق سرعة القراءة الجديدة')}
+  else if(state.active){const wasPaused=state.paused,remain=state.chunks.slice(state.index).join(' ');readText(remain);if(wasPaused){speechSynthesis.pause();state.paused=true;pause.textContent='▶';setStatus('تم تغيير السرعة والقراءة متوقفة مؤقتاً')}else setStatus('تم تطبيق سرعة القراءة الجديدة')}
  });
- voice.addEventListener('change',()=>{if(state.active&&!state.native){const remain=state.chunks.slice(state.index).join(' ');readText(remain)}});
+ voice.addEventListener('change',()=>{if(state.active&&!state.native){const wasPaused=state.paused,remain=state.chunks.slice(state.index).join(' ');readText(remain);if(wasPaused){speechSynthesis.pause();state.paused=true;pause.textContent='▶';setStatus('تم تغيير الصوت والقراءة متوقفة مؤقتاً')}}});
  if('speechSynthesis'in window){voicesReady();speechSynthesis.addEventListener?.('voiceschanged',voicesReady)}
  $('speechRate')?.addEventListener('change',()=>{speed.value=$('speechRate').value;localStorage.setItem('chat_ai_speech_rate',speed.value)});
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.active&&!state.paused&&!state.native){try{speechSynthesis.pause();state.paused=true;pause.textContent='▶';setStatus('متوقف مؤقتاً حتى تعود إلى التطبيق')}catch(e){}}});
