@@ -85,3 +85,5 @@ jobs:
 # Rebuild after maintenance notice JavaScript placement fix.
 
 # Rebuild after escaping preview template closing script tag.
+
+# Rebuild after code preview syntax repair.
