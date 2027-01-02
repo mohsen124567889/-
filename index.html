@@ -708,8 +708,38 @@ button:disabled{cursor:not-allowed;opacity:.48;filter:saturate(.65)}
 
 </head><body>
 <div class="app"><aside class="side" id="side"><div class="brand"><div class="mark">✧</div><div><b>Chat AI</b><small>ذكاء يصنع الفرق</small></div></div><button class="new" id="new">＋ محادثة جديدة</button><div class="label">المشاريع والمحادثات</div><input id="projectSearch" class="project-search" type="search" placeholder="ابحث عن مشروع أو محادثة..." aria-label="البحث في المشاريع"><div class="history" id="history"></div><div class="profile">◉ مساحة Chat AI<small>مساعدك الذكي الشخصي</small></div></aside><div class="shade" id="shade" style="display:none"></div>
-<main class="main"><header class="top"><div class="topL"><button class="icon menu" id="menu">☰</button><div class="pill"><span class="dot"></span>Chat AI 5.5 · مساعدك الذكي</div></div><div class="topR"><button class="icon" id="fresh" title="محادثة جديدة">＋</button><button class="icon" id="supportOpen" title="الدعم والمساعدة" aria-label="الدعم والمساعدة">ⓘ</button><button class="icon" id="settings" title="الإعدادات">⚙</button></div></header>
-<section class="content"><div class="welcome" id="welcome"><div class="orb ai-orb" role="img" aria-label="روبوت Chat AI"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="aiShell" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0c9"/><stop offset=".48" stop-color="#a98aff"/><stop offset="1" stop-color="#5540a9"/></linearGradient><linearGradient id="aiFace" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#17112d"/><stop offset="1" stop-color="#080916"/></linearGradient></defs><path d="M60 8 66 20 79 15 78 29 92 34 83 45 91 57 77 60 74 75 60 68 46 75 43 60 29 57 37 45 28 34 42 29 41 15 54 20Z" fill="#e8c77e" stroke="#fff0c8" stroke-width="2"/><rect x="17" y="34" width="86" height="69" rx="27" fill="url(#aiShell)" stroke="#f6e5ff" stroke-width="2"/><rect x="25" y="42" width="70" height="53" rx="21" fill="url(#aiFace)" stroke="#8d6dff" stroke-width="2"/><path d="M39 65q8-13 16 0M65 65q8-13 16 0" fill="none" stroke="#b68cff" stroke-width="5" stroke-linecap="round"/><circle cx="15" cy="68" r="8" fill="#6f51c8" stroke="#e8c77e" stroke-width="2"/><circle cx="105" cy="68" r="8" fill="#6f51c8" stroke="#e8c77e" stroke-width="2"/></svg></div><h1>أهلاً بك في <span>مساحتك الذكية</span></h1><p>اسأل، اكتب، حلّل أو أنشئ. أدواتك الذكية كلها في مكان واحد.</p><div class="cards"><button class="card" data-prompt="اشرح لي موضوعاً صعباً بطريقة بسيطة مع أمثلة."><i>✦</i><b>اشرح لي فكرة</b><small>تبسيط المعلومات خطوة بخطوة</small></button><button class="card" data-prompt="ساعدني في كتابة نص احترافي ومنسق عن: "><i>✎</i><b>ساعدني في الكتابة</b><small>رسائل وأفكار وصياغة إبداعية</small></button><button class="card" data-prompt="ساعدني في كتابة كود برمجي واشرحه لي: "><i>⌘</i><b>البرمجة والتقنية</b><small>أكواد وحلول ومراجعة أخطاء</small></button><button class="card" data-prompt="ضع لي خطة عملية ومنظمة لتحقيق الهدف التالي: "><i>◈</i><b>خطط ونظّم أفكارك</b><small>حوّل أهدافك إلى خطوات واضحة</small></button><button class="card" data-prompt="لخّص لي الموضوع التالي في نقاط واضحة، ثم اذكر أهم النتائج: "><i>▤</i><b>تلخيص وتحليل</b><small>استخراج الأفكار المهمة</small></button><button class="card" data-prompt="علّمني هذا الموضوع تدريجياً مع أمثلة واختبار قصير: "><i>◎</i><b>تعلّم وتدرّب</b><small>شرح تدريجي وأسئلة للفهم</small></button></div><div class="template-label">قوالب سريعة للبدء</div><div class="template-strip"><button class="template-chip" data-prompt="اكتب لي رسالة رسمية ومهذبة بخصوص: ">✉ رسالة رسمية</button><button class="template-chip" data-prompt="أنشئ لي خطة دراسة لمدة أسبوع حول: ">▦ خطة دراسة</button><button class="template-chip" data-prompt="حسّن صياغة النص التالي مع الحفاظ على المعنى: ">✎ تحسين نص</button><button class="template-chip" data-prompt="اشرح لي هذا الكود واكتشف الأخطاء: ">⌘ مراجعة كود</button><button class="template-chip" data-prompt="قارن بين الخيارات التالية في جدول: ">⇄ مقارنة</button></div></div><div class="msgs hidden" id="msgs" aria-live="polite"></div>
+<main class="main"><header class="top"><button class="home-head-btn" id="menu" aria-label="القائمة">☰</button><div class="home-brand"><div class="home-crown">♛</div><div><b>Chat AI</b><small>— مساعدك الذكي —</small></div></div><button class="home-head-btn" id="supportOpen" aria-label="البحث والمساعدة" title="البحث والمساعدة">⌕</button><button class="icon" id="fresh" title="محادثة جديدة" aria-label="محادثة جديدة">＋</button><button class="icon" id="settings" title="الإعدادات" aria-label="الإعدادات">⚙</button></header>
+<section class="content"><div class="welcome" id="welcome">
+ <div class="hero-stage">
+  <div class="hero-robot" role="img" aria-label="روبوت Chat AI">
+   <svg viewBox="0 0 280 310" aria-hidden="true">
+    <defs><linearGradient id="robotMetal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff4d4"/><stop offset=".38" stop-color="#b9a0ff"/><stop offset=".75" stop-color="#6b50d2"/><stop offset="1" stop-color="#21123e"/></linearGradient><linearGradient id="robotFace" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#21113f"/><stop offset="1" stop-color="#050510"/></linearGradient><linearGradient id="goldTrim"><stop stop-color="#fff0ad"/><stop offset=".5" stop-color="#e6ad38"/><stop offset="1" stop-color="#fff0b0"/></linearGradient><filter id="robotGlow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <ellipse cx="135" cy="293" rx="91" ry="10" fill="#8a38ff" opacity=".3"/>
+    <path d="M73 197Q33 191 24 227L8 268Q4 283 18 290Q34 297 44 282L76 244" fill="none" stroke="url(#robotMetal)" stroke-width="28" stroke-linecap="round"/><circle cx="25" cy="271" r="23" fill="#24104b" stroke="url(#goldTrim)" stroke-width="5"/>
+    <path d="M180 195Q219 194 235 218L257 242" fill="none" stroke="url(#robotMetal)" stroke-width="25" stroke-linecap="round"/><circle cx="259" cy="245" r="17" fill="#c9b4ff" stroke="url(#goldTrim)" stroke-width="4"/>
+    <path d="M226 236q20-4 27 8l13 12q6 8-2 13-7 5-14-2l-13-7-13 3q-12-2-10-13 2-10 12-14Z" fill="url(#robotMetal)" stroke="#f5dcff" stroke-width="2"/>
+    <path d="M76 180Q135 153 196 183L211 264Q213 281 193 286H72Q54 279 61 258Z" fill="url(#robotMetal)" stroke="#d8c4ff" stroke-width="3"/>
+    <path d="M94 197Q137 182 177 198L185 260Q143 278 85 260Z" fill="#17102f" stroke="url(#goldTrim)" stroke-width="4"/><path d="M112 223l24-14 27 14-27 30Z" fill="#3d2570" stroke="#a78aff" stroke-width="2"/><text x="136" y="239" fill="#f6d36d" text-anchor="middle" font-size="18" font-weight="900">AI</text><path d="M130 213l6-9 6 9" fill="none" stroke="#f7d76f" stroke-width="3"/>
+    <path d="M67 70Q70 26 135 22Q205 24 215 78L207 154Q198 191 142 196Q82 190 68 154Z" fill="url(#robotMetal)" stroke="#f5dcff" stroke-width="4"/>
+    <path d="M81 80Q84 48 137 45Q190 47 198 82L193 139Q185 169 140 171Q94 168 85 139Z" fill="url(#robotFace)" stroke="#8e61ff" stroke-width="4"/>
+    <path d="M102 107q12-22 24 0M151 107q12-22 24 0" fill="none" stroke="#c79aff" stroke-width="8" stroke-linecap="round" filter="url(#robotGlow)"/><path d="M124 139q15 14 30 0" fill="none" stroke="#a65bff" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="65" cy="112" r="31" fill="#28135a" stroke="url(#goldTrim)" stroke-width="7"/><circle cx="65" cy="112" r="18" fill="#090718" stroke="#8e55ff" stroke-width="5"/><circle cx="65" cy="112" r="7" fill="#a76bff"/>
+    <path d="M91 38Q115 5 154 13L184 27 177 40Q132 25 100 54Z" fill="#26124e" stroke="url(#goldTrim)" stroke-width="4"/><path d="M126 18l10-14 11 14" fill="#f1c85e" stroke="#fff0b0" stroke-width="2"/>
+   </svg>
+  </div>
+  <div class="hero-speech"><span>مرحباً بك في</span><b>Chat AI</b><p>أنا هنا دائماً لمساعدتك<br>في أي وقت وأي شيء</p></div>
+ </div>
+ <button class="hero-new-chat" id="heroNewChat"><span class="hero-chat-icon">▣</span> محادثة جديدة <b>‹</b></button>
+ <div class="home-feature-grid">
+  <button class="home-feature" data-home-action="projects"><span class="feature-icon gold">▱<i>✦</i></span><b>المشاريع</b><small>إدارة مشاريعك</small></button>
+  <button class="home-feature" data-home-action="chats"><span class="feature-icon purple">▤</span><b>المحادثة</b><small>محادثاتك السابقة</small></button>
+  <button class="home-feature" data-home-action="content"><span class="feature-icon purple">▧</span><b>المحتوى</b><small>محتوى مميز</small></button>
+  <button class="home-feature" data-home-action="calls"><span class="feature-icon gold">♧</span><b>المكالمات</b><small>اتصل بسهولة</small></button>
+  <button class="home-feature" data-home-action="images"><span class="feature-icon gold">▣✦</span><b>توليد الصور</b><small>بالذكاء الاصطناعي</small></button>
+  <button class="home-feature" data-home-action="code"><span class="feature-icon gold code-feature">&lt;/&gt;</span><b>معاينة الكود</b><small>واشن أكواد رائعة</small></button>
+ </div>
+ <section class="recent-home" aria-label="محادثاتك الأخيرة"><header><b>◷　محادثاتك الأخيرة</b><button type="button" id="showAllChats">عرض الكل ‹</button></header><div class="recent-home-body" id="recentHomeBody"><div class="recent-ai-icon">✧</div><div class="recent-home-copy"><b>مساعد الذكاء الاصطناعي</b><small>كيف يمكنني مساعدتك اليوم؟</small></div><span class="recent-home-time">ابدأ الآن</span><span class="recent-chevron">‹</span></div></section>
+</div><div class="msgs hidden" id="msgs" aria-live="polite"></div>
 <div class="quota-card" id="imageCooldown" aria-live="polite"></div>
 <div class="composeWrap">
   <div class="compose" id="composeBox">
@@ -747,7 +777,14 @@ button:disabled{cursor:not-allowed;opacity:.48;filter:saturate(.65)}
   </div>
   <div class="hint">قد يخطئ Chat AI أحياناً، فتحقّق من المعلومات المهمة.</div>
 </div>
-<div class="foot">Chat AI · صُمم بعناية لتجربة أكثر ذكاءً</div></section></main></div>
+<div class="foot">Chat AI · صُمم بعناية لتجربة أكثر ذكاءً</div></section>
+<nav class="home-bottom-nav" aria-label="التنقل الرئيسي">
+ <button type="button" data-bottom="settings"><span>⚙</span><small>الإعدادات</small></button>
+ <button type="button" data-bottom="more"><span>▥</span><small>المزيد</small></button>
+ <button type="button" class="bottom-plus" id="bottomNewChat" aria-label="محادثة جديدة"><span>＋</span></button>
+ <button type="button" data-bottom="notifications"><span>♧</span><small>الإشعارات</small><i class="bottom-notice">1</i></button>
+ <button type="button" class="active" data-bottom="home"><span>⌂</span><small>الرئيسية</small></button>
+</nav></main></div>
 
 <div class="call-screen" id="callScreen" role="dialog" aria-modal="true" aria-label="مكالمة Chat AI">
   <div class="call-top"><button id="callMinimize" aria-label="تصغير">⌄</button><span>مكالمة صوتية</span><span style="width:42px"></span></div>
@@ -1667,6 +1704,46 @@ body.light-theme{background:radial-gradient(ellipse at 52% -12%,#e8defa 0,transp
 .light-theme .speech-controls button.primary{background:linear-gradient(145deg,#e8c986,#a88afa);color:#241a34}
 .light-theme .speech-options select{background:#fff;color:#38294b;border-color:#e1d5ec}
 @media(max-width:430px){.speech-dock{padding:11px 12px;bottom:calc(96px + env(safe-area-inset-bottom))}.speech-options{justify-content:space-between}.speech-options select{max-width:118px}}
+
+/* Royal purple & gold home screen inspired by the supplied reference */
+:root{--gold:#f4cf65;--v:#9b36ff}
+body{background:radial-gradient(ellipse at 52% 27%,#17052f 0,#080312 48%,#03030a 100%);overflow-x:hidden}
+.app{min-height:100dvh;background:transparent}.main{min-height:100dvh;position:relative;padding-bottom:94px}
+.top{height:82px;flex:none;display:flex;justify-content:space-between;gap:8px;padding:8px 18px;border:0;background:linear-gradient(180deg,#080313f2,#080313c9);position:relative}
+.home-head-btn{width:48px;height:48px;border-radius:17px;border:1px solid #7931c7;background:linear-gradient(145deg,#281044,#0e061b);box-shadow:inset 0 0 13px #9b36ff35,0 0 17px #7c20c744;color:#fff;font-size:27px;display:grid;place-items:center}
+.home-brand{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;text-align:center;direction:ltr;color:#f7d56e;white-space:nowrap}.home-brand b{font-size:27px;font-weight:950;text-shadow:0 2px 12px #e8b84944}.home-brand small{display:block;color:#f6e9c4;font-size:13px;direction:rtl;margin-top:1px}.home-crown{font-size:42px;line-height:1;text-shadow:0 0 15px #f7c64c}
+.top .topL,.top .topR{display:none}.top #fresh,.top #settings{display:none}
+.content{width:100%;max-width:760px;padding:5px 18px 10px;margin:0 auto;flex:none}
+.welcome{width:100%;padding:0;margin:0 auto 15px;text-align:center}
+.hero-stage{min-height:330px;display:grid;grid-template-columns:1.08fr .92fr;align-items:center;gap:0;position:relative;margin:0 -5px 0;overflow:visible}
+.hero-stage:before{content:"";position:absolute;inset:35px -25px 0;border-radius:50%;background:radial-gradient(ellipse,#7d18d82b 0,transparent 68%);pointer-events:none}
+.hero-robot{position:relative;z-index:1;align-self:end;margin-inline-start:-16px;filter:drop-shadow(0 0 17px #a52cff66)}
+.hero-robot svg{display:block;width:100%;max-height:340px;overflow:visible}
+.hero-speech{position:relative;z-index:2;align-self:center;text-align:right;border:2px solid #8c27ff;border-radius:46px 48px 48px 14px;padding:24px 18px 24px 13px;background:linear-gradient(145deg,#16062eeb,#0b0619f2);box-shadow:inset 0 0 25px #a22cff1d,0 0 25px #8d19ff3b;transform:translateY(8px)}
+.hero-speech:after{content:"";position:absolute;bottom:-13px;left:24px;width:58%;height:22px;border-bottom:3px solid #a12aff;border-radius:50%;transform:rotate(-8deg)}
+.hero-speech span{display:block;font-size:clamp(16px,3.5vw,22px);color:#fff}.hero-speech b{display:block;font-size:clamp(27px,5vw,39px);color:#f7d45e;text-shadow:0 0 15px #e8b84944}.hero-speech p{font-size:clamp(12px,2.8vw,16px);line-height:2;color:#f3edf9;margin:8px 0 0}
+.hero-new-chat{width:min(440px,88%);height:62px;border-radius:32px;margin:-3px auto 20px;display:flex;align-items:center;justify-content:center;gap:13px;background:linear-gradient(180deg,#ffe98a,#f2b92f 58%,#d98d0e);border:2px solid #fff0a6;color:#160d08;font-size:clamp(19px,4.5vw,25px);font-weight:950;box-shadow:0 0 0 3px #8e4b1b55,0 8px 25px #d9901745,inset 0 2px 5px #fff9c5}.hero-new-chat b{font-size:36px;line-height:1}.hero-chat-icon{font-size:24px;background:#130d16;color:#f4ca4e;border-radius:9px;width:36px;height:31px;display:grid;place-items:center}
+.home-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 28px}
+.home-feature{min-width:0;min-height:142px;padding:14px 6px 11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1.5px solid #7626bd;border-radius:24px;background:linear-gradient(145deg,#1a0a35,#0c061a 75%);box-shadow:inset 0 0 18px #8d27ff22,0 0 13px #7e22ce1b;transition:transform .18s,border-color .18s}
+.home-feature:active{transform:scale(.97)}.home-feature b{font-size:clamp(14px,3.5vw,19px);color:#fff}.home-feature small{font-size:clamp(10px,2.7vw,13px);color:#bdb0d2}
+.feature-icon{height:47px;display:grid;place-items:center;font-size:39px;font-weight:800;line-height:1;color:#f5d15c;text-shadow:0 0 12px #eab94c55}.feature-icon.purple{color:#bd68ff;text-shadow:0 0 13px #a333ff88}.feature-icon i{font-style:normal;font-size:14px;margin-right:-6px}.code-feature{font-size:31px}
+.recent-home{border:1.5px solid #7626bd;border-radius:24px;overflow:hidden;background:linear-gradient(145deg,#160a2c,#0a0617);box-shadow:inset 0 0 20px #8d27ff19,0 0 17px #8123c42a;text-align:right;margin-bottom:15px}
+.recent-home>header{height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid #6725a4;color:#fff;font-size:17px}.recent-home>header button{background:linear-gradient(120deg,#8b22ed,#4d0ca0);border-radius:22px;padding:8px 13px;color:white;font-size:12px;font-weight:800}
+.recent-home-body{min-height:92px;padding:12px 14px;display:flex;align-items:center;gap:11px;cursor:pointer}.recent-ai-icon{width:56px;height:56px;flex:none;border-radius:17px;background:linear-gradient(145deg,#a52cff,#5100c8);border:1px solid #d59aff;display:grid;place-items:center;font-size:35px;color:white;box-shadow:0 0 17px #8d20ff77}
+.recent-home-copy{min-width:0;flex:1;display:grid;gap:5px}.recent-home-copy b{font-size:14px;color:#fff}.recent-home-copy small{font-size:12px;color:#c9bddc}.recent-home-time{font-size:11px;color:#c9bddc;white-space:nowrap}.recent-chevron{font-size:30px;color:#bfa9dd}
+.home-bottom-nav{position:fixed;z-index:18;bottom:0;left:0;right:0;height:88px;padding:8px 12px max(10px,env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-around;background:linear-gradient(180deg,#17082eeF,#0b0618 74%);border:1px solid #6321a4;border-bottom:0;border-radius:26px 26px 0 0;box-shadow:0 -8px 30px #8d24ff20}
+.home-bottom-nav>button{position:relative;min-width:0;flex:1;height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:transparent;color:#c5b8d9}.home-bottom-nav>button>span{font-size:28px;line-height:1}.home-bottom-nav>button>small{font-size:11px}.home-bottom-nav>button.active{color:#f7d45d;text-shadow:0 0 12px #f2c34e66}.home-bottom-nav>button.active:before{content:"";position:absolute;top:-8px;width:40px;height:3px;background:#f5d14f;border-radius:4px;box-shadow:0 0 10px #f5d14f}
+.home-bottom-nav .bottom-plus{flex:none;width:76px;height:76px;margin-top:-27px;border-radius:50%;border:3px solid #f5d65e;background:radial-gradient(circle at 35% 25%,#a944ff,#6500db 65%,#24034b);box-shadow:0 0 0 5px #3c1765,0 0 22px #9a29ff99,inset 0 0 12px #fff4}.bottom-plus span{font-size:45px;color:#fff}.bottom-notice{position:absolute;top:0;right:22%;width:19px;height:19px;border-radius:50%;background:#ff155b;color:#fff;font-style:normal;font-size:11px;display:grid;place-items:center}
+.foot{display:none}.composeWrap{margin-top:18px}.msgs{padding-bottom:15px}
+@media(max-width:760px){.side{z-index:30}.content{padding:0 13px 8px}.top{height:80px;padding:8px 14px}.home-head-btn{width:48px;height:48px}.home-brand b{font-size:27px}.home-brand small{font-size:12px}.hero-stage{min-height:310px;grid-template-columns:1.05fr .95fr;margin-inline:-8px}.hero-robot{margin-inline-start:-17px}.hero-speech{padding:20px 13px;border-radius:40px 42px 42px 13px}.hero-new-chat{margin-bottom:19px}.home-feature-grid{gap:10px}.home-feature{min-height:134px;border-radius:22px}.recent-home>header{font-size:15px}.home-bottom-nav{height:86px}}
+@media(max-width:390px){.top{height:73px;padding-inline:10px}.home-brand b{font-size:23px}.home-crown{font-size:34px}.home-head-btn{width:43px;height:43px}.hero-stage{min-height:270px}.hero-speech{padding:15px 10px}.hero-new-chat{height:56px}.home-feature-grid{gap:8px}.home-feature{min-height:120px;padding:9px 3px}.feature-icon{height:40px;font-size:33px}.home-feature b{font-size:13px}.home-feature small{font-size:9px}.recent-home>header{padding-inline:11px}.recent-home-body{gap:8px;padding-inline:10px}.recent-home-time{font-size:9px}.home-bottom-nav{padding-inline:5px}.home-bottom-nav>button>small{font-size:10px}.home-bottom-nav .bottom-plus{width:68px;height:68px}}
+@media(min-width:761px){.home-bottom-nav{max-width:760px;left:50%;right:auto;width:100%;transform:translateX(-50%);border-radius:26px 26px 0 0}.hero-stage{max-width:690px;margin-inline:auto}.home-feature-grid{max-width:690px;margin-inline:auto;margin-bottom:25px}.recent-home{max-width:690px;margin:0 auto 15px}.hero-new-chat{display:flex}}
+/* keep conversation composer available, while the home screen stays uncluttered */
+body:has(#msgs:not(.hidden)) .home-bottom-nav{display:none}
+body:has(#msgs:not(.hidden)) .main{padding-bottom:0}
+body:has(#msgs:not(.hidden)) .top{height:61px}
+body:has(#msgs:not(.hidden)) .home-brand{display:none}
+body:has(#msgs:not(.hidden)) .home-head-btn{width:40px;height:40px}
 </style>
 <script id="chat-ai-54-speech-engine">
 (()=>{
@@ -1797,6 +1874,44 @@ body.light-theme{background:radial-gradient(ellipse at 52% -12%,#e8defa 0,transp
  if('speechSynthesis'in window){voicesReady();speechSynthesis.addEventListener?.('voiceschanged',voicesReady)}
  $('speechRate')?.addEventListener('change',()=>{speed.value=$('speechRate').value;localStorage.setItem('chat_ai_speech_rate',speed.value)});
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.active&&!state.paused&&!state.native){try{speechSynthesis.pause();state.paused=true;pause.textContent='▶';setStatus('متوقف مؤقتاً حتى تعود إلى التطبيق')}catch(e){}}});
+})();
+</script>
+
+<script>
+(()=> {
+ const $=id=>document.getElementById(id);
+ const openSide=()=>{$('side').classList.add('open');$('shade').style.display='block';$('shade').classList.add('show')};
+ $('heroNewChat')?.addEventListener('click',()=>$('new').click());
+ $('bottomNewChat')?.addEventListener('click',()=>$('new').click());
+ $('showAllChats')?.addEventListener('click',openSide);
+ document.querySelectorAll('[data-home-action]').forEach(button=>button.addEventListener('click',()=>{
+  const action=button.dataset.homeAction;
+  if(action==='projects'||action==='chats')openSide();
+  else if(action==='calls')$('voiceCallBtn')?.click();
+  else if(action==='images')$('imageMode')?.click();
+  else if(action==='code'){ $('prompt').value='أنشئ لي صفحة ويب احترافية مع كود HTML وCSS وJavaScript، ثم اعرض معاينتها.';$('prompt').focus();$('prompt').dispatchEvent(new Event('input',{bubbles:true}));}
+  else if(action==='content'){$('prompt').value='ساعدني في إنشاء محتوى مميز عن: ';$('prompt').focus();$('prompt').dispatchEvent(new Event('input',{bubbles:true}));}
+ }));
+ document.querySelectorAll('[data-bottom]').forEach(button=>button.addEventListener('click',()=>{
+  const action=button.dataset.bottom;
+  if(action==='settings')$('settings')?.click();
+  else if(action==='more')openSide();
+  else if(action==='notifications'){$('supportOpen')?.click();}
+ }));
+ const refreshRecent=()=>{
+  try{
+   const chats=JSON.parse(localStorage.getItem('chat_ai_conversations_v1')||'[]');
+   const body=$('recentHomeBody');if(!body||!Array.isArray(chats)||!chats.length)return;
+   const chat=chats.slice().sort((a,b)=>(b.updatedAt||b.time||0)-(a.updatedAt||a.time||0))[0];
+   const msgs=Array.isArray(chat.messages)?chat.messages:[];
+   const last=msgs[msgs.length-1],title=String(chat.title||chat.name||'محادثة جديدة'),preview=String(last?.content||last?.text||'كيف يمكنني مساعدتك اليوم؟').replace(/\s+/g,' ').slice(0,62);
+   body.querySelector('.recent-home-copy b').textContent=title.slice(0,42);
+   body.querySelector('.recent-home-copy small').textContent=preview;
+   body.querySelector('.recent-home-time').textContent='الأخيرة';
+   body.onclick=()=>{openSide();const row=Array.from(document.querySelectorAll('#history button')).find(x=>x.textContent.includes(title));row?.click()};
+  }catch(e){}
+ };
+ refreshRecent();window.addEventListener('focus',refreshRecent);
 })();
 </script>
 </body></html>
